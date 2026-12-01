@@ -200,6 +200,12 @@ Sub Weekly_Schedule()
     RouteLessons tblColors
     BuildAlerts targetDate
 
+    ' back to the master workbook / schedule sheet (opening the exports and adding sheets moved the focus)
+    On Error Resume Next
+    ThisWorkbook.Activate
+    wsM.Activate
+    On Error GoTo MainErr
+
     ' --- 4. RESET (only now, when we know there is data to show) ---
     wsM.Range("B6:G2000").Clear
     wsM.Range("B6:G2000").ClearComments
@@ -1036,24 +1042,24 @@ End Sub
 '  READING THE EXPORTS
 ' =====================================================================
 Private Sub GatherAndScan(fso As Object, ByVal fPath As String, ByVal targetKey As String)
-    Dim fObj As Object, nm As String, pass As Long, isPat As Boolean, nCand As Long, quiet As Boolean
-    Dim cPath(1 To 100) As String, cName(1 To 100) As String, cDate(1 To 100) As Date
-    Dim i As Long, j As Long, tp As String, tn As String, td As Date
+    Dim fObj As Object, fileNm As String, pass As Long, isPat As Boolean, nCand As Long, quiet As Boolean
+    Dim cFull(1 To 100) As String, cShort(1 To 100) As String, cWhen(1 To 100) As Date
+    Dim i As Long, j As Long, tp As String, tn As String, tw As Date
 
     For pass = 1 To 2
         If pass = 1 Or nCand = 0 Then
             quiet = (pass = 2)
             For Each fObj In fso.GetFolder(fPath).Files
-                nm = fObj.Name
-                If LCase$(fso.GetExtensionName(nm)) = "xlsx" And Left$(nm, 2) <> "~$" Then
-                    isPat = (InStr(1, nm, FILE_PATTERN, vbTextCompare) > 0)
+                fileNm = fObj.Name
+                If LCase$(fso.GetExtensionName(fileNm)) = "xlsx" And Left$(fileNm, 2) <> "~$" Then
+                    isPat = (InStr(1, fileNm, FILE_PATTERN, vbTextCompare) > 0)
                     If (pass = 1 And isPat) Or (pass = 2 And Not isPat) Then
-                        If pass = 1 Or InStr(1, nm, "Lesson_Plan", vbTextCompare) = 0 Then
+                        If pass = 1 Or InStr(1, fileNm, "Lesson_Plan", vbTextCompare) = 0 Then
                             If nCand < 100 Then
                                 nCand = nCand + 1
-                                cPath(nCand) = fObj.Path
-                                cName(nCand) = nm
-                                cDate(nCand) = fObj.DateLastModified
+                                cFull(nCand) = fObj.Path
+                                cShort(nCand) = fileNm
+                                cWhen(nCand) = fObj.DateLastModified
                             End If
                         End If
                     End If
@@ -1065,16 +1071,16 @@ Private Sub GatherAndScan(fso As Object, ByVal fPath As String, ByVal targetKey 
     ' oldest first, so that a newer download of the same export replaces an older one
     For i = 1 To nCand - 1
         For j = i + 1 To nCand
-            If cDate(j) < cDate(i) Then
-                tp = cPath(i): cPath(i) = cPath(j): cPath(j) = tp
-                tn = cName(i): cName(i) = cName(j): cName(j) = tn
-                td = cDate(i): cDate(i) = cDate(j): cDate(j) = td
+            If cWhen(j) < cWhen(i) Then
+                tp = cFull(i): cFull(i) = cFull(j): cFull(j) = tp
+                tn = cShort(i): cShort(i) = cShort(j): cShort(j) = tn
+                tw = cWhen(i): cWhen(i) = cWhen(j): cWhen(j) = tw
             End If
         Next j
     Next i
 
     For i = 1 To nCand
-        ScanOneFile cPath(i), cName(i), targetKey, quiet
+        ScanOneFile cFull(i), cShort(i), targetKey, quiet
     Next i
 End Sub
 
