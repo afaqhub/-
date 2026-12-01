@@ -44,7 +44,6 @@ Private m_PrevT(2 To 5) As String
 Private m_TimesBad As String
 Private m_Unparsed As Long
 Private m_DayLbl(0 To 4) As String
-Private m_WeekNote As String
 
 ' ---- dictionaries ----
 Private dictAllData As Object
@@ -79,7 +78,6 @@ Private dictManualCnt As Object
 Private dictLabShown As Object
 Private dictUncN As Object
 Private dictUncS As Object
-Private dictOtherWeeks As Object   ' week of exports that did not match the schedule week -> date serial
 
 
 ' =====================================================================
@@ -112,7 +110,7 @@ Sub Weekly_Schedule()
     Dim dNum As Long, manualCombined As String
     Dim daysArrArabic(0 To 4) As String
     Dim shownTotal As Long, nWith As Long, nActive As Long, nH As Long, nMd As Long
-    Dim msg As String, icon As Long, tChg As String
+    Dim msg As String, icon As Long
 
     On Error GoTo MainErr
     Application.ScreenUpdating = False
@@ -186,18 +184,9 @@ Sub Weekly_Schedule()
 
     GatherAndScan fso, fPath, targetKey
     CompactLessons
-    nOK = CountOK()
-    If nOK = 0 Then
-        ' no export for the week of B3 : if the exports belong to another week, move the week to theirs
-        If AdoptExportWeek(wsM, targetKey, targetDate) Then
-            targetDate = Trim(wsM.Range("B3").Text)
-            targetKey = WeekKey(targetDate)
-            ResetScan
-            GatherAndScan fso, fPath, targetKey
-            CompactLessons
-            nOK = CountOK()
-        End If
-    End If
+    For i = 1 To m_NF
+        If Left$(m_FStat(i), 2) = "OK" Then nOK = nOK + 1
+    Next i
     If nOK = 0 Then
         MsgBox "No timetable export found for the week:" & vbLf & targetDate & vbLf & vbLf & _
                "Put the AW and CC exports in this folder:" & vbLf & fPath & vbLf & vbLf & _
@@ -496,11 +485,6 @@ Sub Weekly_Schedule()
     Next clsK
     msg = "Schedule built for " & targetDate & vbLf & _
           shownTotal & " lessons from exports (" & JoinLabels() & ") for " & nWith & " of " & nActive & " active teachers."
-    If m_WeekNote <> "" Then msg = msg & vbLf & m_WeekNote
-    For p = 2 To 5
-        If m_Times(p) <> "" And m_Times(p) <> m_PrevT(p) Then tChg = tChg & "P" & p & " "
-    Next p
-    If tChg <> "" Then msg = msg & vbLf & "Period times updated in D5:G5: " & Trim(tChg)
     If nH + nMd > 0 Then
         msg = msg & vbLf & vbLf & "Attention: " & nH & " high, " & nMd & " medium." & vbLf & _
               "See the Observation Log (columns L:M) and the sheet " & SH_REP & "."
@@ -573,7 +557,6 @@ Private Sub InitState()
     Set dictUncN = NewDict()
     Set dictUncS = NewDict()
     Set m_LabOrder = NewDict()
-    Set dictOtherWeeks = NewDict()
 
     m_N = 0
     ReDim m_Lab(1 To 2000)
@@ -604,7 +587,6 @@ Private Sub InitState()
     Next i
     m_TimesBad = ""
     m_Unparsed = 0
-    m_WeekNote = ""
 End Sub
 
 Private Function CellTxt(ByVal x As Variant) As String
@@ -853,101 +835,6 @@ Private Function JoinLabels() As String
         s = s & k
     Next k
     JoinLabels = s
-End Function
-
-Private Function CountOK() As Long
-    Dim i As Long, n As Long
-    For i = 1 To m_NF
-        If Left$(m_FStat(i), 2) = "OK" Then n = n + 1
-    Next i
-    CountOK = n
-End Function
-
-' forget everything read from the exports (used when the week is changed and the folder is read again)
-Private Sub ResetScan()
-    Dim i As Long
-    m_N = 0
-    m_NF = 0
-    m_LabOrder.RemoveAll
-    dictOtherWeeks.RemoveAll
-    For i = 1 To 9
-        m_Times(i) = ""
-    Next i
-    m_TimesBad = ""
-    m_Unparsed = 0
-End Sub
-
-' "m/d/yyyy" -> date serial (0 if it cannot be read)
-Private Function KeySerial(ByVal wk As String) As Double
-    Dim a() As String
-    If wk = "" Then Exit Function
-    a = Split(wk, "/")
-    If UBound(a) <> 2 Then Exit Function
-    KeySerial = CDbl(DateSerial(CLng(a(2)), CLng(a(0)), CLng(a(1))))
-End Function
-
-Private Sub NoteOtherWeek(ByVal wk As String)
-    Dim sr As Double
-    On Error Resume Next
-    sr = KeySerial(wk)
-    If sr > 0 Then dictOtherWeeks(wk) = sr
-    On Error GoTo 0
-End Sub
-
-' Writes the week into the cell that feeds B3 (E1 in the master), or into B3 itself when B3 is plain text.
-Private Function ApplyWeek(wsM As Worksheet, ByVal wk As String) As Boolean
-    Dim a() As String, d As Date, endD As Date, f As String
-    Dim p As Long, q As Long, addr As String, c As Range
-
-    On Error GoTo Bad
-    a = Split(wk, "/")
-    d = DateSerial(CLng(a(2)), CLng(a(0)), CLng(a(1)))
-    f = wsM.Range("B3").Formula
-    If Left$(f, 1) = "=" Then
-        p = InStr(1, f, "TEXT(", vbTextCompare)
-        If p > 0 Then
-            q = InStr(p + 5, f, ",")
-            If q > p + 5 Then
-                addr = Trim(Mid$(f, p + 5, q - p - 5))
-                Set c = wsM.Range(addr)
-            End If
-        End If
-        If c Is Nothing Then Exit Function
-        c.NumberFormat = "dd/mm/yyyy"
-        c.Value = d
-        wsM.Calculate
-    Else
-        endD = d + 4
-        wsM.Range("B3").Value = "From " & Month(d) & "/" & Day(d) & "/" & Year(d) & " To " & Month(endD) & "/" & Day(endD) & "/" & Year(endD)
-    End If
-    ApplyWeek = True
-    Exit Function
-Bad:
-    ApplyWeek = False
-End Function
-
-' No export matched the week of B3. When the exports found belong to another week, move the schedule week to the
-' newest one: automatically if it is LATER than the current week, after a question if it is EARLIER.
-Private Function AdoptExportWeek(wsM As Worksheet, ByVal targetKey As String, ByVal curText As String) As Boolean
-    Dim k As Variant, best As Double, bestKey As String, ans As Long
-    If dictOtherWeeks.Count = 0 Then Exit Function
-    For Each k In dictOtherWeeks.Keys
-        If dictOtherWeeks(k) > best Then
-            best = dictOtherWeeks(k)
-            bestKey = CStr(k)
-        End If
-    Next k
-    If bestKey = "" Then Exit Function
-    If best <= KeySerial(targetKey) Then
-        ans = MsgBox("The exports in the folder are for the week starting " & bestKey & "," & vbLf & _
-                     "which is EARLIER than the week in the schedule:" & vbLf & curText & vbLf & vbLf & _
-                     "Use the week of the exports instead?", vbYesNo + vbQuestion + vbDefaultButton2, "Weekly_Schedule")
-        If ans <> vbYes Then Exit Function
-    End If
-    If ApplyWeek(wsM, bestKey) Then
-        m_WeekNote = "Week set from the exports: " & bestKey & "  (it was: " & curText & ")"
-        AdoptExportWeek = True
-    End If
 End Function
 
 Private Sub NoteTime(ByVal p As Long, ByVal tm As String, ByVal lab As String)
@@ -1267,7 +1154,6 @@ Private Sub ScanOneFile(ByVal fullPath As String, ByVal fName As String, ByVal t
     If targetKey <> "" And fileKey <> "" Then
         If fileKey <> targetKey Then
             status = "Skipped - other week (file: " & fileKey & ", master: " & targetKey & ")"
-            NoteOtherWeek fileKey
             GoTo Fin
         End If
     End If
@@ -1645,10 +1531,6 @@ Private Sub BuildAlerts(ByVal weekTxt As String)
     Dim i As Long, ex As Variant, key As Variant, k As Variant, it As Variant
     Dim s As String, n As Long, d As Long, nb As String, eng As String
     Dim dSk As Object: Set dSk = NewDict()
-
-    If m_WeekNote <> "" Then
-        AddAlert "Info", "Week updated from the exports", "Weekly_Schedule", m_WeekNote, "Nothing to do. (The week date is taken from the exports.)"
-    End If
 
     ' files
     For i = 1 To m_NF
