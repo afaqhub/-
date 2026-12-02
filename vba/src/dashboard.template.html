@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>لوحة متابعة قسم الدين</title>
+<style>
+:root{--bg:#eef2f7;--card:#fff;--ink:#1d2b3a;--mut:#667789;--line:#dde4ec;--acc:#1f4e78;--acc2:#2f80b8;--ok:#1e8e5a;--warn:#c27c0e;--bad:#c0392b;--soft:#f5f8fb}
+@media (prefers-color-scheme:dark){:root{--bg:#10161d;--card:#1a232d;--ink:#e6edf4;--mut:#93a4b6;--line:#2b3946;--acc:#5aa4d8;--acc2:#7cc0ee;--ok:#4cc58d;--warn:#e3a53b;--bad:#ee6a5b;--soft:#202c38}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Segoe UI",Tahoma,Arial,sans-serif;font-size:15px;line-height:1.5}
+header{background:linear-gradient(135deg,#1f4e78,#2f80b8);color:#fff;padding:18px 20px}
+header .in{max-width:1240px;margin:0 auto;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+header h1{margin:0;font-size:24px}
+header .sub{opacity:.9;font-size:13px;margin-top:2px}
+.ctl{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.ctl label{font-size:13px;opacity:.95}
+select,button{font:inherit;padding:6px 10px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+button{cursor:pointer;background:#fff;color:#1f4e78;font-weight:600;border:0}
+main{max-width:1240px;margin:0 auto;padding:16px 14px 40px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:16px}
+.kpi{background:var(--card);border-radius:14px;padding:14px 16px;border-inline-start:5px solid var(--acc);box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.kpi .l{color:var(--mut);font-size:13px}
+.kpi .v{font-size:32px;font-weight:700;line-height:1.15}
+.kpi .n{color:var(--mut);font-size:12px;min-height:18px}
+.card{background:var(--card);border-radius:14px;padding:16px;margin-bottom:16px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.card h2{margin:0 0 12px;font-size:18px;color:var(--acc)}
+.card h2 small{font-weight:400;color:var(--mut);font-size:13px;margin-inline-start:8px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th,td{border:1px solid var(--line);padding:5px 6px;text-align:center;font-size:13px;vertical-align:middle}
+th{background:var(--soft);color:var(--mut);font-weight:600}
+td.nm{text-align:start;white-space:nowrap;font-size:12px;font-weight:600;cursor:pointer}
+td.ls{height:34px;min-width:44px;font-size:10px;line-height:1.2;color:#10202e}
+td.ls.on{font-weight:600}
+td.ls.bad{background:#e74c3c !important;color:#fff}
+.tg{table-layout:fixed}
+.tg td{height:92px;vertical-align:top;padding:6px}
+.tg th.d{width:92px}
+.les{background:var(--soft);border-radius:8px;padding:5px 7px;margin-bottom:4px;text-align:start;border-inline-start:4px solid var(--acc2)}
+.les b{display:block;font-size:14px}
+.les span{color:var(--mut);font-size:12px}
+.src{display:inline-block;font-size:10px;padding:0 6px;border-radius:9px;margin-inline-start:6px;background:var(--acc);color:#fff;vertical-align:middle}
+.les span.src{color:#fff;font-size:10px}
+.src.CC{background:#8e44ad}.src.Manual{background:#7f8c8d}
+.pill{display:inline-block;padding:1px 9px;border-radius:10px;font-size:12px;font-weight:600;color:#fff}
+.k-added{background:var(--ok)}.k-removed{background:var(--bad)}.k-moved{background:var(--acc2)}.k-changed{background:var(--warn)}.k-teacher{background:#8e44ad}
+.s-High{background:var(--bad)}.s-Medium{background:var(--warn)}.s-Info{background:var(--mut)}
+.list{display:flex;flex-direction:column;gap:6px}
+.item{display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap;background:var(--soft);padding:8px 10px;border-radius:10px;font-size:14px}
+.item .t{font-weight:600}
+.item .m{color:var(--mut);font-size:13px}
+.empty{color:var(--mut);padding:8px 2px}
+.bar{height:12px;border-radius:7px;background:var(--line);overflow:hidden;min-width:90px}
+.bar i{display:block;height:100%;background:var(--ok)}
+.bar i.low{background:var(--bad)}.bar i.mid{background:var(--warn)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media (max-width:860px){.row2{grid-template-columns:1fr}header h1{font-size:20px}}
+.hb{display:flex;align-items:center;gap:8px;margin:5px 0;font-size:13px}
+.hb .nm2{width:150px;flex:none}
+.hb .bar{flex:1}
+.hb .cnt{width:26px;text-align:center;font-weight:700}
+svg text{fill:var(--mut);font-size:11px}
+.note{color:var(--mut);font-size:12px;margin-top:8px}
+@media print{header .ctl,.nop{display:none}body{background:#fff}.card,.kpi{box-shadow:none;border:1px solid #ccc;break-inside:avoid}}
+</style>
+</head>
+<body>
+<header><div class="in">
+<div><h1>لوحة متابعة قسم الدين</h1><div class="sub" id="sub"></div></div>
+<div class="ctl"><label>الأسبوع <select id="wk"></select></label><button onclick="window.print()">طباعة</button></div>
+</div></header>
+<main>
+<noscript>هذه الصفحة تحتاج تفعيل JavaScript.</noscript>
+<div id="err" class="card" style="display:none;color:var(--bad)"></div>
+<section class="kpis" id="kpis"></section>
+<section class="card"><h2>الجدول الأسبوعي للقسم <small>اضغط على اسم المدرس لعرض جدوله</small></h2><div class="scroll" id="grid"></div></section>
+<section class="card"><h2>جدول المدرس</h2>
+<div class="ctl nop" style="margin-bottom:10px"><label style="color:var(--ink)">المدرس <select id="tsel"></select></label></div>
+<div id="thead" style="margin-bottom:8px;color:var(--mut)"></div>
+<div class="scroll" id="tgrid"></div><div id="tcls" style="margin-top:12px"></div></section>
+<section class="card"><h2>ما الذي تغيّر عن الأسبوع السابق؟</h2><div id="chg"></div></section>
+<section class="card"><h2>التنبيهات والتعارضات</h2><div id="alerts"></div></section>
+<section class="row2">
+<div class="card"><h2>عدد الحصص عبر الأسابيع</h2><div id="trend"></div></div>
+<div class="card"><h2>حصص كل مدرس في الأسبوع المختار</h2><div id="bars"></div></div>
+</section>
+<section class="card"><h2>التزام الفصول بالحصص المطلوبة <small>تراكمي منذ أول ظهور للفصل</small></h2><div class="scroll" id="cls"></div></section>
+<div class="note">هذه الصفحة تُحدَّث تلقائيًا عند تشغيل الماكرو، ولا تحتاج اتصالًا بالإنترنت.</div>
+</main>
+<script>
+(function(){
+'use strict';
+var D = /*DATA*/;
+var AR_DAY = {Sunday:'الأحد',Monday:'الاثنين',Tuesday:'الثلاثاء',Wednesday:'الأربعاء',Thursday:'الخميس'};
+var KIND = {added:'أُضيفت',removed:'حُذفت',moved:'انتقلت',changed:'تغيّرت',teacher:'تغيّر المدرس'};
+var WK = D.weeks || [], TCH = D.teachers || [], CLS = D.classes || [];
+var PERS = [2,3,4,5];
+var wi = Math.max(0, WK.length - 1);
+var tsel = '';
+
+function $(id){return document.getElementById(id);}
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+function B(s){return '<bdi>'+esc(s)+'</bdi>';}
+function dayName(i){var d=D.days[i];return AR_DAY[d]||d||('#'+i);}
+function wkLabel(k){var p=k.split('-');return +p[2]+'/'+ +p[1];}
+function wkFull(k){var p=k.split('-');return p[2]+'/'+p[1]+'/'+p[0];}
+function tObj(n){for(var i=0;i<TCH.length;i++){if(TCH[i].n===n)return TCH[i];}return null;}
+function tCol(n){var t=tObj(n);return t&&t.c?t.c:'#9bb4cc';}
+function activeT(){return TCH.filter(function(t){return t.on;});}
+function slotText(d,p){return dayName(d)+' - الحصة '+p;}
+function slotHtml(d,p,r){return esc(slotText(d,p))+(r?' ('+B(r)+')':'');}
+function rec(r){return {t:r[0],d:r[1],p:r[2],c:r[3],s:r[4],r:r[5],x:r[6]};}
+
+/* ---------- compare a week with the week before it (same passes as the Excel macro) ---------- */
+function diffWeek(i){
+  if(i<=0||!WK[i]||!WK[i-1]) return null;
+  var cur=WK[i].rows.map(rec), prv=WK[i-1].rows.map(rec);
+  var uc=cur.map(function(){return false;}), up=prv.map(function(){return false;});
+  var out=[], a, b, ia, ip;
+  function pass(test,make){
+    for(ia=0;ia<cur.length;ia++){ if(uc[ia]) continue;
+      for(ip=0;ip<prv.length;ip++){ if(up[ip]) continue;
+        a=cur[ia]; b=prv[ip];
+        if(test(a,b)){ uc[ia]=true; up[ip]=true; if(make) out.push(make(a,b)); break; }
+      }
+    }
+  }
+  pass(function(a,b){return a.t===b.t&&a.c===b.c&&a.d===b.d&&a.p===b.p&&a.s===b.s&&a.r===b.r;},null);
+  pass(function(a,b){return a.t===b.t&&a.c===b.c&&a.d===b.d&&a.p===b.p;},function(a,b){
+    var n=[]; if(a.r!==b.r)n.push('القاعة: '+B(b.r)+' ← '+B(a.r)); if(a.s!==b.s)n.push('المادة: '+B(b.s)+' ← '+B(a.s));
+    return {k:'changed',t:a.t,c:a.c,f:slotHtml(b.d,b.p,b.r),to:slotHtml(a.d,a.p,a.r),n:n.join(' ، ')};});
+  pass(function(a,b){return a.t===b.t&&a.c===b.c;},function(a,b){
+    return {k:'moved',t:a.t,c:a.c,f:slotHtml(b.d,b.p,b.r),to:slotHtml(a.d,a.p,a.r),n:''};});
+  pass(function(a,b){return a.c===b.c&&a.d===b.d&&a.p===b.p;},function(a,b){
+    return {k:'teacher',t:a.t,c:a.c,f:slotHtml(b.d,b.p,b.r),to:slotHtml(a.d,a.p,a.r),n:'كان عند: '+B(b.t)};});
+  pass(function(a,b){return a.c===b.c;},function(a,b){
+    return {k:'teacher',t:a.t,c:a.c,f:slotHtml(b.d,b.p,b.r),to:slotHtml(a.d,a.p,a.r),n:'كان عند: '+B(b.t)};});
+  for(ia=0;ia<cur.length;ia++){ if(!uc[ia]){a=cur[ia];out.push({k:'added',t:a.t,c:a.c,f:'',to:slotHtml(a.d,a.p,a.r),n:''});} }
+  for(ip=0;ip<prv.length;ip++){ if(!up[ip]){b=prv[ip];out.push({k:'removed',t:b.t,c:b.c,f:slotHtml(b.d,b.p,b.r),to:'',n:''});} }
+  return out;
+}
+
+/* ---------- pieces ---------- */
+function rowsOf(i){return WK[i]?WK[i].rows:[];}
+function index(rows){var m={};rows.forEach(function(r){var k=r[0]+'|'+r[1]+'|'+r[2];(m[k]=m[k]||[]).push(rec(r));});return m;}
+
+function renderKpis(){
+  var rows=rowsOf(wi), last=(wi===WK.length-1), df=diffWeek(wi);
+  var who={}; rows.forEach(function(r){who[r[0]]=1;});
+  var hi=0,md=0; if(last){(D.alerts||[]).forEach(function(a){if(a[0]==='High')hi++;else if(a[0]==='Medium')md++;});}
+  var nconf=last?((D.rooms||[]).length+(D.dbl||[]).length):null;
+  var prevN=wi>0?rowsOf(wi-1).length:null;
+  var delta=(prevN==null)?'لا يوجد أسبوع سابق':((rows.length-prevN>=0?'+':'')+(rows.length-prevN)+' عن الأسبوع السابق');
+  var kp=[
+    ['عدد الحصص',rows.length,delta,'#1f4e78'],
+    ['المدرسون الذين لهم حصص',Object.keys(who).length+' / '+activeT().length,'من المدرسين المفعّلين','#2f80b8'],
+    ['التغييرات عن الأسبوع السابق',df?df.length:'-',df?(df.length?'راجع قسم التغييرات':'لا تغييرات'):'','#8e44ad'],
+    ['تنبيهات',last?hi+md:'-',last?(hi+' مهم ، '+md+' متوسط'):'تخص آخر تشغيل','#c27c0e'],
+    ['تعارض (قاعات/مدرسون)',nconf==null?'-':nconf,nconf?'راجع قسم التعارضات':(nconf===0?'لا تعارضات':''),nconf?'#c0392b':'#1e8e5a'],
+    ['أسابيع مسجّلة',WK.length,'في السجل التراكمي','#1e8e5a']
+  ];
+  $('kpis').innerHTML=kp.map(function(k){return '<div class="kpi" style="border-color:'+k[3]+'"><div class="l">'+esc(k[0])+'</div><div class="v" style="color:'+k[3]+'">'+esc(k[1])+'</div><div class="n">'+esc(k[2])+'</div></div>';}).join('');
+}
+
+function renderGrid(){
+  var idx=index(rowsOf(wi)), h='<table><tr><th rowspan="2">المدرس</th>';
+  for(var d=0;d<5;d++){h+='<th colspan="4">'+esc(dayName(d))+'</th>';}
+  h+='</tr><tr>';
+  for(d=0;d<5;d++){PERS.forEach(function(p){h+='<th title="'+esc(D.times[p-2]||'')+'">'+p+'</th>';});}
+  h+='</tr>';
+  activeT().forEach(function(t){
+    h+='<tr><td class="nm" data-t="'+esc(t.n)+'" style="border-inline-start:6px solid '+t.c+'">'+B(t.n)+'</td>';
+    for(var d2=0;d2<5;d2++){PERS.forEach(function(p){
+      var L=idx[t.n+'|'+d2+'|'+p];
+      if(!L){h+='<td class="ls"></td>';return;}
+      var txt=L.map(function(x){return x.c;}).join(' + '), tip=L.map(function(x){return x.c+(x.s&&x.s!=='RLG'?' ['+x.s+']':'')+(x.r?' - '+x.r:'')+' ('+x.x+')';}).join('\n');
+      h+='<td class="ls on'+(L.length>1?' bad':'')+'" style="background:'+t.c+'" title="'+esc(tip)+'">'+B(txt)+'</td>';
+    });}
+    h+='</tr>';
+  });
+  $('grid').innerHTML=h+'</table>';
+  Array.prototype.forEach.call($('grid').querySelectorAll('td.nm'),function(td){td.onclick=function(){tsel=td.getAttribute('data-t');$('tsel').value=tsel;renderTeacher();$('tgrid').scrollIntoView({behavior:'smooth',block:'center'});};});
+}
+
+function renderTeacher(){
+  var rows=rowsOf(wi), t=tsel, mine=rows.filter(function(r){return r[0]===t;}).map(rec), idx=index(rows);
+  var to=tObj(t);
+  $('thead').innerHTML=t?('<b style="color:var(--ink)">'+B(t)+'</b>'+(to&&to.room?' &nbsp;|&nbsp; القاعة: '+B(to.room):'')+' &nbsp;|&nbsp; عدد الحصص: '+mine.length):'';
+  var h='<table class="tg"><tr><th class="d">اليوم</th>';
+  PERS.forEach(function(p){h+='<th>الحصة '+p+'<br><small>'+B(D.times[p-2]||'')+'</small></th>';});
+  h+='</tr>';
+  for(var d=0;d<5;d++){
+    h+='<tr><th class="d">'+esc(dayName(d))+'</th>';
+    PERS.forEach(function(p){
+      var L=idx[t+'|'+d+'|'+p]||[];
+      h+='<td>'+L.map(function(x){return '<div class="les" style="border-color:'+tCol(t)+'"><b>'+B(x.c)+'<span class="src '+esc(x.x)+'">'+(x.x==='Manual'?'يدوي':B(x.x))+'</span></b><span>'+B(x.r)+(x.s&&x.s!=='RLG'?' - '+B(x.s):'')+'</span></div>';}).join('')+'</td>';
+    });
+    h+='</tr>';
+  }
+  $('tgrid').innerHTML=h+'</table>';
+  var by={}; mine.forEach(function(x){if(x.p>=2&&x.p<=5)by[x.c]=(by[x.c]||0)+1;});
+  CLS.forEach(function(c){if(c.t===t&&by[c.c]==null)by[c.c]=0;});
+  var ks=Object.keys(by).sort(), c2='';
+  if(ks.length){
+    c2='<table><tr><th>الفصل</th><th>حصص هذا الأسبوع</th><th>المطلوب أسبوعيًا</th><th>الحالة</th></tr>';
+    ks.forEach(function(k){var cl=null;CLS.forEach(function(c){if(c.c===k)cl=c;});var pl=cl?cl.plan:null,ok=(pl!=null&&pl===by[k]);
+      c2+='<tr><td>'+B(k)+'</td><td>'+by[k]+'</td><td>'+(pl==null?'-':pl)+'</td><td style="color:'+(ok?'var(--ok)':'var(--warn)')+';font-weight:700">'+(pl==null?'فصل غير مسجّل':(ok?'مطابق':'راجع'))+'</td></tr>';});
+    c2+='</table>';
+  }
+  $('tcls').innerHTML=c2;
+}
+
+function renderChg(){
+  var df=diffWeek(wi);
+  if(df==null){$('chg').innerHTML='<div class="empty">لا يوجد أسبوع سابق في السجل للمقارنة. ستظهر المقارنة بعد تسجيل أسبوعين.</div>';return;}
+  if(!df.length){$('chg').innerHTML='<div class="empty">لا توجد تغييرات عن الأسبوع السابق ('+esc(wkFull(WK[wi-1].k))+').</div>';return;}
+  var order={moved:0,changed:1,teacher:2,added:3,removed:4};
+  df.sort(function(a,b){return order[a.k]-order[b.k]||(a.t<b.t?-1:a.t>b.t?1:0);});
+  $('chg').innerHTML='<div class="note" style="margin:0 0 8px">المقارنة بين '+esc(wkFull(WK[wi].k))+' و '+esc(wkFull(WK[wi-1].k))+'</div><div class="list">'+df.map(function(x){
+    return '<div class="item"><span class="pill k-'+x.k+'">'+KIND[x.k]+'</span><span class="t">'+B(x.c)+'</span><span>'+B(x.t)+'</span><span class="m">'+(x.f?'من: '+x.f:'')+(x.f&&x.to?' &nbsp;←&nbsp; ':'')+(x.to?'إلى: '+x.to:'')+(x.n?' &nbsp;|&nbsp; '+x.n:'')+'</span></div>';}).join('')+'</div>';
+}
+
+function renderAlerts(){
+  if(wi!==WK.length-1){$('alerts').innerHTML='<div class="empty">التنبيهات والتعارضات تخص آخر تشغيل فقط. اختر آخر أسبوع لعرضها.</div>';return;}
+  var h='',al=D.alerts||[],rm=D.rooms||[],db=D.dbl||[];
+  if(rm.length){h+='<h3 style="margin:4px 0 6px;font-size:15px">تعارض القاعات</h3><div class="list">'+rm.map(function(x){return '<div class="item"><span class="pill s-High">قاعة</span><span class="t">'+B(x[2])+'</span><span>'+esc(slotText(x[0],x[1]))+'</span><span class="m">'+B(x[3])+'</span></div>';}).join('')+'</div>';}
+  if(db.length){h+='<h3 style="margin:12px 0 6px;font-size:15px">مدرس في فصلين في وقت واحد</h3><div class="list">'+db.map(function(x){return '<div class="item"><span class="pill s-High">مدرس</span><span class="t">'+B(x[0])+'</span><span>'+esc(slotText(x[1],x[2]))+'</span><span class="m">'+B(x[3])+'</span></div>';}).join('')+'</div>';}
+  if(!rm.length&&!db.length){h+='<div class="item"><span class="pill k-added">✓</span><span>لا توجد تعارضات في القاعات أو في جداول المدرسين.</span></div>';}
+  if(D.other){h+='<div class="note">في الجدول العام '+D.other+' تعارض آخر في قاعات لا تخص القسم، لم تُعرض هنا.</div>';}
+  if(al.length){h+='<h3 style="margin:14px 0 6px;font-size:15px">تنبيهات الاستيراد</h3><div class="list">'+al.map(function(a){return '<div class="item"><span class="pill s-'+esc(a[0])+'">'+({High:'مهم',Medium:'متوسط',Info:'معلومة'}[a[0]]||esc(a[0]))+'</span><span class="t">'+esc(a[1])+'</span><span>'+esc(a[2])+'</span><span class="m">'+esc(a[3])+(a[4]?' — '+esc(a[4]):'')+'</span></div>';}).join('')+'</div>';}
+  $('alerts').innerHTML=h;
+}
+
+function renderTrend(){
+  var n=WK.length, W=640, H=210, pl=34, pr=14, pt=14, pb=30;
+  if(!n){$('trend').innerHTML='<div class="empty">لا توجد بيانات.</div>';return;}
+  var mx=1; WK.forEach(function(w){mx=Math.max(mx,w.rows.length);}); mx=Math.ceil(mx*1.15);
+  var X=function(i){return n===1?(pl+W-pr)/2:pl+(W-pl-pr)*i/(n-1);}, Y=function(v){return pt+(H-pt-pb)*(1-v/mx);};
+  var s='<svg viewBox="0 0 '+W+' '+H+'" width="100%" role="img">';
+  for(var g=0;g<=4;g++){var v=Math.round(mx*g/4),y=Y(v);s+='<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+y+'" y2="'+y+'" stroke="var(--line)"/><text x="'+(pl-6)+'" y="'+(y+4)+'" text-anchor="end">'+v+'</text>';}
+  var pts=WK.map(function(w,i){return X(i)+','+Y(w.rows.length);}).join(' ');
+  s+='<polyline fill="none" stroke="var(--acc2)" stroke-width="3" points="'+pts+'"/>';
+  WK.forEach(function(w,i){var sel=i===wi;s+='<circle cx="'+X(i)+'" cy="'+Y(w.rows.length)+'" r="'+(sel?7:4.5)+'" fill="'+(sel?'var(--bad)':'var(--acc)')+'" style="cursor:pointer" data-i="'+i+'"><title>'+esc(wkFull(w.k))+' : '+w.rows.length+'</title></circle>';
+    if(n<=14||i%Math.ceil(n/14)===0||sel)s+='<text x="'+X(i)+'" y="'+(H-10)+'" text-anchor="middle">'+esc(wkLabel(w.k))+'</text>';});
+  $('trend').innerHTML=s+'</svg>';
+  Array.prototype.forEach.call($('trend').querySelectorAll('circle'),function(c){c.onclick=function(){wi=+c.getAttribute('data-i');$('wk').value=wi;renderAll();};});
+}
+
+function renderBars(){
+  var cnt={}; rowsOf(wi).forEach(function(r){cnt[r[0]]=(cnt[r[0]]||0)+1;});
+  var ts=activeT(), mx=1; ts.forEach(function(t){mx=Math.max(mx,cnt[t.n]||0);});
+  $('bars').innerHTML=ts.map(function(t){var v=cnt[t.n]||0;return '<div class="hb"><span class="nm2">'+B(t.n)+'</span><div class="bar"><i style="width:'+(100*v/mx)+'%;background:'+t.c+'"></i></div><span class="cnt">'+v+'</span></div>';}).join('')||'<div class="empty">لا توجد بيانات.</div>';
+}
+
+function renderCls(){
+  var first={}, tot={}, cur={}, i, k;
+  for(i=0;i<=wi;i++){ rowsOf(i).forEach(function(r){var c=r[3]; if(first[c]==null)first[c]=i; tot[c]=(tot[c]||0)+1; if(i===wi&&r[2]>=2&&r[2]<=5)cur[c]=(cur[c]||0)+1;}); }
+  var list=CLS.map(function(c){
+    var f=first[c.c], exp=(f==null||!c.plan)?0:c.plan*(wi-f+1), pct=exp?Math.round(100*(tot[c.c]||0)/exp):null;
+    return {c:c.c,t:c.t,plan:c.plan,now:cur[c.c]||0,pct:pct,stu:c.stu,pulse:c.pulse};
+  });
+  list.sort(function(a,b){var x=a.pct==null?999:a.pct,y=b.pct==null?999:b.pct;return x-y||(a.c<b.c?-1:1);});
+  var h='<table><tr><th>الفصل</th><th>المدرس</th><th>المجموعة</th><th>هذا الأسبوع / المطلوب</th><th>الالتزام التراكمي</th></tr>';
+  list.forEach(function(x){
+    var cls=x.pct==null?'':(x.pct<70?'low':(x.pct<95?'mid':''));
+    h+='<tr><td>'+B(x.c)+'</td><td>'+B(x.t)+'</td><td>'+esc(x.pulse||'')+'</td><td style="font-weight:700;color:'+(x.now===x.plan?'var(--ok)':'var(--warn)')+'">'+x.now+' / '+(x.plan||'-')+'</td><td>'+(x.pct==null?'<span class="empty">لم يظهر بعد</span>':'<div style="display:flex;gap:8px;align-items:center"><div class="bar" style="flex:1"><i class="'+cls+'" style="width:'+Math.min(100,x.pct)+'%"></i></div><b>'+x.pct+'%</b></div>')+'</td></tr>';
+  });
+  $('cls').innerHTML=h+'</table>';
+}
+
+function renderAll(){
+  var steps=[renderKpis,renderGrid,renderTeacher,renderChg,renderAlerts,renderTrend,renderBars,renderCls], e=[];
+  steps.forEach(function(f){try{f();}catch(x){e.push(f.name+': '+x.message);}});
+  var box=$('err'); if(e.length){box.style.display='block';box.textContent='حدث خطأ في عرض بعض الأقسام: '+e.join(' | ');} else {box.style.display='none';}
+}
+
+function init(){
+  $('sub').innerHTML='آخر تحديث: '+B(D.gen)+' &nbsp;|&nbsp; '+B(D.curText||'');
+  var sel=$('wk'); sel.innerHTML=WK.map(function(w,i){return '<option value="'+i+'">'+esc(wkFull(w.k))+'</option>';}).join(''); sel.value=wi;
+  sel.onchange=function(){wi=+sel.value;renderAll();};
+  var ts=activeT(); $('tsel').innerHTML=ts.map(function(t){return '<option>'+esc(t.n)+'</option>';}).join('');
+  tsel=ts.length?ts[0].n:''; $('tsel').value=tsel; $('tsel').onchange=function(){tsel=$('tsel').value;renderTeacher();};
+  renderAll();
+}
+try{init();}catch(x){var b=$('err');b.style.display='block';b.textContent='تعذّر تشغيل الصفحة: '+x.message;}
+})();
+</script>
+</body>
+</html>

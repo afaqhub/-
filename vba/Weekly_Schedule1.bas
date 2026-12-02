@@ -39,6 +39,8 @@ Private m_LabOrder As Object
 Private m_Alerts As Collection
 Private m_LogRows As Collection
 Private m_Skipped As Collection
+Private m_Out As Collection        ' lessons of the department (for Weekly_Extras)
+Private m_All As Collection        ' every lesson of the exports (for Weekly_Extras)
 Private m_Times(1 To 9) As String
 Private m_PrevT(2 To 5) As String
 Private m_TimesBad As String
@@ -110,7 +112,7 @@ Sub Weekly_Schedule()
     Dim dNum As Long, manualCombined As String
     Dim daysArrArabic(0 To 4) As String
     Dim shownTotal As Long, nWith As Long, nActive As Long, nH As Long, nMd As Long
-    Dim msg As String, icon As Long
+    Dim msg As String, icon As Long, extrasMsg As String
 
     On Error GoTo MainErr
     Application.ScreenUpdating = False
@@ -259,6 +261,7 @@ Sub Weekly_Schedule()
                     End If
                     dictClassCount(mCls) = dictClassCount(mCls) + 1
                     dictManualCnt(mTch) = dictManualCnt(mTch) + 1
+                    m_Out.Add Array(mTch, dNum, mPrd, mCls, "", mLoc, "Manual")
                 End If
             End If
         Next i
@@ -471,6 +474,10 @@ Sub Weekly_Schedule()
     Application.StatusBar = "Weekly_Schedule: building the report..."
     BuildImportReport wsM, tblTeachers, targetDate
 
+    ' --- 10b. HISTORY, CHANGES, CONFLICTS, TEACHER PAGES, DASHBOARD (module Weekly_Extras) ---
+    Application.StatusBar = "Weekly_Schedule: history and dashboard..."
+    extrasMsg = RunExtras(wsM, tblTeachers, tblClasses, targetDate, targetKey)
+
     ' --- 11. SUMMARY ---
     For Each it In m_Alerts
         If it(0) = "High" Then nH = nH + 1
@@ -493,6 +500,7 @@ Sub Weekly_Schedule()
         msg = msg & vbLf & vbLf & "No issues found."
         icon = vbInformation
     End If
+    If extrasMsg <> "" Then msg = msg & vbLf & vbLf & extrasMsg
     Application.ScreenUpdating = True
     Application.StatusBar = False
     On Error Resume Next
@@ -577,6 +585,8 @@ Private Sub InitState()
     Set m_Alerts = New Collection
     Set m_LogRows = New Collection
     Set m_Skipped = New Collection
+    Set m_Out = New Collection
+    Set m_All = New Collection
 
     Dim i As Long
     For i = 1 To 9
@@ -835,6 +845,31 @@ Private Function JoinLabels() As String
         s = s & k
     Next k
     JoinLabels = s
+End Function
+
+' hands the results to the module Weekly_Extras (history, changes, conflicts, dashboard, web page)
+Private Function RunExtras(wsM As Worksheet, tblTeachers As ListObject, tblClasses As ListObject, ByVal targetDate As String, ByVal targetKey As String) As String
+    Dim ctx As Object, r As Variant
+    On Error GoTo EH
+    Set ctx = NewDict()
+    ctx("week") = targetDate
+    ctx("key") = targetKey
+    Set ctx("out") = m_Out
+    Set ctx("all") = m_All
+    Set ctx("alerts") = m_Alerts
+    Set ctx("wsM") = wsM
+    Set ctx("tblT") = tblTeachers
+    Set ctx("tblC") = tblClasses
+    ctx("days") = Array(m_DayLbl(0), m_DayLbl(1), m_DayLbl(2), m_DayLbl(3), m_DayLbl(4))
+    ctx("times") = Array(m_Times(2), m_Times(3), m_Times(4), m_Times(5))
+    Application.ScreenUpdating = True
+    r = Application.Run("Extras_Run", ctx)
+    If Not IsEmpty(r) Then RunExtras = CStr(r)
+    Application.ScreenUpdating = False
+    Exit Function
+EH:
+    Application.ScreenUpdating = False
+    RunExtras = "(history / dashboard skipped: " & Err.Description & ")"
 End Function
 
 Private Sub NoteTime(ByVal p As Long, ByVal tm As String, ByVal lab As String)
@@ -1455,7 +1490,7 @@ End Function
 ' puts every lesson in its place (same cell text as before) and keeps the statistics
 Private Sub RouteLessons(tblColors As ListObject)
     Dim i As Long, nk As String, m As String, subj As String, cls As String
-    Dim isRel As Boolean, ok As Boolean, shown As Boolean, foundKeyword As Boolean
+    Dim isRel As Boolean, ok As Boolean, shown As Boolean, foundKeyword As Boolean, ours As Boolean
     Dim cellVal As String, rx As Long, tempKW As String, sysKey As String, key As String
 
     For i = 1 To m_N
@@ -1465,6 +1500,7 @@ Private Sub RouteLessons(tblColors As ListObject)
         isRel = dictRelig.Exists(UCase$(subj))
         shown = (m_Per(i) >= 2 And m_Per(i) <= 5)
         m = ""
+        ours = False
         If dictRes.Exists(nk) Then m = dictRes(nk)
 
         If m <> "" Then
@@ -1475,6 +1511,8 @@ Private Sub RouteLessons(tblColors As ListObject)
 
             If ok Then
                 dictTot(m) = dictTot(m) + 1
+                ours = True
+                m_Out.Add Array(m, m_Day(i), m_Per(i), cls, subj, m_Rom(i), m_Lab(i))
                 If shown Then
                     If UCase$(subj) = "RLG" Then
                         cellVal = cls
@@ -1523,7 +1561,9 @@ Private Sub RouteLessons(tblColors As ListObject)
                 dictClassCount(cls) = dictClassCount(cls) + 1
             End If
             dictUnk(m_Tch(i)) = dictUnk(m_Tch(i)) + 1
+            ours = True
         End If
+        m_All.Add Array(m_Day(i), m_Per(i), m_Rom(i), cls, m_Tch(i), subj, m_Lab(i), ours)
     Next i
 End Sub
 
