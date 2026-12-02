@@ -4,7 +4,7 @@ Option Explicit
 ' =====================================================================
 '  WEEKLY EXTRAS
 '  Called by the Weekly_Schedule macro after the schedule is built.
-'    1. History         : every run is added to the sheet "History" (one row per lesson)
+'    1. History         : every run is added to the sheet "Lessons_History" (one row per lesson)
 '    2. Changes         : what changed compared with the previous week
 '    3. Conflicts       : room conflicts + a teacher in two classes at the same time
 '    4. Teacher_Schedules : one printable page per teacher (AW + CC + manual together)
@@ -14,7 +14,7 @@ Option Explicit
 '  is pure ASCII and works on an English-language PC.
 ' =====================================================================
 
-Private Const SH_HIS As String = "History"
+Private Const SH_HIS As String = "Lessons_History"   ' not "History": Excel reserves that name
 Private Const SH_CHG As String = "Changes"
 Private Const SH_CON As String = "Conflicts"
 Private Const SH_TSC As String = "Teacher_Schedules"
@@ -545,7 +545,18 @@ Private Function HistorySheet() As Object
     On Error GoTo 0
     If ws Is Nothing Then
         Set ws = ThisWorkbook.Worksheets.Add(After:=ThisWorkbook.Sheets(ThisWorkbook.Sheets.Count))
+        On Error Resume Next
+        Err.Clear
         ws.Name = SH_HIS
+        If Err.Number <> 0 Then
+            Err.Clear
+            Application.DisplayAlerts = False
+            ws.Delete
+            Application.DisplayAlerts = True
+            On Error GoTo 0
+            Err.Raise 5, , "cannot name the sheet " & SH_HIS
+        End If
+        On Error GoTo 0
         ws.Range("A1:H1").Value = Array(AR("1575 1604 1571 1587 1576 1608 1593"), AR("1575 1604 1610 1608 1605"), AR("1575 1604 1581 1589 1577"), AR("1575 1604 1605 1583 1585 1587"), AR("1575 1604 1601 1589 1604"), AR("1575 1604 1605 1575 1583 1577"), AR("1575 1604 1602 1575 1593 1577"), AR("1575 1604 1605 1589 1583 1585"))
         HdrStyle ws.Range("A1:H1")
         ws.Columns("A").ColumnWidth = 13
