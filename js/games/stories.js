@@ -7,9 +7,10 @@
   var B = (window.Bustan = window.Bustan || {});
   B.free = B.free || {};
   var UI = B.UI, h = UI.h, art = B.art, kit = B.kit;
+  var FACE = { sun: 'sunface', moon: 'moonface', star: 'starface' };
   function pic(k, ex) {
     if (k.indexOf('svg:') === 0) return CUSTOM[k.slice(4)];
-    return B.pics.draw(k, 'pic', ex);
+    return B.pics.draw(FACE[k] || k, 'pic', ex);
   }
   /* شخصية: الحيوانات بجسم كامل حيّ، وغيرها صورة */
   function cpic(k, ex) { return B.rig && B.rig.has(k) ? B.rig.html(k, ex, pic(k, ex)) : pic(k, ex); }
@@ -777,7 +778,7 @@
         var left = many ? Math.max(34, Math.min(66, c.x)) : Math.max(27, Math.min(73, c.x));
         var wPct = many ? 0.6 : 0.46;
         var st = { left: left + '%', background: BCOL[c.k] || '#fff', '--dx': ((c.x - left) / wPct) + '%', animationDelay: (bi * 0.9) + 's' };
-        if (!many) st.bottom = (b.at != null ? b.at : Math.min(80, c.y + c.s / 0.75 + 3)) + '%'; if (!many && b.at == null && lift(c)) st.bottom = 'calc(' + st.bottom + ' + ' + lift(c).toFixed(2) + 'cqw)';
+        if (!many) st.bottom = b.at != null ? b.at + '%' : 'min(calc(' + c.y + '% + ' + (lift(c) + c.s * 1.02 + 1.5).toFixed(2) + 'cqw), 86%)';
         var bub = h('div', { class: 'st-bub' + (many ? ' stack' : ''), style: st }, many ? h('em', { class: 'st-bn', text: UI.num(bi + 1) }) : null, h('span', { text: b.t }));
         (many ? stack : s).appendChild(bub);
         setTimeout(function () {

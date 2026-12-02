@@ -746,7 +746,7 @@ html.night::after { content: ''; position: fixed; inset: 0; z-index: 900; pointe
   position: relative; background: linear-gradient(160deg, rgba(255, 255, 255, .46), rgba(255, 255, 255, .24)); backdrop-filter: blur(2.5px) saturate(1.3); -webkit-backdrop-filter: blur(2.5px) saturate(1.3);
   border: 2px solid rgba(255, 255, 255, .85); border-radius: 28px; padding: 22px 10px 14px; box-shadow: 0 8px 22px rgba(31, 42, 90, .14), inset 0 1px 0 rgba(255, 255, 255, .95); }
 .zones .zone-together > .tiles { --ga: #FF7FA6; --gd: #D14E78; margin-top: 4px; } .zones .zone-create > .tiles { --ga: #A07CF5; --gd: #6B3CC9; margin-top: 4px; }
-.g-watch { --ga: #8E5CF0; --gd: #6B3CC9; } .g-num { --ga: #FF8A3D; --gd: #C9611F; } .g-move { --ga: #2DBE7E; --gd: #1C8F5C; } .g-know { --ga: #3D8BFD; --gd: #2468D1; }
+.g-cook { --ga: #F2658E; --gd: #C23C69; } .g-watch { --ga: #8E5CF0; --gd: #6B3CC9; } .g-num { --ga: #FF8A3D; --gd: #C9611F; } .g-move { --ga: #2DBE7E; --gd: #1C8F5C; } .g-know { --ga: #3D8BFD; --gd: #2468D1; }
 .zones .group-label { position: absolute; top: -13px; inset-inline-start: 14px; margin: 0; padding: 3px 16px; font-size: 15px; background: var(--ga); color: #fff; box-shadow: 0 3px 0 var(--gd); text-shadow: 0 1px 0 rgba(0, 0, 0, .2); z-index: 1; }
 .zones .tile-art { box-shadow: 0 6px 0 var(--gd, #9FB3E0), 0 12px 16px rgba(31, 42, 90, .18) !important; }
 .zones .tile.pressed .tile-art, .zones .tile:active .tile-art { transform: translateY(5px); box-shadow: 0 1px 0 var(--gd, #9FB3E0) !important; }
@@ -1122,3 +1122,10 @@ html.night .tabbar { background: rgba(30, 36, 90, .75); } html.night .tab-btn { 
 .st-drop.near { border-color: #3FDCBC; background: rgba(63, 220, 188, .35); transform: translateX(-50%) scale(1.12); }
 .st-ch.dragging { z-index: 20; cursor: grabbing; } .st-ch.st-hot { touch-action: manipulation; }
 @media (min-width: 900px) and (min-height: 641px) { :root { --cs: clamp(var(--tap), 27vmin, 260px); } .mg-tray.hd-grid { --cs: clamp(var(--tap), min(24vw, 22vh), 230px); } }
+/* شاشات كبيرة (أيباد/لابتوب): أزرار الاختيار في الألعاب البسيطة أكبر */
+@media (min-width: 900px) and (min-height: 641px) {
+  .mg-tray { --cs: clamp(var(--tap), min(26vmin, calc((100vw - 90px) / 4)), 230px); }
+  .hb-btn { --cs: clamp(var(--tap), min(26vw, 27vh), 250px) !important; }
+  .hb-stage .fd-animal, .fd-animal { width: clamp(150px, min(40vmin, 34vh), 300px); }
+  .sh-card { width: clamp(150px, min(50vmin, 42vh), 340px); }
+}

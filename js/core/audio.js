@@ -35,7 +35,7 @@
   var T0 = { p: 1, b: 1, w: null };
   var THEMES = [T0, { p: 0.8, b: 0.8, w: null }, { p: 1.25, b: 1.2, w: null }, { p: 1, b: 0.7, w: 'triangle' }, { p: 1.12, b: 1.4, w: 'triangle' }, { p: 0.9, b: 1.1, w: 'sine' }, { p: 1.4, b: 0.9, w: 'sine' }, { p: 0.72, b: 1.3, w: 'square' }, { p: 1.18, b: 0.6, w: null }, { p: 0.95, b: 1.6, w: 'triangle' }];
   var th = T0;
-  var ORDER = ['train', 'mirror', 'pattern', 'firstsound', 'bridge', 'fruits', 'letters', 'memory', 'shadows', 'more', 'odd', 'tracing', 'feed', 'hide', 'vanish', 'order', 'habitat', 'missing', 'water', 'maze', 'workshop', 'coloring', 'drawing', 'garden', 'gallery'];
+  var ORDER = ['train', 'mirror', 'pattern', 'firstsound', 'bridge', 'fruits', 'letters', 'memory', 'shadows', 'more', 'odd', 'tracing', 'feed', 'hide', 'vanish', 'order', 'habitat', 'missing', 'water', 'maze', 'workshop', 'coloring', 'drawing', 'garden', 'gallery', 'kitchen', 'pizza', 'cake'];
 
   // نغمة: تردد، بداية، مدة، شدة، نوع الموجة، تردد نهائي اختياري (انزلاق)
   function tone(c, f, at, dur, vol, type, f2) {
@@ -145,6 +145,23 @@
       function (c, t) { bloop(c, t, 520, 240, 0.06, 0.18); noise(c, t + 0.05, 0.3, 0.025, 2000, 600, 0.5); }
     ],
     bloop: [function (c, t) { bloop(c, t, 280, 620, 0.07, 0.14); }, function (c, t) { bloop(c, t, 360, 780, 0.07, 0.12); }, function (c, t) { bloop(c, t, 240, 500, 0.07, 0.16); }],
+    /* مطبخ: أصوات ناعمة قصيرة (تقطيع، سقوط في القدر، كسر بيضة، إشعال، جرس الفرن...) */
+    chop: [
+      function (c, t) { tone(c, jit(190), t, 0.09, 0.09, 'sine', 90); noise(c, t, 0.06, 0.06, 1400, 800, 1.1); },
+      function (c, t) { tone(c, jit(230), t, 0.08, 0.09, 'sine', 110); noise(c, t, 0.05, 0.05, 1800, 900, 1); }
+    ],
+    plop: [
+      function (c, t) { bloop(c, t, 420, 150, 0.09, 0.13); noise(c, t, 0.05, 0.03, 1200, 600, 1); },
+      function (c, t) { bloop(c, t, 360, 130, 0.09, 0.15); }
+    ],
+    crack: function (c, t) { noise(c, t, 0.05, 0.08, 2600, 3800, 1.3); click(c, t + 0.04, 700, 0.06); noise(c, t + 0.09, 0.12, 0.04, 900, 500, 0.9); },
+    ding: function (c, t) { tone(c, 1319, t, 0.9, 0.045, 'sine'); tone(c, 1976, t, 0.6, 0.02, 'sine'); },
+    ignite: function (c, t) { noise(c, t, 0.28, 0.055, 300, 1200, 0.6); click(c, t, 400, 0.05); },
+    shake: function (c, t) { for (var i = 0; i < 6; i++) noise(c, t + i * 0.04, 0.04, 0.025, rnd(4500, 7000), 5000, 2); },
+    munch: function (c, t) { for (var i = 0; i < 3; i++) { noise(c, t + i * 0.2, 0.09, 0.05, rnd(500, 900), 400, 1); bloop(c, t + i * 0.2, 240, 160, 0.05, 0.08); } },
+    flip: function (c, t) { noise(c, t, 0.3, 0.05, 500, 2400, 0.5); bloop(c, t + 0.28, 300, 160, 0.07, 0.12); },
+    sizzle: function (c, t) { for (var i = 0; i < 14; i++) noise(c, t + i * 0.05, 0.05, 0.02, rnd(5000, 9000), 6000, 1.5); },
+    scrub: function (c, t) { noise(c, t, 0.14, 0.03, 2200, 3400, 0.8); },
     lullaby: [function (c, t) { noise(c, t, 1.4, 0.03, 600, 300, 0.6); }, function (c, t) { noise(c, t, 1.6, 0.028, 500, 250, 0.5); }]
   };
   var lastVar = {};
@@ -182,6 +199,33 @@
         keepAlive();
         try { var s = c.createBufferSource(); s.buffer = c.createBuffer(1, 1, 22050); s.connect(c.destination); s.start(0); } catch (e) {}
       }
+    },
+    /* صوت مستمر (سكب، غليان، تحريك...): يعيد {stop(), set(k)}. بنعومة، ويتوقف عند الإيقاف أو إطفاء الصوت */
+    hold: function (name) {
+      var none = { stop: function () { }, set: function () { } };
+      if (!enabled()) return none;
+      var c = ensure(); if (!c) return none;
+      var P = { pour: [1500, 0.8, 0.034, 7, 0.5], boil: [420, 0.7, 0.03, 5, 0.9], stir: [900, 0.6, 0.026, 2.6, 0.7], whisk: [2400, 1.2, 0.026, 13, 0.85], sizzle: [6200, 1.4, 0.018, 18, 0.9], fire: [260, 0.6, 0.03, 3, 0.5] }[name];
+      if (!P) return none;
+      try {
+        var s = c.createBufferSource(), flt = c.createBiquadFilter(), g = c.createGain(), lfo = c.createOscillator(), lg = c.createGain();
+        s.buffer = noiseBuf; s.loop = true;
+        flt.type = 'bandpass'; flt.frequency.value = P[0] * th.b; flt.Q.value = P[1];
+        g.gain.value = 0.0001; g.gain.setTargetAtTime(P[2], c.currentTime, 0.05);
+        lfo.frequency.value = P[3]; lg.gain.value = P[2] * P[4];
+        lfo.connect(lg); lg.connect(g.gain);
+        s.connect(flt); flt.connect(g); g.connect(master);
+        s.start(); lfo.start();
+        var done = false;
+        return {
+          set: function (k) { try { flt.frequency.setTargetAtTime(P[0] * th.b * (0.7 + 0.8 * k), c.currentTime, 0.1); } catch (e) { } },
+          stop: function () {
+            if (done) return; done = true;
+            try { g.gain.cancelScheduledValues(c.currentTime); g.gain.setTargetAtTime(0.0001, c.currentTime, 0.06); } catch (e) { }
+            setTimeout(function () { try { s.stop(); lfo.stop(); } catch (e) { } }, 400);
+          }
+        };
+      } catch (e) { return none; }
     },
     play: function (name, arg) {
       if (B.mate) B.mate.react(name);

@@ -25,6 +25,26 @@
     owl: function () { return '<g transform="translate(5 0) scale(.9)">' + inner(art.owl()) + '</g>'; },
     sun: function () { return '<g transform="scale(.833)">' + inner(art.sun()) + '</g>' + p('M50 6v10M50 84v10M6 50h10M84 50h10M19 19l7 7M74 74l7 7M19 81l7-7M74 26l7-7', '', st('#FFB52E', 5)); },
     moon: function () { return inner(art.moon()); },
+    /* أجرام سماوية بوجوه (للقصص): الشمس والقمر والنجمة تنظر وترمش وتتفاعل */
+    sunface: function (x) {
+      var rays = '';
+      for (var i = 0; i < 12; i++) { var a = i * Math.PI / 6, r1 = 37, r2 = i % 2 ? 43 : 47; rays += 'M' + (50 + r1 * Math.cos(a)).toFixed(1) + ' ' + (50 + r1 * Math.sin(a)).toFixed(1) + 'L' + (50 + r2 * Math.cos(a)).toFixed(1) + ' ' + (50 + r2 * Math.sin(a)).toFixed(1); }
+      return '<g class="sun-rays">' + p(rays, '', st('#FFB52E', 4.5)) + '</g>' + c(50, 50, 36, '#FFE58A', ' opacity=".6"') + c(50, 50, 29, '#FFD34E') +
+        c(50, 50, 29, 'none', ' stroke="#FFB52E" stroke-width="2"') +
+        art.eyes(40, 60, 46, 3.6, x || false) + art.mo(x || false, 50, 57, 6.5, '#B5560F', '<path d="M42.5 56q7.5 8 15 0" stroke="#B5560F" stroke-width="2.8" fill="none" stroke-linecap="round"/>') +
+        c(34, 57, 5, '#FF8A3D', ' opacity=".45"') + c(66, 57, 5, '#FF8A3D', ' opacity=".45"');
+    },
+    moonface: function (x) {
+      var ex = x && x !== 'sleepy' ? x : false;
+      return '<path d="M62 8A42 42 0 1 0 92 72A34 34 0 1 1 62 8Z" fill="#FFF1A8"/>' + c(34, 70, 4, '#F2DC7A', ' opacity=".6"') + c(26, 38, 3, '#F2DC7A', ' opacity=".6"') +
+        (ex ? art.eyes(26, 44, 49, 3.2, ex) : '<path d="M21 49q5 6 10 0M39 51q5 6 10 0" stroke="#8A6A1E" stroke-width="3" fill="none" stroke-linecap="round"/>') +
+        art.mo(ex || false, 36, 63, 5, '#8A6A1E', '<path d="M30 62q6 6 12 0" stroke="#8A6A1E" stroke-width="2.6" fill="none" stroke-linecap="round"/>') +
+        c(20, 60, 4.2, '#FF9DB3', ' opacity=".6"') + c(50, 62, 4.2, '#FF9DB3', ' opacity=".6"');
+    },
+    starface: function (x) {
+      return sym('star', 'yellow') + art.eyes(41, 59, 53, 3.1, x || false) + art.mo(x || false, 50, 63, 5, '#B5560F', '<path d="M44 62q6 6 12 0" stroke="#B5560F" stroke-width="2.5" fill="none" stroke-linecap="round"/>') +
+        c(35, 62, 3.8, '#FF8A3D', ' opacity=".5"') + c(65, 62, 3.8, '#FF8A3D', ' opacity=".5"');
+    },
     crescent: function () { return p('M66 12A40 40 0 1 0 66 88A30 30 0 1 1 66 12Z', '#FFE58A', st('#E2A21B', 3)) + c(80, 26, 4, '#FFF3B0') + c(88, 48, 2.5, '#FFF3B0'); },
     cloud: function () { return '<g transform="translate(0 18) scale(.62)">' + inner(art.cloud()) + '</g>' + p('M14 60h72', '', st('#C9D8F2', 0)); },
     balloon: function () { return '<g transform="translate(18 0) scale(.82)">' + inner(art.balloon('#F2658E', '#FFD34E')) + '</g>'; },

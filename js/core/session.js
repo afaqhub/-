@@ -37,6 +37,9 @@
     { id: 'water', zone: 'solo', rounds: 10, cat: 'know' },
     { id: 'maze', zone: 'solo', rounds: 10, cat: 'move' },
     { id: 'treasure', zone: 'solo', rounds: 10, cat: 'move' },
+    { id: 'kitchen', zone: 'solo', rounds: 3, cat: 'cook', nomate: true },
+    { id: 'pizza', zone: 'solo', rounds: 3, cat: 'cook', nomate: true },
+    { id: 'cake', zone: 'solo', rounds: 3, cat: 'cook', nomate: true },
     { id: 'mimic', zone: 'together', rounds: 8 },
     { id: 'firstsound', zone: 'together', rounds: 8 },
     { id: 'bridge', zone: 'together', rounds: 8 },
@@ -116,7 +119,7 @@
     ctx.pauseBtn = UI.iconButton('pause-btn', B.art.pauseIcon(), S.buttons.pause, function () { pause(ctx, game); });
     ctx.hud = h('div', { class: 'hud' }, ctx.homeBtn, bulbs.el, ctx.pauseBtn);
     ctx.root = h('div', { class: 'screen game-screen game-' + it.id, 'data-game': it.id, 'data-zone': it.zone }, stage, ctx.hud);
-    if (B.mate) B.mate.attach(ctx.root, it.id);
+    if (B.mate && !it.nomate) B.mate.attach(ctx.root, it.id);
 
     // انتظار وحركة آمنان: لا يكملان بعد الخروج من اللعبة
     function guard(v) { return ctx.alive ? v : new Promise(function () {}); }

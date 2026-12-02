@@ -660,7 +660,7 @@
   };
 
   function gameIcon(id, sleeping) {
-    var fn = GAME_ICONS[id] || GAME_ICONS.train;
+    var fn = GAME_ICONS[id] || (B.art && B.art.extraIcons && B.art.extraIcons[id]) || GAME_ICONS.train;
     return svg('0 0 100 100', '<g class="icon-art">' + fn() + '</g>', 'game-icon' + (sleeping ? ' is-sleeping' : ''));
   }
 

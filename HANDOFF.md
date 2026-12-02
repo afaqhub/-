@@ -176,3 +176,12 @@ js/app.js · PLAN.md · README.md · IDEAS.md · HANDOFF.md (هذا)
 
 ## 7.16.1
 - قصة السباق: مسار واقعي (خط بداية بعيد عن العلم، المسافات متناسقة، العلم أكبر، الثعلب والسلحفاة على أرض المسار). السلحفاة لا تأخذ جسم rig (رسمتها جسم كامل) وكذلك البومة.
+
+## 7.17.0 — ألعاب الطبخ (مطبخ الصغار، صانع البيتزا، مخبز الكعك)
+- المجموعة الجديدة cat:'cook' في «وحدي» (٣ جولات لكل لعبة، nomate:true). الملفات: js/games/kitchen-art.js (٧٥ رسم SVG بتدرّجات في defs مشتركة)، kitchen.js (محرك: مشهد، زبون rig، شريط الخطوات، S.task مع تلميح اليد والحل الآلي، أدوات اللمس bindDrag/bindTaps/bindHold/bindRub/bindPaint/bindSwipe، K.vessel للأوعية)، kitchen-steps.js (gather, wash, chop, addPile, pour, pourBowl, heat, stir, season, ladle, deliver, crack, whisk, moveTo)، cooking.js (وصفات: شوربة/سلطة/عجّة)، bakery.js (بيتزا وكعك: roll, paint, toppings, bake, slice, decorate)، css/kitchen.css.
+- لوحة العمل 4:3 بوحدات عرض (x 0–100، y 0–75) عبر K.it؛ الأفقي: زبون يسار، لوحة وسط، صينية يمين، وشريط الخطوات داخل شريط الأعلى.
+- المستوى (١–٥) يغيّر: عدد المكوّنات والمشتتات، وجود الغسل والملح والحليب، عدد النقرات والقطوع.
+- كل S.task له name (للاختبار الآلي)؛ S.cur.solve() ينجز الخطوة؛ عرض أول: ٣ خطوات.
+- أصوات جديدة: chop, plop, crack, ding, ignite, shake, munch, flip, sizzle, scrub + B.audio.hold(name) لأصوات مستمرة.
+- اختبارات: أُضيف فحص سلامة رسوم SVG وبدء الألعاب؛ tests: ٣٠ نشاطاً.
+- لم يُجرَّب: لمس حقيقي على أجهزة، الصوت، ضبط صعوبة الأطفال فعلياً.

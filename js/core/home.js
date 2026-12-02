@@ -51,7 +51,7 @@
         h('h2', { class: 'zone-name', text: S.zones[zoneId] })
       ),
       zoneId === 'solo'
-        ? h('div', { class: 'groups' }, ['watch', 'num', 'move', 'know'].filter(function (cat) { return items.some(function (c) { return c.cat === cat; }); }).map(function (cat) {
+        ? h('div', { class: 'groups' }, ['cook', 'watch', 'num', 'move', 'know'].filter(function (cat) { return items.some(function (c) { return c.cat === cat; }); }).map(function (cat) {
             return h('div', { class: 'group g-' + cat },
               h('div', { class: 'group-label', text: S.cats[cat] }),
               h('div', { class: 'tiles' }, items.filter(function (c) { return c.cat === cat; }).map(function (it) { return tile(it, locked); })));
