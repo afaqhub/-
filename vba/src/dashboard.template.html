@@ -5,24 +5,35 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>لوحة متابعة قسم الدين</title>
 <style>
-:root{--bg:#eef2f7;--card:#fff;--ink:#1d2b3a;--mut:#667789;--line:#dde4ec;--acc:#1f4e78;--acc2:#2f80b8;--ok:#1e8e5a;--warn:#c27c0e;--bad:#c0392b;--soft:#f5f8fb}
-@media (prefers-color-scheme:dark){:root{--bg:#10161d;--card:#1a232d;--ink:#e6edf4;--mut:#93a4b6;--line:#2b3946;--acc:#5aa4d8;--acc2:#7cc0ee;--ok:#4cc58d;--warn:#e3a53b;--bad:#ee6a5b;--soft:#202c38}}
+:root{--bg:#eef2f7;--card:#fff;--ink:#1d2b3a;--mut:#667789;--line:#dde4ec;--acc:#1f4e78;--acc2:#2f80b8;--ok:#1e8e5a;--warn:#c27c0e;--bad:#c0392b;--soft:#f5f8fb;--hd:#9eb6e4;--hd2:#4c68a2;--hdt:#465678}
+@media (prefers-color-scheme:dark){:root{--bg:#10161d;--card:#1a232d;--ink:#e6edf4;--mut:#93a4b6;--line:#2b3946;--acc:#5aa4d8;--acc2:#7cc0ee;--ok:#4cc58d;--warn:#e3a53b;--bad:#ee6a5b;--soft:#202c38;--hd:#3b4f7a;--hd2:#2a3a5e;--hdt:#dbe6ff}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:"Segoe UI",Tahoma,Arial,sans-serif;font-size:15px;line-height:1.5}
-header{background:linear-gradient(135deg,#1f4e78,#2f80b8);color:#fff;padding:18px 20px}
-header .in{max-width:1240px;margin:0 auto;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+header{background:linear-gradient(135deg,#1f4e78,#2f80b8);color:#fff;padding:16px 20px 0}
+.in{max-width:1240px;margin:0 auto}
+.top{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding-bottom:12px}
 header h1{margin:0;font-size:24px}
 header .sub{opacity:.9;font-size:13px;margin-top:2px}
-.ctl{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.ctl{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .ctl label{font-size:13px;opacity:.95}
 select,button{font:inherit;padding:6px 10px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
-button{cursor:pointer;background:#fff;color:#1f4e78;font-weight:600;border:0}
+.ctl button,.ctl select{border:0}
+button{cursor:pointer}
+.btn{background:#fff;color:#1f4e78;font-weight:600}
+.btn.sec{background:rgba(255,255,255,.18);color:#fff}
+.btn.ar{padding:6px 12px;font-weight:700}
+nav{display:flex;gap:4px;overflow-x:auto;margin-top:2px}
+nav button{background:transparent;color:#dbe9f7;border:0;border-radius:10px 10px 0 0;padding:10px 16px;font-weight:600;white-space:nowrap;position:relative}
+nav button:hover{background:rgba(255,255,255,.12)}
+nav button.on{background:var(--bg);color:var(--acc)}
+nav .bd{display:inline-block;min-width:20px;padding:0 6px;margin-inline-start:6px;border-radius:10px;background:#fff;color:#1f4e78;font-size:12px;text-align:center}
+nav button.on .bd{background:var(--acc);color:#fff}
 main{max-width:1240px;margin:0 auto;padding:16px 14px 40px}
+.panel{display:none}.panel.on{display:block;animation:fi .25s}
+@keyframes fi{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:16px}
-.kpi{background:var(--card);border-radius:14px;padding:14px 16px;border-inline-start:5px solid var(--acc);box-shadow:0 1px 3px rgba(0,0,0,.06)}
-.kpi .l{color:var(--mut);font-size:13px}
-.kpi .v{font-size:32px;font-weight:700;line-height:1.15}
-.kpi .n{color:var(--mut);font-size:12px;min-height:18px}
+.kpi{background:var(--card);border-radius:14px;padding:14px 16px;border-inline-start:5px solid var(--acc);box-shadow:0 1px 3px rgba(0,0,0,.06);cursor:pointer}
+.kpi .l{color:var(--mut);font-size:13px}.kpi .v{font-size:32px;font-weight:700;line-height:1.15}.kpi .n{color:var(--mut);font-size:12px;min-height:18px}
 .card{background:var(--card);border-radius:14px;padding:16px;margin-bottom:16px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
 .card h2{margin:0 0 12px;font-size:18px;color:var(--acc)}
 .card h2 small{font-weight:400;color:var(--mut);font-size:13px;margin-inline-start:8px}
@@ -30,62 +41,99 @@ main{max-width:1240px;margin:0 auto;padding:16px 14px 40px}
 table{border-collapse:collapse;width:100%}
 th,td{border:1px solid var(--line);padding:5px 6px;text-align:center;font-size:13px;vertical-align:middle}
 th{background:var(--soft);color:var(--mut);font-weight:600}
-td.nm{text-align:start;white-space:nowrap;font-size:12px;font-weight:600;cursor:pointer}
+td.nm{text-align:start;white-space:nowrap;font-weight:600;cursor:pointer;font-size:12px}
 td.ls{height:34px;min-width:44px;font-size:10px;line-height:1.2;color:#10202e}
 td.ls.on{font-weight:600}
 td.ls.bad{background:#e74c3c !important;color:#fff}
-.tg{table-layout:fixed}
-.tg td{height:92px;vertical-align:top;padding:6px}
-.tg th.d{width:92px}
-.les{background:var(--soft);border-radius:8px;padding:5px 7px;margin-bottom:4px;text-align:start;border-inline-start:4px solid var(--acc2)}
-.les b{display:block;font-size:14px}
-.les span{color:var(--mut);font-size:12px}
-.src{display:inline-block;font-size:10px;padding:0 6px;border-radius:9px;margin-inline-start:6px;background:var(--acc);color:#fff;vertical-align:middle}
-.les span.src{color:#fff;font-size:10px}
-.src.CC{background:#8e44ad}.src.Manual{background:#7f8c8d}
+/* teacher table in the look of the system export */
+.tbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.tbar select{border:1px solid var(--line)}
+.tbar .grow{flex:1}
+.pg{background:var(--card)}
+.pg h3{margin:0;text-align:center;font-size:20px;font-weight:700}
+.pg .s1{text-align:center;color:var(--mut);margin:2px 0 10px;font-size:13px}
+.sys{table-layout:fixed;border:1px solid #fff}
+.sys th{background:var(--hd);color:var(--hdt);border:1px solid #fff;font-size:12px;padding:6px 3px}
+.sys th.c{background:var(--hd2)}
+.sys th.d{width:86px}
+.sys td{height:84px;vertical-align:top;border:1px solid #d6dbe4;padding:4px;font-size:12px;line-height:1.35}
+.les{border-radius:6px;padding:4px 3px;margin-bottom:3px;color:#202020;font-weight:600}
+.les i{display:block;font-style:normal;font-weight:400}
+.les.m{background:#ffc7ce !important}
+.leg{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;margin:10px 0 0;font-size:12px;color:var(--mut)}
+.leg b{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:middle;margin-inline-end:5px}
 .pill{display:inline-block;padding:1px 9px;border-radius:10px;font-size:12px;font-weight:600;color:#fff}
 .k-added{background:var(--ok)}.k-removed{background:var(--bad)}.k-moved{background:var(--acc2)}.k-changed{background:var(--warn)}.k-teacher{background:#8e44ad}
 .s-High{background:var(--bad)}.s-Medium{background:var(--warn)}.s-Info{background:var(--mut)}
 .list{display:flex;flex-direction:column;gap:6px}
 .item{display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap;background:var(--soft);padding:8px 10px;border-radius:10px;font-size:14px}
-.item .t{font-weight:600}
-.item .m{color:var(--mut);font-size:13px}
+.item .t{font-weight:600}.item .m{color:var(--mut);font-size:13px}
 .empty{color:var(--mut);padding:8px 2px}
 .bar{height:12px;border-radius:7px;background:var(--line);overflow:hidden;min-width:90px}
-.bar i{display:block;height:100%;background:var(--ok)}
-.bar i.low{background:var(--bad)}.bar i.mid{background:var(--warn)}
+.bar i{display:block;height:100%;background:var(--ok)}.bar i.low{background:var(--bad)}.bar i.mid{background:var(--warn)}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
 @media (max-width:860px){.row2{grid-template-columns:1fr}header h1{font-size:20px}}
 .hb{display:flex;align-items:center;gap:8px;margin:5px 0;font-size:13px}
-.hb .nm2{width:150px;flex:none}
-.hb .bar{flex:1}
-.hb .cnt{width:26px;text-align:center;font-weight:700}
+.hb .nm2{width:150px;flex:none}.hb .bar{flex:1}.hb .cnt{width:26px;text-align:center;font-weight:700}
 svg text{fill:var(--mut);font-size:11px}
 .note{color:var(--mut);font-size:12px;margin-top:8px}
-@media print{header .ctl,.nop{display:none}body{background:#fff}.card,.kpi{box-shadow:none;border:1px solid #ccc;break-inside:avoid}}
+#printAll{display:none}
+@media print{
+ header,nav,.nop,.note{display:none !important}
+ body{background:#fff;color:#000}
+ .card,.kpi{box-shadow:none;border:1px solid #ccc;break-inside:avoid}
+ .panel{display:none !important}
+ body.pone .panel#p-teacher{display:block !important}
+ body.pone #p-teacher .card:not(.pg){display:none}
+ body.pall main>*{display:none !important}
+ body.pall #printAll{display:block !important}
+ #printAll .pp{page-break-after:always;padding:6mm}
+ #printAll .pp:last-child{page-break-after:auto}
+ .sys td{height:72px}
+ @page{size:A4 landscape;margin:8mm}
+}
 </style>
 </head>
 <body>
 <header><div class="in">
+<div class="top">
 <div><h1>لوحة متابعة قسم الدين</h1><div class="sub" id="sub"></div></div>
-<div class="ctl"><label>الأسبوع <select id="wk"></select></label><button onclick="window.print()">طباعة</button></div>
+<div class="ctl"><button class="btn sec" id="wprev" title="الأسبوع السابق">&#9654;</button><label>الأسبوع <select id="wk"></select></label><button class="btn sec" id="wnext" title="الأسبوع التالي">&#9664;</button></div>
+</div>
+<nav id="nav"></nav>
 </div></header>
 <main>
 <noscript>هذه الصفحة تحتاج تفعيل JavaScript.</noscript>
 <div id="err" class="card" style="display:none;color:var(--bad)"></div>
-<section class="kpis" id="kpis"></section>
-<section class="card"><h2>الجدول الأسبوعي للقسم <small>اضغط على اسم المدرس لعرض جدوله</small></h2><div class="scroll" id="grid"></div></section>
-<section class="card"><h2>جدول المدرس</h2>
-<div class="ctl nop" style="margin-bottom:10px"><label style="color:var(--ink)">المدرس <select id="tsel"></select></label></div>
-<div id="thead" style="margin-bottom:8px;color:var(--mut)"></div>
-<div class="scroll" id="tgrid"></div><div id="tcls" style="margin-top:12px"></div></section>
-<section class="card"><h2>ما الذي تغيّر عن الأسبوع السابق؟</h2><div id="chg"></div></section>
-<section class="card"><h2>التنبيهات والتعارضات</h2><div id="alerts"></div></section>
-<section class="row2">
-<div class="card"><h2>عدد الحصص عبر الأسابيع</h2><div id="trend"></div></div>
+
+<section class="panel" id="p-overview">
+<div class="kpis" id="kpis"></div>
+<div class="card"><h2>الجدول الأسبوعي للقسم <small>اضغط على اسم المدرس لعرض جدوله</small></h2><div class="scroll" id="grid"></div></div>
 <div class="card"><h2>حصص كل مدرس في الأسبوع المختار</h2><div id="bars"></div></div>
 </section>
-<section class="card"><h2>التزام الفصول بالحصص المطلوبة <small>تراكمي منذ أول ظهور للفصل</small></h2><div class="scroll" id="cls"></div></section>
+
+<section class="panel" id="p-teacher">
+<div class="card nop"><div class="tbar">
+<button id="tprev" title="المدرس السابق">&#9654;</button>
+<label>المدرس <select id="tsel"></select></label>
+<button id="tnext" title="المدرس التالي">&#9664;</button>
+<span class="grow"></span>
+<button class="btn ar" style="background:var(--acc);color:#fff" id="pone">طباعة هذا المدرس</button>
+<button class="btn ar" style="background:var(--acc2);color:#fff" id="pall">طباعة كل المدرسين (صفحة لكل مدرس)</button>
+</div><div class="note" style="margin:0">من نافذة الطباعة اختر «حفظ بصيغة PDF» لتحصل على ملف جاهز.</div></div>
+<div class="card pg" id="tpage"></div>
+<div class="card" id="tcls"></div>
+</section>
+
+<section class="panel" id="p-changes"><div class="card"><h2>ما الذي تغيّر عن الأسبوع السابق؟</h2><div id="chg"></div></div></section>
+<section class="panel" id="p-alerts"><div class="card"><h2>التنبيهات والتعارضات</h2><div id="alerts"></div></div></section>
+<section class="panel" id="p-trend">
+<div class="card"><h2>عدد الحصص عبر الأسابيع <small>اضغط على نقطة لاختيار الأسبوع</small></h2><div id="trend"></div></div>
+<div class="card"><h2>الأسابيع المسجّلة</h2><div class="scroll" id="wtab"></div></div>
+</section>
+<section class="panel" id="p-classes"><div class="card"><h2>التزام الفصول بالحصص المطلوبة <small>تراكمي منذ أول ظهور للفصل</small></h2><div class="scroll" id="cls"></div></div></section>
+
+<div id="printAll"></div>
 <div class="note">هذه الصفحة تُحدَّث تلقائيًا عند تشغيل الماكرو، ولا تحتاج اتصالًا بالإنترنت.</div>
 </main>
 <script>
@@ -94,10 +142,10 @@ svg text{fill:var(--mut);font-size:11px}
 var D = /*DATA*/;
 var AR_DAY = {Sunday:'الأحد',Monday:'الاثنين',Tuesday:'الثلاثاء',Wednesday:'الأربعاء',Thursday:'الخميس'};
 var KIND = {added:'أُضيفت',removed:'حُذفت',moved:'انتقلت',changed:'تغيّرت',teacher:'تغيّر المدرس'};
-var WK = D.weeks || [], TCH = D.teachers || [], CLS = D.classes || [];
-var PERS = [2,3,4,5];
-var wi = Math.max(0, WK.length - 1);
-var tsel = '';
+var WK = D.weeks || [], TCH = D.teachers || [], CLS = D.classes || [], PAL = D.pal || {};
+var PERS = [2,3,4,5], ALLP = [1,2,3,4,5,6,7];
+var TABS = [['overview','نظرة عامة'],['teacher','جدول المدرس'],['changes','التغييرات'],['alerts','التنبيهات والتعارضات'],['trend','الاتجاه'],['classes','الفصول']];
+var wi = Math.max(0, WK.length - 1), tsel = '', tab = 'overview';
 
 function $(id){return document.getElementById(id);}
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
@@ -108,9 +156,13 @@ function wkFull(k){var p=k.split('-');return p[2]+'/'+p[1]+'/'+p[0];}
 function tObj(n){for(var i=0;i<TCH.length;i++){if(TCH[i].n===n)return TCH[i];}return null;}
 function tCol(n){var t=tObj(n);return t&&t.c?t.c:'#9bb4cc';}
 function activeT(){return TCH.filter(function(t){return t.on;});}
+function timeOf(p){return (D.times&&D.times[p-1])||'';}
 function slotText(d,p){return dayName(d)+' - الحصة '+p;}
 function slotHtml(d,p,r){return esc(slotText(d,p))+(r?' ('+B(r)+')':'');}
 function rec(r){return {t:r[0],d:r[1],p:r[2],c:r[3],s:r[4],r:r[5],x:r[6]};}
+function subjCol(s){s=String(s||'').toUpperCase();return PAL[s]||(s==='RLG'?'#f1c232':(s==='HQ'?'#bdd7ee':'#d9d9d9'));}
+function rowsOf(i){return WK[i]?WK[i].rows:[];}
+function index(rows){var m={};rows.forEach(function(r){var k=r[0]+'|'+r[1]+'|'+r[2];(m[k]=m[k]||[]).push(rec(r));});return m;}
 
 /* ---------- compare a week with the week before it (same passes as the Excel macro) ---------- */
 function diffWeek(i){
@@ -141,10 +193,7 @@ function diffWeek(i){
   return out;
 }
 
-/* ---------- pieces ---------- */
-function rowsOf(i){return WK[i]?WK[i].rows:[];}
-function index(rows){var m={};rows.forEach(function(r){var k=r[0]+'|'+r[1]+'|'+r[2];(m[k]=m[k]||[]).push(rec(r));});return m;}
-
+/* ---------- panels ---------- */
 function renderKpis(){
   var rows=rowsOf(wi), last=(wi===WK.length-1), df=diffWeek(wi);
   var who={}; rows.forEach(function(r){who[r[0]]=1;});
@@ -153,21 +202,24 @@ function renderKpis(){
   var prevN=wi>0?rowsOf(wi-1).length:null;
   var delta=(prevN==null)?'لا يوجد أسبوع سابق':((rows.length-prevN>=0?'+':'')+(rows.length-prevN)+' عن الأسبوع السابق');
   var kp=[
-    ['عدد الحصص',rows.length,delta,'#1f4e78'],
-    ['المدرسون الذين لهم حصص',Object.keys(who).length+' / '+activeT().length,'من المدرسين المفعّلين','#2f80b8'],
-    ['التغييرات عن الأسبوع السابق',df?df.length:'-',df?(df.length?'راجع قسم التغييرات':'لا تغييرات'):'','#8e44ad'],
-    ['تنبيهات',last?hi+md:'-',last?(hi+' مهم ، '+md+' متوسط'):'تخص آخر تشغيل','#c27c0e'],
-    ['تعارض (قاعات/مدرسون)',nconf==null?'-':nconf,nconf?'راجع قسم التعارضات':(nconf===0?'لا تعارضات':''),nconf?'#c0392b':'#1e8e5a'],
-    ['أسابيع مسجّلة',WK.length,'في السجل التراكمي','#1e8e5a']
+    ['عدد الحصص',rows.length,delta,'#1f4e78','trend'],
+    ['المدرسون الذين لهم حصص',Object.keys(who).length+' / '+activeT().length,'من المدرسين المفعّلين','#2f80b8','teacher'],
+    ['التغييرات عن الأسبوع السابق',df?df.length:'-',df?(df.length?'اضغط للتفاصيل':'لا تغييرات'):'','#8e44ad','changes'],
+    ['تنبيهات',last?hi+md:'-',last?(hi+' مهم ، '+md+' متوسط'):'تخص آخر تشغيل','#c27c0e','alerts'],
+    ['تعارض (قاعات/مدرسون)',nconf==null?'-':nconf,nconf?'اضغط للتفاصيل':(nconf===0?'لا تعارضات':''),nconf?'#c0392b':'#1e8e5a','alerts'],
+    ['أسابيع مسجّلة',WK.length,'في السجل التراكمي','#1e8e5a','trend']
   ];
-  $('kpis').innerHTML=kp.map(function(k){return '<div class="kpi" style="border-color:'+k[3]+'"><div class="l">'+esc(k[0])+'</div><div class="v" style="color:'+k[3]+'">'+esc(k[1])+'</div><div class="n">'+esc(k[2])+'</div></div>';}).join('');
+  $('kpis').innerHTML=kp.map(function(k){return '<div class="kpi" data-go="'+k[4]+'" style="border-color:'+k[3]+'"><div class="l">'+esc(k[0])+'</div><div class="v" style="color:'+k[3]+'">'+esc(k[1])+'</div><div class="n">'+esc(k[2])+'</div></div>';}).join('');
+  Array.prototype.forEach.call($('kpis').querySelectorAll('.kpi'),function(e){e.onclick=function(){go(e.getAttribute('data-go'));};});
+  var nb={changes:df?df.length:0,alerts:last?hi+md+(nconf||0):0};
+  TABS.forEach(function(t){var b=$('nb-'+t[0]);if(b){var v=nb[t[0]];b.textContent=v||'';b.style.display=v?'':'none';}});
 }
 
 function renderGrid(){
   var idx=index(rowsOf(wi)), h='<table><tr><th rowspan="2">المدرس</th>';
   for(var d=0;d<5;d++){h+='<th colspan="4">'+esc(dayName(d))+'</th>';}
   h+='</tr><tr>';
-  for(d=0;d<5;d++){PERS.forEach(function(p){h+='<th title="'+esc(D.times[p-2]||'')+'">'+p+'</th>';});}
+  for(d=0;d<5;d++){PERS.forEach(function(p){h+='<th title="'+esc(timeOf(p))+'">'+p+'</th>';});}
   h+='</tr>';
   activeT().forEach(function(t){
     h+='<tr><td class="nm" data-t="'+esc(t.n)+'" style="border-inline-start:6px solid '+t.c+'">'+B(t.n)+'</td>';
@@ -180,36 +232,49 @@ function renderGrid(){
     h+='</tr>';
   });
   $('grid').innerHTML=h+'</table>';
-  Array.prototype.forEach.call($('grid').querySelectorAll('td.nm'),function(td){td.onclick=function(){tsel=td.getAttribute('data-t');$('tsel').value=tsel;renderTeacher();$('tgrid').scrollIntoView({behavior:'smooth',block:'center'});};});
+  Array.prototype.forEach.call($('grid').querySelectorAll('td.nm'),function(td){td.onclick=function(){tsel=td.getAttribute('data-t');$('tsel').value=tsel;go('teacher');};});
 }
 
-function renderTeacher(){
-  var rows=rowsOf(wi), t=tsel, mine=rows.filter(function(r){return r[0]===t;}).map(rec), idx=index(rows);
-  var to=tObj(t);
-  $('thead').innerHTML=t?('<b style="color:var(--ink)">'+B(t)+'</b>'+(to&&to.room?' &nbsp;|&nbsp; القاعة: '+B(to.room):'')+' &nbsp;|&nbsp; عدد الحصص: '+mine.length):'';
-  var h='<table class="tg"><tr><th class="d">اليوم</th>';
-  PERS.forEach(function(p){h+='<th>الحصة '+p+'<br><small>'+B(D.times[p-2]||'')+'</small></th>';});
+/* one teacher, in the look of the system export (periods 1-7, subject / class / room) */
+function teacherPage(t, wIdx){
+  var rows=rowsOf(wIdx), idx=index(rows), to=tObj(t), mine=rows.filter(function(r){return r[0]===t;});
+  var h='<h3><bdi dir="ltr">'+esc(t)+(to&&to.id?' - '+esc(to.id):'')+'</bdi></h3><div class="s1">'+(WK[wIdx]?'الأسبوع: '+B(wkFull(WK[wIdx].k)):'')+(to&&to.room?' &nbsp;|&nbsp; القاعة: '+B(to.room):'')+' &nbsp;|&nbsp; عدد الحصص: '+mine.length+'</div>';
+  h+='<div class="scroll"><table class="sys"><tr><th class="c d" rowspan="2"></th>';
+  ALLP.forEach(function(p){h+='<th>الحصة '+p+'</th>';});
+  h+='</tr><tr>';
+  ALLP.forEach(function(p){h+='<th>'+B(timeOf(p))+'</th>';});
   h+='</tr>';
   for(var d=0;d<5;d++){
     h+='<tr><th class="d">'+esc(dayName(d))+'</th>';
-    PERS.forEach(function(p){
+    ALLP.forEach(function(p){
       var L=idx[t+'|'+d+'|'+p]||[];
-      h+='<td>'+L.map(function(x){return '<div class="les" style="border-color:'+tCol(t)+'"><b>'+B(x.c)+'<span class="src '+esc(x.x)+'">'+(x.x==='Manual'?'يدوي':B(x.x))+'</span></b><span>'+B(x.r)+(x.s&&x.s!=='RLG'?' - '+B(x.s):'')+'</span></div>';}).join('')+'</td>';
+      h+='<td>'+L.map(function(x){return '<div class="les'+(L.length>1?' m':'')+'" style="background:'+subjCol(x.s)+'">'+B(x.s||'')+'<i>'+B(x.c)+'</i><i>'+B(x.r)+'</i></div>';}).join('')+'</td>';
     });
     h+='</tr>';
   }
-  $('tgrid').innerHTML=h+'</table>';
-  var by={}; mine.forEach(function(x){if(x.p>=2&&x.p<=5)by[x.c]=(by[x.c]||0)+1;});
+  h+='</table></div><div class="leg"><span><b style="background:'+subjCol('RLG')+'"></b>RLG</span><span><b style="background:'+subjCol('HQ')+'"></b>HQ</span><span><b style="background:#d9d9d9"></b>مادة أخرى</span><span><b style="background:#ffc7ce"></b>أكثر من حصة في الوقت نفسه</span></div>';
+  return h;
+}
+function renderTeacher(){
+  var t=tsel; $('tpage').innerHTML=t?teacherPage(t,wi):'<div class="empty">لا يوجد مدرس.</div>';
+  var rows=rowsOf(wi), by={};
+  rows.forEach(function(r){if(r[0]===t&&r[2]>=2&&r[2]<=5)by[r[3]]=(by[r[3]]||0)+1;});
   CLS.forEach(function(c){if(c.t===t&&by[c.c]==null)by[c.c]=0;});
   var ks=Object.keys(by).sort(), c2='';
   if(ks.length){
-    c2='<table><tr><th>الفصل</th><th>حصص هذا الأسبوع</th><th>المطلوب أسبوعيًا</th><th>الحالة</th></tr>';
+    c2='<h2>فصول المدرس</h2><table><tr><th>الفصل</th><th>حصص هذا الأسبوع</th><th>المطلوب أسبوعيًا</th><th>الحالة</th></tr>';
     ks.forEach(function(k){var cl=null;CLS.forEach(function(c){if(c.c===k)cl=c;});var pl=cl?cl.plan:null,ok=(pl!=null&&pl===by[k]);
       c2+='<tr><td>'+B(k)+'</td><td>'+by[k]+'</td><td>'+(pl==null?'-':pl)+'</td><td style="color:'+(ok?'var(--ok)':'var(--warn)')+';font-weight:700">'+(pl==null?'فصل غير مسجّل':(ok?'مطابق':'راجع'))+'</td></tr>';});
     c2+='</table>';
   }
-  $('tcls').innerHTML=c2;
+  $('tcls').innerHTML=c2; $('tcls').style.display=c2?'':'none';
 }
+function printOne(){document.body.className='pone';window.print();}
+function printAll(){
+  var h=''; activeT().forEach(function(t){h+='<div class="pp pg">'+teacherPage(t.n,wi)+'</div>';});
+  $('printAll').innerHTML=h; document.body.className='pall'; window.print();
+}
+window.onafterprint=function(){document.body.className='';$('printAll').innerHTML='';};
 
 function renderChg(){
   var df=diffWeek(wi);
@@ -226,14 +291,14 @@ function renderAlerts(){
   var h='',al=D.alerts||[],rm=D.rooms||[],db=D.dbl||[];
   if(rm.length){h+='<h3 style="margin:4px 0 6px;font-size:15px">تعارض القاعات</h3><div class="list">'+rm.map(function(x){return '<div class="item"><span class="pill s-High">قاعة</span><span class="t">'+B(x[2])+'</span><span>'+esc(slotText(x[0],x[1]))+'</span><span class="m">'+B(x[3])+'</span></div>';}).join('')+'</div>';}
   if(db.length){h+='<h3 style="margin:12px 0 6px;font-size:15px">مدرس في فصلين في وقت واحد</h3><div class="list">'+db.map(function(x){return '<div class="item"><span class="pill s-High">مدرس</span><span class="t">'+B(x[0])+'</span><span>'+esc(slotText(x[1],x[2]))+'</span><span class="m">'+B(x[3])+'</span></div>';}).join('')+'</div>';}
-  if(!rm.length&&!db.length){h+='<div class="item"><span class="pill k-added">✓</span><span>لا توجد تعارضات في القاعات أو في جداول المدرسين.</span></div>';}
+  if(!rm.length&&!db.length){h+='<div class="item"><span class="pill k-added">&#10003;</span><span>لا توجد تعارضات في القاعات أو في جداول المدرسين.</span></div>';}
   if(D.other){h+='<div class="note">في الجدول العام '+D.other+' تعارض آخر في قاعات لا تخص القسم، لم تُعرض هنا.</div>';}
-  if(al.length){h+='<h3 style="margin:14px 0 6px;font-size:15px">تنبيهات الاستيراد</h3><div class="list">'+al.map(function(a){return '<div class="item"><span class="pill s-'+esc(a[0])+'">'+({High:'مهم',Medium:'متوسط',Info:'معلومة'}[a[0]]||esc(a[0]))+'</span><span class="t">'+esc(a[1])+'</span><span>'+esc(a[2])+'</span><span class="m">'+esc(a[3])+(a[4]?' — '+esc(a[4]):'')+'</span></div>';}).join('')+'</div>';}
+  if(al.length){h+='<h3 style="margin:14px 0 6px;font-size:15px">تنبيهات الاستيراد</h3><div class="list">'+al.map(function(a){return '<div class="item"><span class="pill s-'+esc(a[0])+'">'+({High:'مهم',Medium:'متوسط',Info:'معلومة'}[a[0]]||esc(a[0]))+'</span><span class="t">'+esc(a[1])+'</span><span>'+B(a[2])+'</span><span class="m">'+esc(a[3])+(a[4]?' — '+esc(a[4]):'')+'</span></div>';}).join('')+'</div>';}
   $('alerts').innerHTML=h;
 }
 
 function renderTrend(){
-  var n=WK.length, W=640, H=210, pl=34, pr=14, pt=14, pb=30;
+  var n=WK.length, W=640, H=220, pl=34, pr=14, pt=14, pb=30;
   if(!n){$('trend').innerHTML='<div class="empty">لا توجد بيانات.</div>';return;}
   var mx=1; WK.forEach(function(w){mx=Math.max(mx,w.rows.length);}); mx=Math.ceil(mx*1.15);
   var X=function(i){return n===1?(pl+W-pr)/2:pl+(W-pl-pr)*i/(n-1);}, Y=function(v){return pt+(H-pt-pb)*(1-v/mx);};
@@ -244,7 +309,12 @@ function renderTrend(){
   WK.forEach(function(w,i){var sel=i===wi;s+='<circle cx="'+X(i)+'" cy="'+Y(w.rows.length)+'" r="'+(sel?7:4.5)+'" fill="'+(sel?'var(--bad)':'var(--acc)')+'" style="cursor:pointer" data-i="'+i+'"><title>'+esc(wkFull(w.k))+' : '+w.rows.length+'</title></circle>';
     if(n<=14||i%Math.ceil(n/14)===0||sel)s+='<text x="'+X(i)+'" y="'+(H-10)+'" text-anchor="middle">'+esc(wkLabel(w.k))+'</text>';});
   $('trend').innerHTML=s+'</svg>';
-  Array.prototype.forEach.call($('trend').querySelectorAll('circle'),function(c){c.onclick=function(){wi=+c.getAttribute('data-i');$('wk').value=wi;renderAll();};});
+  Array.prototype.forEach.call($('trend').querySelectorAll('circle'),function(c){c.onclick=function(){setWeek(+c.getAttribute('data-i'));};});
+  var t='<table><tr><th>الأسبوع</th><th>عدد الحصص</th><th>التغيّر عن السابق</th><th>تغييرات مسجّلة</th><th></th></tr>';
+  for(var i=WK.length-1;i>=0;i--){var d=i>0?WK[i].rows.length-WK[i-1].rows.length:null, df=diffWeek(i);
+    t+='<tr'+(i===wi?' style="background:var(--soft);font-weight:700"':'')+'><td>'+B(wkFull(WK[i].k))+'</td><td>'+WK[i].rows.length+'</td><td>'+(d==null?'-':(d>0?'+':'')+d)+'</td><td>'+(df?df.length:'-')+'</td><td><button data-i="'+i+'">اعرض</button></td></tr>';}
+  $('wtab').innerHTML=t+'</table>';
+  Array.prototype.forEach.call($('wtab').querySelectorAll('button'),function(b){b.onclick=function(){setWeek(+b.getAttribute('data-i'));};});
 }
 
 function renderBars(){
@@ -254,7 +324,7 @@ function renderBars(){
 }
 
 function renderCls(){
-  var first={}, tot={}, cur={}, i, k;
+  var first={}, tot={}, cur={}, i;
   for(i=0;i<=wi;i++){ rowsOf(i).forEach(function(r){var c=r[3]; if(first[c]==null)first[c]=i; tot[c]=(tot[c]||0)+1; if(i===wi&&r[2]>=2&&r[2]<=5)cur[c]=(cur[c]||0)+1;}); }
   var list=CLS.map(function(c){
     var f=first[c.c], exp=(f==null||!c.plan)?0:c.plan*(wi-f+1), pct=exp?Math.round(100*(tot[c.c]||0)/exp):null;
@@ -269,19 +339,40 @@ function renderCls(){
   $('cls').innerHTML=h+'</table>';
 }
 
+/* ---------- navigation ---------- */
+function go(t){
+  tab=t; TABS.forEach(function(x){
+    $('p-'+x[0]).className='panel'+(x[0]===t?' on':'');
+    var b=$('tb-'+x[0]); if(b) b.className=(x[0]===t?'on':'');
+  });
+  try{history.replaceState(null,'','#'+t);}catch(e){}
+  window.scrollTo(0,0);
+}
+function setWeek(i){wi=Math.max(0,Math.min(WK.length-1,i));$('wk').value=wi;renderAll();}
 function renderAll(){
   var steps=[renderKpis,renderGrid,renderTeacher,renderChg,renderAlerts,renderTrend,renderBars,renderCls], e=[];
   steps.forEach(function(f){try{f();}catch(x){e.push(f.name+': '+x.message);}});
   var box=$('err'); if(e.length){box.style.display='block';box.textContent='حدث خطأ في عرض بعض الأقسام: '+e.join(' | ');} else {box.style.display='none';}
 }
+function moveTeacher(k){
+  var ts=activeT(); if(!ts.length) return;
+  var i=0; ts.forEach(function(t,j){if(t.n===tsel)i=j;});
+  tsel=ts[(i+k+ts.length)%ts.length].n; $('tsel').value=tsel; renderTeacher();
+}
 
 function init(){
   $('sub').innerHTML='آخر تحديث: '+B(D.gen)+' &nbsp;|&nbsp; '+B(D.curText||'');
+  $('nav').innerHTML=TABS.map(function(t){return '<button id="tb-'+t[0]+'" data-t="'+t[0]+'">'+esc(t[1])+(t[0]==='changes'||t[0]==='alerts'?'<span class="bd" id="nb-'+t[0]+'" style="display:none"></span>':'')+'</button>';}).join('');
+  Array.prototype.forEach.call($('nav').querySelectorAll('button'),function(b){b.onclick=function(){go(b.getAttribute('data-t'));};});
   var sel=$('wk'); sel.innerHTML=WK.map(function(w,i){return '<option value="'+i+'">'+esc(wkFull(w.k))+'</option>';}).join(''); sel.value=wi;
-  sel.onchange=function(){wi=+sel.value;renderAll();};
+  sel.onchange=function(){setWeek(+sel.value);};
+  $('wprev').onclick=function(){setWeek(wi-1);}; $('wnext').onclick=function(){setWeek(wi+1);};
   var ts=activeT(); $('tsel').innerHTML=ts.map(function(t){return '<option>'+esc(t.n)+'</option>';}).join('');
   tsel=ts.length?ts[0].n:''; $('tsel').value=tsel; $('tsel').onchange=function(){tsel=$('tsel').value;renderTeacher();};
+  $('tprev').onclick=function(){moveTeacher(-1);}; $('tnext').onclick=function(){moveTeacher(1);};
+  $('pone').onclick=printOne; $('pall').onclick=printAll;
   renderAll();
+  var h=(location.hash||'').replace('#',''); go(TABS.some(function(t){return t[0]===h;})?h:'overview');
 }
 try{init();}catch(x){var b=$('err');b.style.display='block';b.textContent='تعذّر تشغيل الصفحة: '+x.message;}
 })();

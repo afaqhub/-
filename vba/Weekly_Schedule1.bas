@@ -476,7 +476,7 @@ Sub Weekly_Schedule()
 
     ' --- 10b. HISTORY, CHANGES, CONFLICTS, TEACHER PAGES, DASHBOARD (module Weekly_Extras) ---
     Application.StatusBar = "Weekly_Schedule: history and dashboard..."
-    extrasMsg = RunExtras(wsM, tblTeachers, tblClasses, targetDate, targetKey)
+    extrasMsg = RunExtras(wsM, tblTeachers, tblClasses, tblColors, targetDate, targetKey)
 
     ' --- 11. SUMMARY ---
     For Each it In m_Alerts
@@ -848,7 +848,7 @@ Private Function JoinLabels() As String
 End Function
 
 ' hands the results to the module Weekly_Extras (history, changes, conflicts, dashboard, web page)
-Private Function RunExtras(wsM As Worksheet, tblTeachers As ListObject, tblClasses As ListObject, ByVal targetDate As String, ByVal targetKey As String) As String
+Private Function RunExtras(wsM As Worksheet, tblTeachers As ListObject, tblClasses As ListObject, tblColors As ListObject, ByVal targetDate As String, ByVal targetKey As String) As String
     Dim ctx As Object, r As Variant
     On Error GoTo EH
     Set ctx = NewDict()
@@ -861,7 +861,8 @@ Private Function RunExtras(wsM As Worksheet, tblTeachers As ListObject, tblClass
     Set ctx("tblT") = tblTeachers
     Set ctx("tblC") = tblClasses
     ctx("days") = Array(m_DayLbl(0), m_DayLbl(1), m_DayLbl(2), m_DayLbl(3), m_DayLbl(4))
-    ctx("times") = Array(m_Times(2), m_Times(3), m_Times(4), m_Times(5))
+    ctx("times") = Array(m_Times(1), m_Times(2), m_Times(3), m_Times(4), m_Times(5), m_Times(6), m_Times(7))
+    Set ctx("tblCol") = tblColors
     Application.ScreenUpdating = True
     r = Application.Run("Extras_Run", ctx)
     If Not IsEmpty(r) Then RunExtras = CStr(r)

@@ -34,7 +34,10 @@ Private x_Alerts As Collection
 Private x_WsM As Object
 Private x_Anchor As Object
 Private x_Days(0 To 4) As String
-Private x_Times(2 To 5) As String
+Private x_Times(1 To 7) As String
+Private x_ColRLG As Long
+Private x_ColHQ As Long
+Private x_ColOth As Long
 Private x_HtmlPath As String
 Private x_Errs As String
 Private x_Stamp As String
@@ -45,6 +48,7 @@ Private x_TN() As String
 Private x_TRoom() As String
 Private x_TOn() As Boolean
 Private x_TCol() As Long
+Private x_TID() As String
 Private x_TIdx As Object
 Private x_NC As Long
 Private x_CN() As String
@@ -404,9 +408,11 @@ Private Sub LoadCtx(ByVal ctx As Object)
         x_Days(i) = CStr(v(i))
     Next i
     v = ctx("times")
-    For i = 2 To 5
-        x_Times(i) = CStr(v(i - 2))
+    For i = 1 To 7
+        x_Times(i) = ""
+        If i - 1 <= UBound(v) Then x_Times(i) = CStr(v(i - 1))
     Next i
+    LoadPalette ctx
     x_HtmlPath = ThisWorkbook.Path & Application.PathSeparator & HTML_NAME
 
     ' teachers (same table the schedule uses)
@@ -416,6 +422,7 @@ Private Sub LoadCtx(ByVal ctx As Object)
     ReDim x_TRoom(1 To n + 1)
     ReDim x_TOn(1 To n + 1)
     ReDim x_TCol(1 To n + 1)
+    ReDim x_TID(1 To n + 1)
     Set x_TIdx = CreateObject("Scripting.Dictionary")
     x_NT = 0
     For i = 1 To n
@@ -428,6 +435,7 @@ Private Sub LoadCtx(ByVal ctx As Object)
             x_TRoom(x_NT) = CellX(tb.DataBodyRange(i, 5).Value)
             x_TOn(x_NT) = (LCase$(CellX(tb.DataBodyRange(i, 10).Value)) = "yes")
             x_TCol(x_NT) = tb.DataBodyRange(i, 9).Interior.Color
+            x_TID(x_NT) = CellX(tb.DataBodyRange(i, 6).Value)
             x_TIdx(nm) = x_NT
         End If
     Next i
@@ -471,6 +479,23 @@ Private Sub LoadCtx(ByVal ctx As Object)
     ReDim h_Src(1 To 1000)
 End Sub
 
+' colours of the lessons in the teacher pages: RLG = the "Normal" colour of the schedule, HQ = light blue
+Private Sub LoadPalette(ByVal ctx As Object)
+    Dim tb As Object, i As Long
+    x_ColRLG = RGB(241, 194, 50)
+    x_ColHQ = RGB(189, 215, 238)
+    x_ColOth = RGB(217, 217, 217)
+    On Error Resume Next
+    Set tb = ctx("tblCol")
+    If tb Is Nothing Then Exit Sub
+    For i = 1 To tb.ListRows.Count
+        If LCase$(CellX(tb.DataBodyRange(i, 1).Value)) = "normal" Then
+            x_ColRLG = tb.DataBodyRange(i, 2).Interior.Color
+            Exit For
+        End If
+    Next i
+End Sub
+
 ' this week's department lessons -> arrays sorted by teacher / day / period
 Private Sub LoadOut()
     Dim it As Variant, k As Long, i As Long, j As Long, n As Long, tmp As Long
@@ -496,6 +521,7 @@ Private Sub LoadOut()
         rP(k) = CLng(it(2))
         rC(k) = CStr(it(3))
         rS(k) = CStr(it(4))
+        If rS(k) = "" Then rS(k) = "RLG"      ' manual lessons have no subject: they are religion lessons
         rR(k) = CStr(it(5))
         rSrc(k) = CStr(it(6))
         key(k) = TeacherOrder(rT(k)) * 10000# + rD(k) * 100# + rP(k)
@@ -1462,18 +1488,20 @@ End Function
 
 
 ' =====================================================================
-'  5. ONE PAGE PER TEACHER
+'  5. ONE PAGE PER TEACHER  (same look as the system's "staff single week" export)
 ' =====================================================================
-Private Function LessonText(ByVal nm As String, ByVal d As Long, ByVal p As Long, ByRef cnt As Long) As String
+' text of one slot: subject / class / room (several lessons are separated by "--")
+Private Function LessonText(ByVal nm As String, ByVal d As Long, ByVal p As Long, ByRef cnt As Long, ByRef subj As String) As String
     Dim i As Long, s As String, one As String
     cnt = 0
+    subj = ""
     For i = 1 To o_N
         If o_T(i) = nm And o_D(i) = d And o_P(i) = p Then
             cnt = cnt + 1
-            one = o_C(i)
-            If UCase$(o_S(i)) <> "RLG" And o_S(i) <> "" Then one = one & "  (" & o_S(i) & ")"
+            If cnt = 1 Then subj = UCase$(o_S(i))
+            one = o_S(i) & vbLf & o_C(i)
             If o_R(i) <> "" Then one = one & vbLf & o_R(i)
-            one = one & vbLf & "[" & SrcAr(o_Src(i)) & "]"
+            If o_Src(i) = "Manual" Then one = one & vbLf & "[" & AR("1610 1583 1608 1610") & "]"
             If s <> "" Then s = s & vbLf & "--" & vbLf
             s = s & one
         End If
@@ -1481,73 +1509,144 @@ Private Function LessonText(ByVal nm As String, ByVal d As Long, ByVal p As Long
     LessonText = s
 End Function
 
-Private Function TeacherBlock(ws As Object, ByVal t As Long, ByVal r0 As Long) As Long
-    Dim r As Long, d As Long, p As Long, i As Long, k As Long, cnt As Long, nm As String, txt As String
-    Dim rg As Object, col As Long, nAll As Long, nAW As Long, nCC As Long, nMan As Long, nOth As Long
-    Dim dSeen As Object, cl As String, found As Long, plan As Long, known As Boolean
+Private Function SubjectFill(ByVal subj As String) As Long
+    Select Case subj
+        Case "RLG": SubjectFill = x_ColRLG
+        Case "HQ": SubjectFill = x_ColHQ
+        Case Else: SubjectFill = x_ColOth
+    End Select
+End Function
+
+Private Sub AddButton(ws As Object, ByVal cellAddr As String, ByVal w As Double, ByVal h As Double, ByVal nm As String, ByVal txt As String, ByVal macro As String, ByVal clr As Long)
+    Dim a As Object, shp As Object
+    On Error Resume Next
+    Set a = ws.Range(cellAddr)
+    Set shp = ws.Shapes.AddShape(5, a.Left + 3, a.Top + 2, w, h)
+    shp.Name = nm
+    shp.Fill.ForeColor.RGB = clr
+    shp.Line.Visible = 0
+    shp.TextFrame2.TextRange.Text = txt
+    shp.TextFrame2.TextRange.Font.Size = 11
+    shp.TextFrame2.TextRange.Font.Bold = True
+    shp.TextFrame2.TextRange.Font.Fill.ForeColor.RGB = RGB(255, 255, 255)
+    shp.OnAction = macro
+End Sub
+
+Private Function TeacherBlock(ws As Object, ByVal t As Long, ByVal r0 As Long, ByVal blockNo As Long) As Long
+    Dim r As Long, d As Long, p As Long, i As Long, k As Long, cnt As Long, nm As String, txt As String, sj As String
+    Dim rg As Object, col As Long, nAll As Long, nAW As Long, nCC As Long, nMan As Long
+    Dim dSeen As Object, cl As String, found As Long, plan As Long, known As Boolean, ck As Variant
 
     nm = x_TN(t)
     col = TeacherColor(t)
     r = r0
-    Set rg = PutM(ws, r, 2, 6, AR("1580 1583 1608 1604 32 1575 1604 1605 1583 1585 1587") & ": " & nm)
+    ' --- title : "Name - ID" ---
+    Set rg = PutM(ws, r, 2, 9, nm)
+    If x_TID(t) <> "" Then ws.Cells(r, 2).Value = nm & " - " & x_TID(t)
     rg.Interior.Color = col
     rg.Font.Color = FontFor(col)
-    rg.Font.Size = 16
+    rg.Font.Name = "Arial"
+    rg.Font.Size = 15
     rg.Font.Bold = True
     ws.Rows(r).RowHeight = 30
     r = r + 1
-    Set rg = PutM(ws, r, 2, 6, AR("1575 1604 1602 1575 1593 1577") & ": " & x_TRoom(t) & "      |      " & AR("1575 1604 1571 1587 1576 1608 1593") & ": " & x_WeekText)
+    nAll = 0
+    For i = 1 To o_N
+        If o_T(i) = nm Then nAll = nAll + 1
+    Next i
+    Set rg = PutM(ws, r, 2, 9, AR("1575 1604 1571 1587 1576 1608 1593") & ": " & x_WeekText & "      |      " & AR("1575 1604 1602 1575 1593 1577") & ": " & x_TRoom(t) & "      |      " & AR("1593 1583 1583 32 1575 1604 1581 1589 1589") & ": " & nAll)
+    rg.Font.Name = "Arial"
+    rg.Font.Size = 10
     rg.Font.Color = RGB(89, 89, 89)
+    ws.Rows(r).RowHeight = 20
     r = r + 1
-    HdrStyle PutM(ws, r, 2, 2, AR("1575 1604 1610 1608 1605"))
-    For p = 2 To 5
-        ws.Cells(r, 1 + p).Value = AR("1575 1604 1581 1589 1577") & " " & p & vbLf & x_Times(p)
+    ws.Rows(r).RowHeight = 6
+    r = r + 1
+    ' --- header : Period n / time ---
+    ws.Range(ws.Cells(r, 2), ws.Cells(r + 1, 2)).Merge
+    ws.Range(ws.Cells(r, 2), ws.Cells(r + 1, 2)).Interior.Color = RGB(76, 104, 162)
+    For p = 1 To 7
+        ws.Cells(r, 2 + p).Value = AR("1575 1604 1581 1589 1577") & " " & p
+        ws.Cells(r + 1, 2 + p).Value = x_Times(p)
     Next p
-    HdrStyle ws.Range(ws.Cells(r, 3), ws.Cells(r, 6))
-    ws.Rows(r).RowHeight = 34
-    r = r + 1
+    Set rg = ws.Range(ws.Cells(r, 3), ws.Cells(r + 1, 9))
+    rg.Interior.Color = RGB(158, 182, 228)
+    rg.Font.Name = "Tahoma"
+    rg.Font.Size = 10
+    rg.Font.Bold = True
+    rg.Font.Color = RGB(70, 86, 120)
+    rg.HorizontalAlignment = xlCenter
+    rg.VerticalAlignment = xlCenter
+    ws.Rows(r).RowHeight = 28
+    ws.Rows(r + 1).RowHeight = 28
+    r = r + 2
+    ' --- days ---
     For d = 0 To 4
         Set rg = PutM(ws, r, 2, 2, DayAr(d))
+        rg.Interior.Color = RGB(158, 182, 228)
+        rg.Font.Name = "Tahoma"
+        rg.Font.Size = 10
         rg.Font.Bold = True
-        rg.Interior.Color = RGB(245, 247, 250)
-        For p = 2 To 5
-            txt = LessonText(nm, d, p, cnt)
-            ws.Cells(r, 1 + p).Value = TX(txt)
-            ws.Cells(r, 1 + p).WrapText = True
-            ws.Cells(r, 1 + p).HorizontalAlignment = xlCenter
-            ws.Cells(r, 1 + p).VerticalAlignment = xlCenter
-            If cnt = 1 Then
-                ws.Cells(r, 1 + p).Interior.Color = Tint(col)
-            ElseIf cnt > 1 Then
-                ws.Cells(r, 1 + p).Interior.Color = RGB(255, 199, 206)
-            End If
+        rg.Font.Color = RGB(70, 86, 120)
+        For p = 1 To 7
+            txt = LessonText(nm, d, p, cnt, sj)
+            With ws.Cells(r, 2 + p)
+                .Value = TX(txt)
+                .Font.Name = "Tahoma"
+                .Font.Size = 10
+                .WrapText = True
+                .HorizontalAlignment = xlCenter
+                .VerticalAlignment = xlTop
+                If cnt = 1 Then
+                    .Interior.Color = SubjectFill(sj)
+                ElseIf cnt > 1 Then
+                    .Interior.Color = RGB(255, 199, 206)
+                End If
+            End With
         Next p
-        ws.Rows(r).RowHeight = 56
+        ws.Rows(r).RowHeight = 57
         r = r + 1
     Next d
-    BoxIt ws.Range(ws.Cells(r - 6, 2), ws.Cells(r - 1, 6)), RGB(166, 166, 166)
+    BoxIt ws.Range(ws.Cells(r - 7, 2), ws.Cells(r - 1, 9)), RGB(255, 255, 255)
+    ' --- legend ---
+    ws.Cells(r, 3).Value = "RLG"
+    ws.Cells(r, 3).Interior.Color = x_ColRLG
+    ws.Cells(r, 4).Value = "HQ"
+    ws.Cells(r, 4).Interior.Color = x_ColHQ
+    ws.Cells(r, 5).Value = AR("1605 1575 1583 1577 32 1571 1582 1585 1609")
+    ws.Cells(r, 5).Interior.Color = x_ColOth
+    Set rg = PutM(ws, r, 6, 7, AR("1571 1603 1579 1585 32 1605 1606 32 1581 1589 1577 32 1601 1610 32 1575 1604 1608 1602 1578 32 1606 1601 1587 1607"))
+    rg.Interior.Color = RGB(255, 199, 206)
+    Set rg = ws.Range(ws.Cells(r, 3), ws.Cells(r, 7))
+    rg.Font.Size = 9
+    rg.HorizontalAlignment = xlCenter
+    ws.Rows(r).RowHeight = 18
+    r = r + 1
+    ws.Rows(r).RowHeight = 6
+    r = r + 1
 
-    ' summary
+    ' --- summary by source ---
+    nAW = 0: nCC = 0: nMan = 0
     For i = 1 To o_N
         If o_T(i) = nm Then
-            nAll = nAll + 1
             Select Case o_Src(i)
                 Case "AW": nAW = nAW + 1
                 Case "CC": nCC = nCC + 1
                 Case "Manual": nMan = nMan + 1
-                Case Else: nOth = nOth + 1
             End Select
         End If
     Next i
-    Set rg = PutM(ws, r, 2, 6, AR("1593 1583 1583 32 1575 1604 1581 1589 1589") & ": " & nAll & "      (AW: " & nAW & "   CC: " & nCC & "   " & AR("1610 1583 1608 1610") & ": " & nMan & ")")
+    Set rg = PutM(ws, r, 2, 9, "AW: " & nAW & "      CC: " & nCC & "      " & AR("1610 1583 1608 1610") & ": " & nMan)
     rg.Font.Bold = True
+    rg.Font.Size = 10
     r = r + 1
 
-    ' classes of the teacher
-    HdrStyle PutM(ws, r, 2, 2, AR("1575 1604 1601 1589 1604"))
-    HdrStyle PutM(ws, r, 3, 3, AR("1581 1589 1589 32 1607 1584 1575 32 1575 1604 1571 1587 1576 1608 1593"))
-    HdrStyle PutM(ws, r, 4, 4, AR("1575 1604 1605 1591 1604 1608 1576 32 1571 1587 1576 1608 1593 1610 1611 1575"))
-    HdrStyle PutM(ws, r, 5, 6, AR("1575 1604 1581 1575 1604 1577"))
+    ' --- classes of the teacher ---
+    HdrStyle PutM(ws, r, 2, 3, AR("1575 1604 1601 1589 1604"))
+    HdrStyle PutM(ws, r, 4, 4, AR("1581 1589 1589 32 1607 1584 1575 32 1575 1604 1571 1587 1576 1608 1593"))
+    HdrStyle PutM(ws, r, 5, 5, AR("1575 1604 1605 1591 1604 1608 1576 32 1571 1587 1576 1608 1593 1610 1611 1575"))
+    HdrStyle PutM(ws, r, 6, 7, AR("1575 1604 1581 1575 1604 1577"))
+    ws.Rows(r).RowHeight = 30
     r = r + 1
     k = r
     Set dSeen = CreateObject("Scripting.Dictionary")
@@ -1559,7 +1658,6 @@ Private Function TeacherBlock(ws As Object, ByVal t As Long, ByVal r0 As Long) A
             If Not dSeen.Exists(o_C(i)) Then dSeen(o_C(i)) = 1
         End If
     Next i
-    Dim ck As Variant
     For Each ck In dSeen.Keys
         cl = CStr(ck)
         found = 0
@@ -1567,53 +1665,81 @@ Private Function TeacherBlock(ws As Object, ByVal t As Long, ByVal r0 As Long) A
             If o_T(i) = nm And o_C(i) = cl And o_P(i) >= 2 And o_P(i) <= 5 Then found = found + 1
         Next i
         known = x_CIdx.Exists(cl)
-        PutM ws, r, 2, 2, cl
-        PutM ws, r, 3, 3, found
+        PutM ws, r, 2, 3, cl
+        PutM ws, r, 4, 4, found
         If known Then
             plan = x_CPlan(x_CIdx(cl))
-            PutM ws, r, 4, 4, plan
+            PutM ws, r, 5, 5, plan
             If plan = found Then
-                Set rg = PutM(ws, r, 5, 6, AR("1605 1591 1575 1576 1602"))
+                Set rg = PutM(ws, r, 6, 7, AR("1605 1591 1575 1576 1602"))
                 rg.Font.Color = RGB(30, 142, 90)
             Else
-                Set rg = PutM(ws, r, 5, 6, AR("1585 1575 1580 1593"))
+                Set rg = PutM(ws, r, 6, 7, AR("1585 1575 1580 1593"))
                 rg.Font.Color = RGB(194, 124, 14)
             End If
         Else
-            PutM ws, r, 4, 4, "-"
-            Set rg = PutM(ws, r, 5, 6, AR("1601 1589 1604 32 1594 1610 1585 32 1605 1587 1580 1617 1604"))
+            PutM ws, r, 5, 5, "-"
+            Set rg = PutM(ws, r, 6, 7, AR("1601 1589 1604 32 1594 1610 1585 32 1605 1587 1580 1617 1604"))
             rg.Font.Color = RGB(192, 57, 43)
         End If
         rg.Font.Bold = True
         r = r + 1
     Next ck
-    If r > k Then BoxIt ws.Range(ws.Cells(k - 1, 2), ws.Cells(r - 1, 6)), RGB(200, 200, 200)
+    If r > k Then BoxIt ws.Range(ws.Cells(k - 1, 2), ws.Cells(r - 1, 7)), RGB(200, 200, 200)
+
+    ' --- remember where the block is (used by the PDF macros) + its own PDF button ---
+    ws.Cells(4 + blockNo, 13).Value = nm
+    ws.Cells(4 + blockNo, 14).Value = r0
+    ws.Cells(4 + blockNo, 15).Value = r - 1
+    AddButton ws, "K" & r0, 120, 24, "btnPdf_" & blockNo, AR("1578 1589 1583 1610 1585 32 1607 1584 1575 32 1575 1604 1605 1583 1585 1587 32 80 68 70"), "Export_Teacher_Pdf_Button", RGB(31, 78, 120)
     TeacherBlock = r + 1
 End Function
 
 Private Sub StepTeachers()
-    Dim ws As Object, t As Long, r As Long
+    Dim ws As Object, t As Long, r As Long, n As Long
     On Error GoTo EH
     Set ws = NewSheet(SH_TSC)
     ws.Tab.Color = RGB(142, 68, 173)
+    ws.Cells.Font.Name = "Tahoma"
     ws.Columns("A").ColumnWidth = 2
-    ws.Columns("B").ColumnWidth = 18
-    ws.Range("C:F").ColumnWidth = 26
+    ws.Columns("B").ColumnWidth = 13
+    ws.Range("C:I").ColumnWidth = 17
+    ws.Columns("J").ColumnWidth = 2
+    ws.Columns("K").ColumnWidth = 24
     r = 2
+    n = 0
     For t = 1 To x_NT
         If x_TOn(t) Then
-            r = TeacherBlock(ws, t, r)
+            n = n + 1
+            r = TeacherBlock(ws, t, r, n)
             On Error Resume Next
             ws.HPageBreaks.Add ws.Cells(r, 1)
             On Error GoTo EH
             r = r + 1
         End If
     Next t
+    ' map used by the export macros (columns M:O, hidden)
+    ws.Range("M1").Value = x_WeekSerial
+    ws.Range("M2").Value = r - 1
+    ws.Range("M3").Value = n
+    ws.Columns("M:O").Hidden = True
+    AddButton ws, "K2", 150, 28, "btnPdfAll", AR("1578 1589 1583 1610 1585 32 1603 1604 32 1575 1604 1605 1583 1585 1587 1610 1606 32 80 68 70"), "Export_Teachers_Pdf_All", RGB(30, 142, 90)
+    AddButton ws, "K4", 150, 28, "btnPdfOne", AR("1578 1589 1583 1610 1585 32 1605 1583 1585 1587 32 1608 1575 1581 1583 32 80 68 70"), "Export_Teacher_Pdf_Ask", RGB(142, 68, 173)
     On Error Resume Next
+    ws.PageSetup.PrintArea = "$A$1:$J$" & (r - 1)
     ws.PageSetup.Orientation = 2
+    ws.PageSetup.PaperSize = 9
     ws.PageSetup.Zoom = False
     ws.PageSetup.FitToPagesWide = 1
     ws.PageSetup.FitToPagesTall = False
+    ws.PageSetup.CenterHorizontally = True
+    ws.PageSetup.LeftMargin = 28
+    ws.PageSetup.RightMargin = 28
+    ws.PageSetup.TopMargin = 28
+    ws.PageSetup.BottomMargin = 28
+    ws.Activate
+    ActiveWindow.DisplayGridlines = False
+    ws.Range("A1").Select
     On Error GoTo 0
     Exit Sub
 EH:
@@ -1721,7 +1847,7 @@ Private Sub StepConflictSheet()
             ws.Cells(r, 2).Value = DayAr(CLng(it(0)))
             ws.Cells(r, 3).Value = CLng(it(1))
             tm = ""
-            If CLng(it(1)) >= 2 And CLng(it(1)) <= 5 Then tm = x_Times(CLng(it(1)))
+            If CLng(it(1)) >= 1 And CLng(it(1)) <= 7 Then tm = x_Times(CLng(it(1)))
             ws.Cells(r, 4).Value = TX(tm)
             ws.Cells(r, 5).Value = TX(CStr(it(2)))
             ws.Cells(r, 6).Value = TX(CStr(it(3)))
@@ -1756,7 +1882,7 @@ Private Sub StepConflictSheet()
             ws.Cells(r, 3).Value = DayAr(CLng(it(1)))
             ws.Cells(r, 4).Value = CLng(it(2))
             tm = ""
-            If CLng(it(2)) >= 2 And CLng(it(2)) <= 5 Then tm = x_Times(CLng(it(2)))
+            If CLng(it(2)) >= 1 And CLng(it(2)) <= 7 Then tm = x_Times(CLng(it(2)))
             ws.Cells(r, 5).Value = TX(tm)
             ws.Cells(r, 6).Value = TX(CStr(it(3)))
             r = r + 1
@@ -1785,14 +1911,15 @@ Private Function BuildJson() As String
         s = s & JQ(x_Days(i))
     Next i
     s = s & "],times:["
-    For p = 2 To 5
-        If p > 2 Then s = s & ","
+    For p = 1 To 7
+        If p > 1 Then s = s & ","
         s = s & JQ(x_Times(p))
     Next p
-    s = s & "],teachers:["
+    s = s & "],pal:{RLG:" & JQ(HexCol(x_ColRLG)) & ",HQ:" & JQ(HexCol(x_ColHQ)) & "}"
+    s = s & ",teachers:["
     For i = 1 To x_NT
         If i > 1 Then s = s & ","
-        s = s & "{n:" & JQ(x_TN(i)) & ",room:" & JQ(x_TRoom(i)) & ",on:" & IIf(x_TOn(i), "1", "0") & ",c:" & JQ(HexCol(TeacherColor(i))) & "}"
+        s = s & "{n:" & JQ(x_TN(i)) & ",id:" & JQ(x_TID(i)) & ",room:" & JQ(x_TRoom(i)) & ",on:" & IIf(x_TOn(i), "1", "0") & ",c:" & JQ(HexCol(TeacherColor(i))) & "}"
     Next i
     s = s & "],classes:["
     For i = 1 To x_NC
@@ -1854,4 +1981,95 @@ Private Sub StepHtml()
     Exit Sub
 EH:
     x_Errs = x_Errs & "HTML page: " & Err.Description & " (is the module Dashboard_Html imported?)" & vbLf
+End Sub
+
+
+' =====================================================================
+'  8. PDF EXPORT OF THE TEACHER PAGES  (buttons on the sheet Teacher_Schedules)
+' =====================================================================
+Private Function SafeName(ByVal s As String) As String
+    Dim i As Long, ch As String, o As String
+    For i = 1 To Len(s)
+        ch = Mid$(s, i, 1)
+        Select Case ch
+            Case " ": o = o & "_"
+            Case "\", "/", ":", "*", "?", """", "<", ">", "|": o = o & "_"
+            Case Else: o = o & ch
+        End Select
+    Next i
+    SafeName = o
+End Function
+
+' k = 0 : all teachers (one page each) ; k = n : only block number n
+Private Sub ExportTeachersPdf(ByVal k As Long)
+    Dim ws As Object, n As Long, last As Long, tag As String, path As String, area As String, nm As String, r1 As Long, r2 As Long
+    On Error Resume Next
+    Set ws = ThisWorkbook.Worksheets(SH_TSC)
+    On Error GoTo EH
+    If ws Is Nothing Then
+        MsgBox AR("1588 1594 1617 1604 32 1575 1604 1605 1575 1603 1585 1608 32 1571 1608 1604 1611 1575 32 1604 1610 1615 1606 1588 1574 32 1608 1585 1602 1577 32") & _
+        AR("84 101 97 99 104 101 114 95 83 99 104 101 100 117 108 101 115 46"), vbExclamation + vbMsgBoxRtlReading + vbMsgBoxRight
+        Exit Sub
+    End If
+    n = CLng(Val(CellX(ws.Range("M3").Value)))
+    last = CLng(Val(CellX(ws.Range("M2").Value)))
+    tag = Format(ws.Range("M1").Value, "yyyy-mm-dd")
+    If k = 0 Then
+        area = "$A$1:$J$" & last
+        path = ThisWorkbook.Path & Application.PathSeparator & "Teachers_Schedules_" & tag & ".pdf"
+    Else
+        If k < 1 Or k > n Then Exit Sub
+        nm = CellX(ws.Cells(4 + k, 13).Value)
+        r1 = CLng(Val(CellX(ws.Cells(4 + k, 14).Value)))
+        r2 = CLng(Val(CellX(ws.Cells(4 + k, 15).Value)))
+        area = "$A$" & r1 & ":$J$" & r2
+        path = ThisWorkbook.Path & Application.PathSeparator & "Schedule_" & SafeName(nm) & "_" & tag & ".pdf"
+    End If
+    ws.PageSetup.PrintArea = area
+    ws.ExportAsFixedFormat Type:=0, Filename:=path, Quality:=0, IncludeDocProperties:=True, IgnorePrintAreas:=False, OpenAfterPublish:=False
+    ws.PageSetup.PrintArea = "$A$1:$J$" & last
+    MsgBox AR("1578 1605 32 1573 1606 1588 1575 1569 32 1605 1604 1601 32 80 68 70") & ":" & vbLf & path, vbInformation + vbMsgBoxRtlReading + vbMsgBoxRight
+    On Error Resume Next
+    ThisWorkbook.FollowHyperlink path
+    Exit Sub
+EH:
+    On Error Resume Next
+    ws.PageSetup.PrintArea = "$A$1:$J$" & last
+    MsgBox AR("1578 1593 1584 1617 1585 32 1573 1606 1588 1575 1569 32 1605 1604 1601 32 80 68 70") & ": " & Err.Description, vbExclamation + vbMsgBoxRtlReading + vbMsgBoxRight
+End Sub
+
+' all teachers in ONE pdf, one page per teacher
+Public Sub Export_Teachers_Pdf_All()
+    ExportTeachersPdf 0
+End Sub
+
+' asks for the teacher's number
+Public Sub Export_Teacher_Pdf_Ask()
+    Dim ws As Object, n As Long, i As Long, s As String, a As String
+    On Error Resume Next
+    Set ws = ThisWorkbook.Worksheets(SH_TSC)
+    On Error GoTo 0
+    If ws Is Nothing Then
+        MsgBox AR("1588 1594 1617 1604 32 1575 1604 1605 1575 1603 1585 1608 32 1571 1608 1604 1611 1575 32 1604 1610 1615 1606 1588 1574 32 1608 1585 1602 1577 32") & _
+        AR("84 101 97 99 104 101 114 95 83 99 104 101 100 117 108 101 115 46"), vbExclamation + vbMsgBoxRtlReading + vbMsgBoxRight
+        Exit Sub
+    End If
+    n = CLng(Val(CellX(ws.Range("M3").Value)))
+    For i = 1 To n
+        s = s & i & ") " & CellX(ws.Cells(4 + i, 13).Value) & vbLf
+    Next i
+    a = InputBox(AR("1575 1603 1578 1576 32 1585 1602 1605 32 1575 1604 1605 1583 1585 1587 58") & vbLf & vbLf & s, AR("1578 1589 1583 1610 1585 32 1580 1583 1608 1604 32 1605 1583 1585 1587"))
+    If Trim$(a) = "" Then Exit Sub
+    If IsNumeric(a) Then ExportTeachersPdf CLng(Val(a))
+End Sub
+
+' the small button next to each teacher (its name is btnPdf_<number>)
+Public Sub Export_Teacher_Pdf_Button()
+    Dim cl As Variant, s As String, k As Long
+    On Error Resume Next
+    cl = Application.Caller
+    On Error GoTo 0
+    s = CStr(cl)
+    k = CLng(Val(Mid$(s, InStrRev(s, "_") + 1)))
+    If k >= 1 Then ExportTeachersPdf k
 End Sub
