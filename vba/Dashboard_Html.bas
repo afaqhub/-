@@ -271,7 +271,7 @@ Private Function T04() As String
     s = s & "function teacherPage(t, wIdx){" & vbLf
     s = s & "  var rows=rowsOf(wIdx), idx=index(rows), to=tObj(t), mine=rows.filter(function(r){return r[0]===t;});" & vbLf
     s = s & "  var h='<h3><bdi dir=""ltr"">'+esc(t)+(to&&to.id?' - '+esc(to.id):'')+'</bdi></h3><div class=""s1"">'+(WK[wIdx]?'\u0627\u0644\u0623\u0633\u0628\u0648\u0639: '+B(wkFull(WK[wIdx].k)):'')+(to&&to.room?' &nbsp;|&nbsp; \u0627\u0644\u0642\u0627\u0639\u0629: '+B(to.room):'')+' &nbsp;|&nbsp; \u0639\u062f\u062f \u0627\u0644\u062d\u0635\u0635: '+mine.length+'</div>';" & vbLf
-    s = s & "  h+='<div class=""scroll""><table class=""sys""><tr><th class=""c d"" rowspan=""2""></th>';" & vbLf
+    s = s & "  h+='<div class=""scroll"" dir=""ltr""><table class=""sys""><tr><th class=""c d"" rowspan=""2""></th>';" & vbLf
     s = s & "  ALLP.forEach(function(p){h+='<th>\u0627\u0644\u062d\u0635\u0629 '+p+'</th>';});" & vbLf
     s = s & "  h+='</tr><tr>';" & vbLf
     s = s & "  ALLP.forEach(function(p){h+='<th>'+B(timeOf(p))+'</th>';});" & vbLf

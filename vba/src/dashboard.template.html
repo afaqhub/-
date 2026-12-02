@@ -239,7 +239,7 @@ function renderGrid(){
 function teacherPage(t, wIdx){
   var rows=rowsOf(wIdx), idx=index(rows), to=tObj(t), mine=rows.filter(function(r){return r[0]===t;});
   var h='<h3><bdi dir="ltr">'+esc(t)+(to&&to.id?' - '+esc(to.id):'')+'</bdi></h3><div class="s1">'+(WK[wIdx]?'الأسبوع: '+B(wkFull(WK[wIdx].k)):'')+(to&&to.room?' &nbsp;|&nbsp; القاعة: '+B(to.room):'')+' &nbsp;|&nbsp; عدد الحصص: '+mine.length+'</div>';
-  h+='<div class="scroll"><table class="sys"><tr><th class="c d" rowspan="2"></th>';
+  h+='<div class="scroll" dir="ltr"><table class="sys"><tr><th class="c d" rowspan="2"></th>';
   ALLP.forEach(function(p){h+='<th>الحصة '+p+'</th>';});
   h+='</tr><tr>';
   ALLP.forEach(function(p){h+='<th>'+B(timeOf(p))+'</th>';});

@@ -330,6 +330,9 @@ Private Function NewSheet(ByVal nm As String) As Object
     On Error GoTo 0
     Set ws = ThisWorkbook.Worksheets.Add(After:=x_Anchor)
     ws.Name = nm
+    On Error Resume Next
+    ws.DisplayRightToLeft = False      ' the workbook's sheets are right-to-left: the new sheets read left to right like the system export
+    On Error GoTo 0
     Set x_Anchor = ws
     Set NewSheet = ws
 End Function
