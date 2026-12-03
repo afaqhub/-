@@ -101,6 +101,9 @@ Private Function T02() As String
     s = s & ".note{color:var(--mut);font-size:12px;margin-top:8px}" & vbLf
     s = s & "#printAll{display:none}" & vbLf
     s = s & "@media print{" & vbLf
+    s = s & " :root{--bg:#fff;--card:#fff;--ink:#000;--mut:#555;--line:#d6dbe4;--soft:#f5f8fb;--hd:#9eb6e4;--hd2:#4c68a2;--hdt:#465678}" & vbLf
+    s = s & " *{-webkit-print-color-adjust:exact !important;print-color-adjust:exact !important}" & vbLf
+    s = s & " .panel,.panel.on{animation:none !important;opacity:1 !important}" & vbLf
     s = s & " header,nav,.nop,.note{display:none !important}" & vbLf
     s = s & " body{background:#fff;color:#000}" & vbLf
     s = s & " .card,.kpi{box-shadow:none;border:1px solid #ccc;break-inside:avoid}" & vbLf
@@ -157,14 +160,14 @@ Private Function T02() As String
     s = s & "" & vbLf
     s = s & "<div id=""printAll""></div>" & vbLf
     s = s & "<div class=""note"">&#1607;&#1584;&#1607; &#1575;&#1604;&#1589;&#1601;&#1581;&#1577; &#1578;&#1615;&#1581;&#1583;&#1614;&#1617;&#1579; &#1578;&#1604;&#1602;&#1575;&#1574;&#1610;&#1611;&#1575; &#1593;&#1606;&#1583; &#1578;&#1588;&#1594;&#1610;&#1604; &#1575;&#1604;&#1605;&#1575;&#1603;&#1585;&#1608;&#1548; &#1608;&#1604;&#1575; &#1578;&#1581;&#1578;&#1575;&#1580; &#1575;&#1578;&#1589;&#1575;&#1604;&#1611;&#1575; &#1576;&#1575;&#1604;&#1573;&#1606;&#1578;&#1585;&#1606;&#1578;.</div>" & vbLf
-    s = s & "</main>" & vbLf
-    s = s & "<script>" & vbLf
-    s = s & "(function(){" & vbLf
     T02 = s
 End Function
 
 Private Function T03() As String
     Dim s As String
+    s = s & "</main>" & vbLf
+    s = s & "<script>" & vbLf
+    s = s & "(function(){" & vbLf
     s = s & "'use strict';" & vbLf
     s = s & "var D = /*DATA*/;" & vbLf
     s = s & "var AR_DAY = {Sunday:'\u0627\u0644\u0623\u062d\u062f',Monday:'\u0627\u0644\u0627\u062b\u0646\u064a\u0646',Tuesday:'\u0627\u0644\u062b\u0644\u0627\u062b\u0627\u0621',Wednesday:'\u0627\u0644\u0623\u0631\u0628\u0639\u0627\u0621',Thursday:'\u0627\u0644\u062e\u0645\u064a\u0633'};" & vbLf
@@ -232,14 +235,14 @@ Private Function T03() As String
     s = s & "    ['\u0639\u062f\u062f \u0627\u0644\u062d\u0635\u0635',rows.length,delta,'#1f4e78','trend']," & vbLf
     s = s & "    ['\u0627\u0644\u0645\u062f\u0631\u0633\u0648\u0646 \u0627\u0644\u0630\u064a\u0646 \u0644\u0647\u0645 \u062d\u0635\u0635',Object.keys(who).length+' / '+activeT().length,'\u0645\u0646 \u0627\u0644\u0645\u062f\u0631\u0633\u064a\u0646 \u0627\u0644\u0645\u0641\u0639\u0651\u0644\u064a\u0646','#2f80b8','teacher']," & vbLf
     s = s & "    ['\u0627\u0644\u062a\u063a\u064a\u064a\u0631\u0627\u062a \u0639\u0646 \u0627\u0644\u0623\u0633\u0628\u0648\u0639 \u0627\u0644\u0633\u0627\u0628\u0642',df?df.length:'-',df?(df.length?'\u0627\u0636\u063a\u0637 \u0644\u0644\u062a\u0641\u0627\u0635\u064a\u0644':'\u0644\u0627 \u062a\u063a\u064a\u064a\u0631\u0627\u062a'):'','#8e44ad','changes']," & vbLf
-    s = s & "    ['\u062a\u0646\u0628\u064a\u0647\u0627\u062a',last?hi+md:'-',last?(hi+' \u0645\u0647\u0645 \u060c '+md+' \u0645\u062a\u0648\u0633\u0637'):'\u062a\u062e\u0635 \u0622\u062e\u0631 \u062a\u0634\u063a\u064a\u0644','#c27c0e','alerts']," & vbLf
-    s = s & "    ['\u062a\u0639\u0627\u0631\u0636 (\u0642\u0627\u0639\u0627\u062a/\u0645\u062f\u0631\u0633\u0648\u0646)',nconf==null?'-':nconf,nconf?'\u0627\u0636\u063a\u0637 \u0644\u0644\u062a\u0641\u0627\u0635\u064a\u0644':(nconf===0?'\u0644\u0627 \u062a\u0639\u0627\u0631\u0636\u0627\u062a':''),nconf?'#c0392b':'#1e8e5a','alerts']," & vbLf
-    s = s & "    ['\u0623\u0633\u0627\u0628\u064a\u0639 \u0645\u0633\u062c\u0651\u0644\u0629',WK.length,'\u0641\u064a \u0627\u0644\u0633\u062c\u0644 \u0627\u0644\u062a\u0631\u0627\u0643\u0645\u064a','#1e8e5a','trend']" & vbLf
     T03 = s
 End Function
 
 Private Function T04() As String
     Dim s As String
+    s = s & "    ['\u062a\u0646\u0628\u064a\u0647\u0627\u062a',last?hi+md:'-',last?(hi+' \u0645\u0647\u0645 \u060c '+md+' \u0645\u062a\u0648\u0633\u0637'):'\u062a\u062e\u0635 \u0622\u062e\u0631 \u062a\u0634\u063a\u064a\u0644','#c27c0e','alerts']," & vbLf
+    s = s & "    ['\u062a\u0639\u0627\u0631\u0636 (\u0642\u0627\u0639\u0627\u062a/\u0645\u062f\u0631\u0633\u0648\u0646)',nconf==null?'-':nconf,nconf?'\u0627\u0636\u063a\u0637 \u0644\u0644\u062a\u0641\u0627\u0635\u064a\u0644':(nconf===0?'\u0644\u0627 \u062a\u0639\u0627\u0631\u0636\u0627\u062a':''),nconf?'#c0392b':'#1e8e5a','alerts']," & vbLf
+    s = s & "    ['\u0623\u0633\u0627\u0628\u064a\u0639 \u0645\u0633\u062c\u0651\u0644\u0629',WK.length,'\u0641\u064a \u0627\u0644\u0633\u062c\u0644 \u0627\u0644\u062a\u0631\u0627\u0643\u0645\u064a','#1e8e5a','trend']" & vbLf
     s = s & "  ];" & vbLf
     s = s & "  $('kpis').innerHTML=kp.map(function(k){return '<div class=""kpi"" data-go=""'+k[4]+'"" style=""border-color:'+k[3]+'""><div class=""l"">'+esc(k[0])+'</div><div class=""v"" style=""color:'+k[3]+'"">'+esc(k[1])+'</div><div class=""n"">'+esc(k[2])+'</div></div>';}).join('');" & vbLf
     s = s & "  Array.prototype.forEach.call($('kpis').querySelectorAll('.kpi'),function(e){e.onclick=function(){go(e.getAttribute('data-go'));};});" & vbLf
@@ -308,14 +311,14 @@ Private Function T04() As String
     s = s & "  }" & vbLf
     s = s & "  $('tcls').innerHTML=c2; $('tcls').style.display=c2?'':'none';" & vbLf
     s = s & "}" & vbLf
-    s = s & "function printOne(){document.body.className='pone';window.print();}" & vbLf
-    s = s & "function printAll(){" & vbLf
-    s = s & "  var h=''; activeT().forEach(function(t){h+='<div class=""pp pg"">'+teacherPage(t.n,wi)+'</div>';});" & vbLf
     T04 = s
 End Function
 
 Private Function T05() As String
     Dim s As String
+    s = s & "function printOne(){document.body.className='pone';window.print();}" & vbLf
+    s = s & "function printAll(){" & vbLf
+    s = s & "  var h=''; activeT().forEach(function(t){h+='<div class=""pp pg"">'+teacherPage(t.n,wi)+'</div>';});" & vbLf
     s = s & "  $('printAll').innerHTML=h; document.body.className='pall'; window.print();" & vbLf
     s = s & "}" & vbLf
     s = s & "window.onafterprint=function(){document.body.className='';$('printAll').innerHTML='';};" & vbLf
@@ -384,14 +387,14 @@ Private Function T05() As String
     s = s & "  $('cls').innerHTML=h+'</table>';" & vbLf
     s = s & "}" & vbLf
     s = s & "" & vbLf
-    s = s & "/* ---------- navigation ---------- */" & vbLf
-    s = s & "function go(t){" & vbLf
-    s = s & "  tab=t; TABS.forEach(function(x){" & vbLf
     T05 = s
 End Function
 
 Private Function T06() As String
     Dim s As String
+    s = s & "/* ---------- navigation ---------- */" & vbLf
+    s = s & "function go(t){" & vbLf
+    s = s & "  tab=t; TABS.forEach(function(x){" & vbLf
     s = s & "    $('p-'+x[0]).className='panel'+(x[0]===t?' on':'');" & vbLf
     s = s & "    var b=$('tb-'+x[0]); if(b) b.className=(x[0]===t?'on':'');" & vbLf
     s = s & "  });" & vbLf

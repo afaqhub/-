@@ -79,6 +79,9 @@ svg text{fill:var(--mut);font-size:11px}
 .note{color:var(--mut);font-size:12px;margin-top:8px}
 #printAll{display:none}
 @media print{
+ :root{--bg:#fff;--card:#fff;--ink:#000;--mut:#555;--line:#d6dbe4;--soft:#f5f8fb;--hd:#9eb6e4;--hd2:#4c68a2;--hdt:#465678}
+ *{-webkit-print-color-adjust:exact !important;print-color-adjust:exact !important}
+ .panel,.panel.on{animation:none !important;opacity:1 !important}
  header,nav,.nop,.note{display:none !important}
  body{background:#fff;color:#000}
  .card,.kpi{box-shadow:none;border:1px solid #ccc;break-inside:avoid}
