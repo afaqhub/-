@@ -59,7 +59,10 @@ Private Function T01() As String
     s = s & "th,td{border:1px solid var(--line);padding:5px 6px;text-align:center;font-size:13px;vertical-align:middle}" & vbLf
     s = s & "th{background:var(--soft);color:var(--mut);font-weight:600}" & vbLf
     s = s & "td.nm{text-align:start;white-space:nowrap;font-weight:600;cursor:pointer;font-size:12px}" & vbLf
-    s = s & "td.ls{height:34px;min-width:44px;font-size:10px;line-height:1.2;color:#10202e}" & vbLf
+    s = s & "td.ls{height:34px;min-width:66px;padding:3px 2px;font-size:10px;line-height:1.25;color:#10202e}" & vbLf
+    s = s & "td.ls div{white-space:nowrap}" & vbLf
+    s = s & "td.ls div+div{border-top:1px dashed rgba(0,0,0,.35);margin-top:2px;padding-top:2px}" & vbLf
+    s = s & "td.ls b{display:block;font-size:10px}" & vbLf
     s = s & "td.ls.on{font-weight:600}" & vbLf
     s = s & "td.ls.bad{background:#e74c3c !important;color:#fff}" & vbLf
     s = s & "/* teacher table in the look of the system export */" & vbLf
@@ -82,14 +85,14 @@ Private Function T01() As String
     s = s & ".pill{display:inline-block;padding:1px 9px;border-radius:10px;font-size:12px;font-weight:600;color:#fff}" & vbLf
     s = s & ".k-added{background:var(--ok)}.k-removed{background:var(--bad)}.k-moved{background:var(--acc2)}.k-changed{background:var(--warn)}.k-teacher{background:#8e44ad}" & vbLf
     s = s & ".s-High{background:var(--bad)}.s-Medium{background:var(--warn)}.s-Info{background:var(--mut)}" & vbLf
-    s = s & ".list{display:flex;flex-direction:column;gap:6px}" & vbLf
-    s = s & ".item{display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap;background:var(--soft);padding:8px 10px;border-radius:10px;font-size:14px}" & vbLf
-    s = s & ".item .t{font-weight:600}.item .m{color:var(--mut);font-size:13px}" & vbLf
     T01 = s
 End Function
 
 Private Function T02() As String
     Dim s As String
+    s = s & ".list{display:flex;flex-direction:column;gap:6px}" & vbLf
+    s = s & ".item{display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap;background:var(--soft);padding:8px 10px;border-radius:10px;font-size:14px}" & vbLf
+    s = s & ".item .t{font-weight:600}.item .m{color:var(--mut);font-size:13px}" & vbLf
     s = s & ".empty{color:var(--mut);padding:8px 2px}" & vbLf
     s = s & ".bar{height:12px;border-radius:7px;background:var(--line);overflow:hidden;min-width:90px}" & vbLf
     s = s & ".bar i{display:block;height:100%;background:var(--ok)}.bar i.low{background:var(--bad)}.bar i.mid{background:var(--warn)}" & vbLf
@@ -157,14 +160,14 @@ Private Function T02() As String
     s = s & "<div class=""card""><h2>&#1575;&#1604;&#1571;&#1587;&#1575;&#1576;&#1610;&#1593; &#1575;&#1604;&#1605;&#1587;&#1580;&#1617;&#1604;&#1577;</h2><div class=""scroll"" id=""wtab""></div></div>" & vbLf
     s = s & "</section>" & vbLf
     s = s & "<section class=""panel"" id=""p-classes""><div class=""card""><h2>&#1575;&#1604;&#1578;&#1586;&#1575;&#1605; &#1575;&#1604;&#1601;&#1589;&#1608;&#1604; &#1576;&#1575;&#1604;&#1581;&#1589;&#1589; &#1575;&#1604;&#1605;&#1591;&#1604;&#1608;&#1576;&#1577; <small>&#1578;&#1585;&#1575;&#1603;&#1605;&#1610; &#1605;&#1606;&#1584; &#1571;&#1608;&#1604; &#1592;&#1607;&#1608;&#1585; &#1604;&#1604;&#1601;&#1589;&#1604;</small></h2><div class=""scroll"" id=""cls""></div></div></section>" & vbLf
-    s = s & "" & vbLf
-    s = s & "<div id=""printAll""></div>" & vbLf
-    s = s & "<div class=""note"">&#1607;&#1584;&#1607; &#1575;&#1604;&#1589;&#1601;&#1581;&#1577; &#1578;&#1615;&#1581;&#1583;&#1614;&#1617;&#1579; &#1578;&#1604;&#1602;&#1575;&#1574;&#1610;&#1611;&#1575; &#1593;&#1606;&#1583; &#1578;&#1588;&#1594;&#1610;&#1604; &#1575;&#1604;&#1605;&#1575;&#1603;&#1585;&#1608;&#1548; &#1608;&#1604;&#1575; &#1578;&#1581;&#1578;&#1575;&#1580; &#1575;&#1578;&#1589;&#1575;&#1604;&#1611;&#1575; &#1576;&#1575;&#1604;&#1573;&#1606;&#1578;&#1585;&#1606;&#1578;.</div>" & vbLf
     T02 = s
 End Function
 
 Private Function T03() As String
     Dim s As String
+    s = s & "" & vbLf
+    s = s & "<div id=""printAll""></div>" & vbLf
+    s = s & "<div class=""note"">&#1607;&#1584;&#1607; &#1575;&#1604;&#1589;&#1601;&#1581;&#1577; &#1578;&#1615;&#1581;&#1583;&#1614;&#1617;&#1579; &#1578;&#1604;&#1602;&#1575;&#1574;&#1610;&#1611;&#1575; &#1593;&#1606;&#1583; &#1578;&#1588;&#1594;&#1610;&#1604; &#1575;&#1604;&#1605;&#1575;&#1603;&#1585;&#1608;&#1548; &#1608;&#1604;&#1575; &#1578;&#1581;&#1578;&#1575;&#1580; &#1575;&#1578;&#1589;&#1575;&#1604;&#1611;&#1575; &#1576;&#1575;&#1604;&#1573;&#1606;&#1578;&#1585;&#1606;&#1578;.</div>" & vbLf
     s = s & "</main>" & vbLf
     s = s & "<script>" & vbLf
     s = s & "(function(){" & vbLf
@@ -232,14 +235,14 @@ Private Function T03() As String
     s = s & "  var prevN=wi>0?rowsOf(wi-1).length:null;" & vbLf
     s = s & "  var delta=(prevN==null)?'\u0644\u0627 \u064a\u0648\u062c\u062f \u0623\u0633\u0628\u0648\u0639 \u0633\u0627\u0628\u0642':((rows.length-prevN>=0?'+':'')+(rows.length-prevN)+' \u0639\u0646 \u0627\u0644\u0623\u0633\u0628\u0648\u0639 \u0627\u0644\u0633\u0627\u0628\u0642');" & vbLf
     s = s & "  var kp=[" & vbLf
-    s = s & "    ['\u0639\u062f\u062f \u0627\u0644\u062d\u0635\u0635',rows.length,delta,'#1f4e78','trend']," & vbLf
-    s = s & "    ['\u0627\u0644\u0645\u062f\u0631\u0633\u0648\u0646 \u0627\u0644\u0630\u064a\u0646 \u0644\u0647\u0645 \u062d\u0635\u0635',Object.keys(who).length+' / '+activeT().length,'\u0645\u0646 \u0627\u0644\u0645\u062f\u0631\u0633\u064a\u0646 \u0627\u0644\u0645\u0641\u0639\u0651\u0644\u064a\u0646','#2f80b8','teacher']," & vbLf
-    s = s & "    ['\u0627\u0644\u062a\u063a\u064a\u064a\u0631\u0627\u062a \u0639\u0646 \u0627\u0644\u0623\u0633\u0628\u0648\u0639 \u0627\u0644\u0633\u0627\u0628\u0642',df?df.length:'-',df?(df.length?'\u0627\u0636\u063a\u0637 \u0644\u0644\u062a\u0641\u0627\u0635\u064a\u0644':'\u0644\u0627 \u062a\u063a\u064a\u064a\u0631\u0627\u062a'):'','#8e44ad','changes']," & vbLf
     T03 = s
 End Function
 
 Private Function T04() As String
     Dim s As String
+    s = s & "    ['\u0639\u062f\u062f \u0627\u0644\u062d\u0635\u0635',rows.length,delta,'#1f4e78','trend']," & vbLf
+    s = s & "    ['\u0627\u0644\u0645\u062f\u0631\u0633\u0648\u0646 \u0627\u0644\u0630\u064a\u0646 \u0644\u0647\u0645 \u062d\u0635\u0635',Object.keys(who).length+' / '+activeT().length,'\u0645\u0646 \u0627\u0644\u0645\u062f\u0631\u0633\u064a\u0646 \u0627\u0644\u0645\u0641\u0639\u0651\u0644\u064a\u0646','#2f80b8','teacher']," & vbLf
+    s = s & "    ['\u0627\u0644\u062a\u063a\u064a\u064a\u0631\u0627\u062a \u0639\u0646 \u0627\u0644\u0623\u0633\u0628\u0648\u0639 \u0627\u0644\u0633\u0627\u0628\u0642',df?df.length:'-',df?(df.length?'\u0627\u0636\u063a\u0637 \u0644\u0644\u062a\u0641\u0627\u0635\u064a\u0644':'\u0644\u0627 \u062a\u063a\u064a\u064a\u0631\u0627\u062a'):'','#8e44ad','changes']," & vbLf
     s = s & "    ['\u062a\u0646\u0628\u064a\u0647\u0627\u062a',last?hi+md:'-',last?(hi+' \u0645\u0647\u0645 \u060c '+md+' \u0645\u062a\u0648\u0633\u0637'):'\u062a\u062e\u0635 \u0622\u062e\u0631 \u062a\u0634\u063a\u064a\u0644','#c27c0e','alerts']," & vbLf
     s = s & "    ['\u062a\u0639\u0627\u0631\u0636 (\u0642\u0627\u0639\u0627\u062a/\u0645\u062f\u0631\u0633\u0648\u0646)',nconf==null?'-':nconf,nconf?'\u0627\u0636\u063a\u0637 \u0644\u0644\u062a\u0641\u0627\u0635\u064a\u0644':(nconf===0?'\u0644\u0627 \u062a\u0639\u0627\u0631\u0636\u0627\u062a':''),nconf?'#c0392b':'#1e8e5a','alerts']," & vbLf
     s = s & "    ['\u0623\u0633\u0627\u0628\u064a\u0639 \u0645\u0633\u062c\u0651\u0644\u0629',WK.length,'\u0641\u064a \u0627\u0644\u0633\u062c\u0644 \u0627\u0644\u062a\u0631\u0627\u0643\u0645\u064a','#1e8e5a','trend']" & vbLf
@@ -261,8 +264,8 @@ Private Function T04() As String
     s = s & "    for(var d2=0;d2<5;d2++){PERS.forEach(function(p){" & vbLf
     s = s & "      var L=idx[t.n+'|'+d2+'|'+p];" & vbLf
     s = s & "      if(!L){h+='<td class=""ls""></td>';return;}" & vbLf
-    s = s & "      var txt=L.map(function(x){return x.c;}).join(' + '), tip=L.map(function(x){return x.c+(x.s&&x.s!=='RLG'?' ['+x.s+']':'')+(x.r?' - '+x.r:'')+' ('+x.x+')';}).join('\n');" & vbLf
-    s = s & "      h+='<td class=""ls on'+(L.length>1?' bad':'')+'"" style=""background:'+t.c+'"" title=""'+esc(tip)+'"">'+B(txt)+'</td>';" & vbLf
+    s = s & "      var txt=L.map(function(x){return '<div><b>'+B(x.s||'')+'</b>'+B(x.c)+'<br>'+B(x.r||'')+'</div>';}).join(''), tip=L.map(function(x){return x.c+(x.s&&x.s!=='RLG'?' ['+x.s+']':'')+(x.r?' - '+x.r:'')+' ('+x.x+')';}).join('\n');" & vbLf
+    s = s & "      h+='<td class=""ls on'+(L.length>1?' bad':'')+'"" style=""background:'+t.c+'"" title=""'+esc(tip)+'"">'+txt+'</td>';" & vbLf
     s = s & "    });}" & vbLf
     s = s & "    h+='</tr>';" & vbLf
     s = s & "  });" & vbLf
@@ -308,14 +311,14 @@ Private Function T04() As String
     s = s & "    ks.forEach(function(k){var cl=null;CLS.forEach(function(c){if(c.c===k)cl=c;});var pl=cl?cl.plan:null,ok=(pl!=null&&pl===by[k]);" & vbLf
     s = s & "      c2+='<tr><td>'+B(k)+'</td><td>'+by[k]+'</td><td>'+(pl==null?'-':pl)+'</td><td style=""color:'+(ok?'var(--ok)':'var(--warn)')+';font-weight:700"">'+(pl==null?'\u0641\u0635\u0644 \u063a\u064a\u0631 \u0645\u0633\u062c\u0651\u0644':(ok?'\u0645\u0637\u0627\u0628\u0642':'\u0631\u0627\u062c\u0639'))+'</td></tr>';});" & vbLf
     s = s & "    c2+='</table>';" & vbLf
-    s = s & "  }" & vbLf
-    s = s & "  $('tcls').innerHTML=c2; $('tcls').style.display=c2?'':'none';" & vbLf
-    s = s & "}" & vbLf
     T04 = s
 End Function
 
 Private Function T05() As String
     Dim s As String
+    s = s & "  }" & vbLf
+    s = s & "  $('tcls').innerHTML=c2; $('tcls').style.display=c2?'':'none';" & vbLf
+    s = s & "}" & vbLf
     s = s & "function printOne(){document.body.className='pone';window.print();}" & vbLf
     s = s & "function printAll(){" & vbLf
     s = s & "  var h=''; activeT().forEach(function(t){h+='<div class=""pp pg"">'+teacherPage(t.n,wi)+'</div>';});" & vbLf
@@ -384,14 +387,14 @@ Private Function T05() As String
     s = s & "    var cls=x.pct==null?'':(x.pct<70?'low':(x.pct<95?'mid':''));" & vbLf
     s = s & "    h+='<tr><td>'+B(x.c)+'</td><td>'+B(x.t)+'</td><td>'+esc(x.pulse||'')+'</td><td style=""font-weight:700;color:'+(x.now===x.plan?'var(--ok)':'var(--warn)')+'"">'+x.now+' / '+(x.plan||'-')+'</td><td>'+(x.pct==null?'<span class=""empty"">\u0644\u0645 \u064a\u0638\u0647\u0631 \u0628\u0639\u062f</span>':'<div style=""display:flex;gap:8px;align-items:center""><div class=""bar"" style=""flex:1""><i class=""'+cls+'"" style=""width:'+Math.min(100,x.pct)+'%""></i></div><b>'+x.pct+'%</b></div>')+'</td></tr>';" & vbLf
     s = s & "  });" & vbLf
-    s = s & "  $('cls').innerHTML=h+'</table>';" & vbLf
-    s = s & "}" & vbLf
-    s = s & "" & vbLf
     T05 = s
 End Function
 
 Private Function T06() As String
     Dim s As String
+    s = s & "  $('cls').innerHTML=h+'</table>';" & vbLf
+    s = s & "}" & vbLf
+    s = s & "" & vbLf
     s = s & "/* ---------- navigation ---------- */" & vbLf
     s = s & "function go(t){" & vbLf
     s = s & "  tab=t; TABS.forEach(function(x){" & vbLf

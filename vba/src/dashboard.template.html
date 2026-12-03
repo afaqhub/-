@@ -42,7 +42,10 @@ table{border-collapse:collapse;width:100%}
 th,td{border:1px solid var(--line);padding:5px 6px;text-align:center;font-size:13px;vertical-align:middle}
 th{background:var(--soft);color:var(--mut);font-weight:600}
 td.nm{text-align:start;white-space:nowrap;font-weight:600;cursor:pointer;font-size:12px}
-td.ls{height:34px;min-width:44px;font-size:10px;line-height:1.2;color:#10202e}
+td.ls{height:34px;min-width:66px;padding:3px 2px;font-size:10px;line-height:1.25;color:#10202e}
+td.ls div{white-space:nowrap}
+td.ls div+div{border-top:1px dashed rgba(0,0,0,.35);margin-top:2px;padding-top:2px}
+td.ls b{display:block;font-size:10px}
 td.ls.on{font-weight:600}
 td.ls.bad{background:#e74c3c !important;color:#fff}
 /* teacher table in the look of the system export */
@@ -229,8 +232,8 @@ function renderGrid(){
     for(var d2=0;d2<5;d2++){PERS.forEach(function(p){
       var L=idx[t.n+'|'+d2+'|'+p];
       if(!L){h+='<td class="ls"></td>';return;}
-      var txt=L.map(function(x){return x.c;}).join(' + '), tip=L.map(function(x){return x.c+(x.s&&x.s!=='RLG'?' ['+x.s+']':'')+(x.r?' - '+x.r:'')+' ('+x.x+')';}).join('\n');
-      h+='<td class="ls on'+(L.length>1?' bad':'')+'" style="background:'+t.c+'" title="'+esc(tip)+'">'+B(txt)+'</td>';
+      var txt=L.map(function(x){return '<div><b>'+B(x.s||'')+'</b>'+B(x.c)+'<br>'+B(x.r||'')+'</div>';}).join(''), tip=L.map(function(x){return x.c+(x.s&&x.s!=='RLG'?' ['+x.s+']':'')+(x.r?' - '+x.r:'')+' ('+x.x+')';}).join('\n');
+      h+='<td class="ls on'+(L.length>1?' bad':'')+'" style="background:'+t.c+'" title="'+esc(tip)+'">'+txt+'</td>';
     });}
     h+='</tr>';
   });
