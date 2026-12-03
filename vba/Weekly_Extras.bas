@@ -129,6 +129,7 @@ Public Function Extras_Run(ByVal ctx As Object) As String
     StepTeachers
     StepChanges
     StepConflictSheet
+    StepScheduleButton
     StepHtml
     Extras_Run = BuildMessage()
     Application.ScreenUpdating = True
@@ -2121,4 +2122,89 @@ Public Sub Export_Teacher_Pdf_Button()
     s = CStr(cl)
     k = CLng(Val(Mid$(s, InStrRev(s, "_") + 1)))
     If k >= 1 Then ExportTeachersPdf k
+End Sub
+
+
+' =====================================================================
+'  9. PDF OF THE MAIN SCHEDULE  (button on the sheet Weekly_Schedule): the whole table on ONE page
+' =====================================================================
+Private Function WeekTag(ByVal t As String) As String
+    Dim p As Long, q As Long, s As String, a() As String
+    WeekTag = Format(Now, "yyyy-mm-dd")
+    p = InStr(1, t, "from", vbTextCompare)
+    If p = 0 Then Exit Function
+    s = Mid$(t, p + 4)
+    q = InStr(1, s, " to", vbTextCompare)
+    If q > 0 Then s = Left$(s, q - 1)
+    a = Split(Trim$(s), "/")
+    If UBound(a) <> 2 Then Exit Function
+    If Not (IsNumeric(a(0)) And IsNumeric(a(1)) And IsNumeric(a(2))) Then Exit Function
+    WeekTag = Format(DateSerial(CLng(a(2)), CLng(a(0)), CLng(a(1))), "yyyy-mm-dd")
+End Function
+
+Public Sub Export_Schedule_Pdf()
+    Dim ws As Object, last As Long, path As String, w As Double, h As Double
+    Dim oArea As Variant, oOri As Variant, oPap As Variant, oZoom As Variant, oW As Variant, oT As Variant, oC As Variant
+    On Error GoTo EH
+    Set ws = ThisWorkbook.Worksheets("Weekly_Schedule")
+    last = ws.Cells(ws.Rows.Count, 3).End(XL_UP).Row
+    If last < 6 Then
+        MsgBox AR("1604 1575 32 1610 1608 1580 1583 32 1580 1583 1608 1604 32 1604 1578 1589 1583 1610 1585 1607 46 32 1588 1594 1617 1604 32 1575 1604 1605 1575 1603 1585 1608 32 1571 1608 1604 1611 1575 46"), vbExclamation + vbMsgBoxRtlReading + vbMsgBoxRight
+        Exit Sub
+    End If
+    path = ThisWorkbook.Path & Application.PathSeparator & "Weekly_Schedule_" & WeekTag(CStr(ws.Range("B3").Text)) & ".pdf"
+    With ws.PageSetup
+        oArea = .PrintArea
+        oOri = .Orientation
+        oPap = .PaperSize
+        oZoom = .Zoom
+        oW = .FitToPagesWide
+        oT = .FitToPagesTall
+        oC = .CenterHorizontally
+    End With
+    w = ws.Range("B3:G" & last).Width
+    h = ws.Range("B3:G" & last).Height
+    With ws.PageSetup
+        .PrintArea = "$B$3:$G$" & last
+        .PaperSize = 8
+        If w > h Then
+            .Orientation = 2
+        Else
+            .Orientation = 1
+        End If
+        .Zoom = False
+        .FitToPagesWide = 1
+        .FitToPagesTall = 1
+        .CenterHorizontally = True
+        .PrintComments = -4142
+        .LeftMargin = 28
+        .RightMargin = 28
+        .TopMargin = 28
+        .BottomMargin = 28
+    End With
+    ws.ExportAsFixedFormat Type:=0, Filename:=path, Quality:=0, IncludeDocProperties:=True, IgnorePrintAreas:=False, OpenAfterPublish:=False
+    With ws.PageSetup
+        .PrintArea = oArea
+        .Orientation = oOri
+        .PaperSize = oPap
+        .Zoom = oZoom
+        .FitToPagesWide = oW
+        .FitToPagesTall = oT
+        .CenterHorizontally = oC
+    End With
+    MsgBox AR("1578 1605 32 1573 1606 1588 1575 1569 32 1605 1604 1601 32 80 68 70 32 40 1589 1601 1581 1577 32 1608 1575 1581 1583 1577 32 65 51 41") & ":" & vbLf & path, vbInformation + vbMsgBoxRtlReading + vbMsgBoxRight
+    On Error Resume Next
+    ThisWorkbook.FollowHyperlink path
+    Exit Sub
+EH:
+    MsgBox AR("1578 1593 1584 1617 1585 32 1573 1606 1588 1575 1569 32 1605 1604 1601 32 80 68 70") & ": " & Err.Description, vbExclamation + vbMsgBoxRtlReading + vbMsgBoxRight
+End Sub
+
+' puts the button on the schedule sheet (once)
+Private Sub StepScheduleButton()
+    Dim shp As Object
+    On Error Resume Next
+    Set shp = x_WsM.Shapes("btnPdfSchedule")
+    On Error GoTo 0
+    If shp Is Nothing Then AddButton x_WsM, "I1", 190, 28, "btnPdfSchedule", AR("1578 1589 1583 1610 1585 32 1575 1604 1580 1583 1608 1604 32 80 68 70 32 40 1589 1601 1581 1577 32 1608 1575 1581 1583 1577 41"), "Export_Schedule_Pdf", RGB(192, 57, 43)
 End Sub

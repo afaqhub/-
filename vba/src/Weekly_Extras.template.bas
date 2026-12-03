@@ -129,6 +129,7 @@ Public Function Extras_Run(ByVal ctx As Object) As String
     StepTeachers
     StepChanges
     StepConflictSheet
+    StepScheduleButton
     StepHtml
     Extras_Run = BuildMessage()
     Application.ScreenUpdating = True
@@ -2109,4 +2110,89 @@ Public Sub Export_Teacher_Pdf_Button()
     s = CStr(cl)
     k = CLng(Val(Mid$(s, InStrRev(s, "_") + 1)))
     If k >= 1 Then ExportTeachersPdf k
+End Sub
+
+
+' =====================================================================
+'  9. PDF OF THE MAIN SCHEDULE  (button on the sheet Weekly_Schedule): the whole table on ONE page
+' =====================================================================
+Private Function WeekTag(ByVal t As String) As String
+    Dim p As Long, q As Long, s As String, a() As String
+    WeekTag = Format(Now, "yyyy-mm-dd")
+    p = InStr(1, t, "from", vbTextCompare)
+    If p = 0 Then Exit Function
+    s = Mid$(t, p + 4)
+    q = InStr(1, s, " to", vbTextCompare)
+    If q > 0 Then s = Left$(s, q - 1)
+    a = Split(Trim$(s), "/")
+    If UBound(a) <> 2 Then Exit Function
+    If Not (IsNumeric(a(0)) And IsNumeric(a(1)) And IsNumeric(a(2))) Then Exit Function
+    WeekTag = Format(DateSerial(CLng(a(2)), CLng(a(0)), CLng(a(1))), "yyyy-mm-dd")
+End Function
+
+Public Sub Export_Schedule_Pdf()
+    Dim ws As Object, last As Long, path As String, w As Double, h As Double
+    Dim oArea As Variant, oOri As Variant, oPap As Variant, oZoom As Variant, oW As Variant, oT As Variant, oC As Variant
+    On Error GoTo EH
+    Set ws = ThisWorkbook.Worksheets("Weekly_Schedule")
+    last = ws.Cells(ws.Rows.Count, 3).End(XL_UP).Row
+    If last < 6 Then
+        MsgBox {{AR:لا يوجد جدول لتصديره. شغّل الماكرو أولًا.}}, vbExclamation + vbMsgBoxRtlReading + vbMsgBoxRight
+        Exit Sub
+    End If
+    path = ThisWorkbook.Path & Application.PathSeparator & "Weekly_Schedule_" & WeekTag(CStr(ws.Range("B3").Text)) & ".pdf"
+    With ws.PageSetup
+        oArea = .PrintArea
+        oOri = .Orientation
+        oPap = .PaperSize
+        oZoom = .Zoom
+        oW = .FitToPagesWide
+        oT = .FitToPagesTall
+        oC = .CenterHorizontally
+    End With
+    w = ws.Range("B3:G" & last).Width
+    h = ws.Range("B3:G" & last).Height
+    With ws.PageSetup
+        .PrintArea = "$B$3:$G$" & last
+        .PaperSize = 8
+        If w > h Then
+            .Orientation = 2
+        Else
+            .Orientation = 1
+        End If
+        .Zoom = False
+        .FitToPagesWide = 1
+        .FitToPagesTall = 1
+        .CenterHorizontally = True
+        .PrintComments = -4142
+        .LeftMargin = 28
+        .RightMargin = 28
+        .TopMargin = 28
+        .BottomMargin = 28
+    End With
+    ws.ExportAsFixedFormat Type:=0, Filename:=path, Quality:=0, IncludeDocProperties:=True, IgnorePrintAreas:=False, OpenAfterPublish:=False
+    With ws.PageSetup
+        .PrintArea = oArea
+        .Orientation = oOri
+        .PaperSize = oPap
+        .Zoom = oZoom
+        .FitToPagesWide = oW
+        .FitToPagesTall = oT
+        .CenterHorizontally = oC
+    End With
+    MsgBox {{AR:تم إنشاء ملف PDF (صفحة واحدة A3)}} & ":" & vbLf & path, vbInformation + vbMsgBoxRtlReading + vbMsgBoxRight
+    On Error Resume Next
+    ThisWorkbook.FollowHyperlink path
+    Exit Sub
+EH:
+    MsgBox {{AR:تعذّر إنشاء ملف PDF}} & ": " & Err.Description, vbExclamation + vbMsgBoxRtlReading + vbMsgBoxRight
+End Sub
+
+' puts the button on the schedule sheet (once)
+Private Sub StepScheduleButton()
+    Dim shp As Object
+    On Error Resume Next
+    Set shp = x_WsM.Shapes("btnPdfSchedule")
+    On Error GoTo 0
+    If shp Is Nothing Then AddButton x_WsM, "I1", 190, 28, "btnPdfSchedule", {{AR:تصدير الجدول PDF (صفحة واحدة)}}, "Export_Schedule_Pdf", RGB(192, 57, 43)
 End Sub
