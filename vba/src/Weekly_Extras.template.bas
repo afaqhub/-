@@ -37,6 +37,7 @@ Private x_Anchor As Object
 Private x_Days(0 To 4) As String
 Private x_Times(1 To 7) As String
 Private x_ColRLG As Long
+Private x_OldMain As Boolean
 Private x_ColHQ As Long
 Private x_ColOth As Long
 Private x_HtmlPath As String
@@ -147,6 +148,7 @@ Private Function BuildMessage() As String
     End If
     s = s & vbLf & {{AR:تعارض القاعات والمدرسين}} & ": " & (x_RoomConf.Count + x_Dbl.Count)
     s = s & vbLf & {{AR:لوحة الويب}} & ": " & HTML_NAME
+    If x_OldMain Then s = s & vbLf & vbLf & {{AR:تنبيه: وحدة Weekly_Schedule1 قديمة، فلا تظهر أوقات الحصص 1 و6 و7. استبدلها بآخر نسخة.}}
     If x_Errs <> "" Then s = s & vbLf & vbLf & "Errors:" & vbLf & x_Errs
     BuildMessage = s
 End Function
@@ -414,8 +416,19 @@ Private Sub LoadCtx(ByVal ctx As Object)
     v = ctx("times")
     For i = 1 To 7
         x_Times(i) = ""
-        If i - 1 <= UBound(v) Then x_Times(i) = CStr(v(i - 1))
     Next i
+    x_OldMain = False
+    If UBound(v) >= 6 Then
+        For i = 1 To 7
+            x_Times(i) = CStr(v(i - 1))
+        Next i
+    Else
+        ' an older Weekly_Schedule1 module only hands over the times of periods 2-5
+        x_OldMain = True
+        For i = 0 To UBound(v)
+            If i + 2 <= 7 Then x_Times(i + 2) = CStr(v(i))
+        Next i
+    End If
     LoadPalette ctx
     x_HtmlPath = ThisWorkbook.Path & Application.PathSeparator & HTML_NAME
 

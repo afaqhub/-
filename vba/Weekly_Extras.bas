@@ -37,6 +37,7 @@ Private x_Anchor As Object
 Private x_Days(0 To 4) As String
 Private x_Times(1 To 7) As String
 Private x_ColRLG As Long
+Private x_OldMain As Boolean
 Private x_ColHQ As Long
 Private x_ColOth As Long
 Private x_HtmlPath As String
@@ -147,6 +148,8 @@ Private Function BuildMessage() As String
     End If
     s = s & vbLf & AR("1578 1593 1575 1585 1590 32 1575 1604 1602 1575 1593 1575 1578 32 1608 1575 1604 1605 1583 1585 1587 1610 1606") & ": " & (x_RoomConf.Count + x_Dbl.Count)
     s = s & vbLf & AR("1604 1608 1581 1577 32 1575 1604 1608 1610 1576") & ": " & HTML_NAME
+    If x_OldMain Then s = s & vbLf & vbLf & AR("1578 1606 1576 1610 1607 58 32 1608 1581 1583 1577 32 87 101 101 107 108 121 95 83 99 104 101 100 117 108 101 49 32 1602 1583 1610 1605 1577 1548 32 1601 1604 1575 32 1578 1592 1607 1585 32") & _
+        AR("1571 1608 1602 1575 1578 32 1575 1604 1581 1589 1589 32 49 32 1608 54 32 1608 55 46 32 1575 1587 1578 1576 1583 1604 1607 1575 32 1576 1570 1582 1585 32 1606 1587 1582 1577 46")
     If x_Errs <> "" Then s = s & vbLf & vbLf & "Errors:" & vbLf & x_Errs
     BuildMessage = s
 End Function
@@ -414,8 +417,19 @@ Private Sub LoadCtx(ByVal ctx As Object)
     v = ctx("times")
     For i = 1 To 7
         x_Times(i) = ""
-        If i - 1 <= UBound(v) Then x_Times(i) = CStr(v(i - 1))
     Next i
+    x_OldMain = False
+    If UBound(v) >= 6 Then
+        For i = 1 To 7
+            x_Times(i) = CStr(v(i - 1))
+        Next i
+    Else
+        ' an older Weekly_Schedule1 module only hands over the times of periods 2-5
+        x_OldMain = True
+        For i = 0 To UBound(v)
+            If i + 2 <= 7 Then x_Times(i + 2) = CStr(v(i))
+        Next i
+    End If
     LoadPalette ctx
     x_HtmlPath = ThisWorkbook.Path & Application.PathSeparator & HTML_NAME
 
