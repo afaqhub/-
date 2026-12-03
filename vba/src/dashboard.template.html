@@ -236,23 +236,29 @@ function renderGrid(){
 }
 
 /* one teacher, in the look of the system export (periods 1-7, subject / class / room) */
+function weekRange(k){
+  var p=k.split('-'), a=new Date(+p[0],+p[1]-1,+p[2]), e=new Date(+p[0],+p[1]-1,+p[2]+4);
+  function f(x){return (x.getMonth()+1)+'/'+x.getDate()+'/'+x.getFullYear();}
+  return 'From '+f(a)+' To '+f(e);
+}
 function teacherPage(t, wIdx){
   var rows=rowsOf(wIdx), idx=index(rows), to=tObj(t), mine=rows.filter(function(r){return r[0]===t;});
-  var h='<h3><bdi dir="ltr">'+esc(t)+(to&&to.id?' - '+esc(to.id):'')+'</bdi></h3><div class="s1">'+(WK[wIdx]?'الأسبوع: '+B(wkFull(WK[wIdx].k)):'')+(to&&to.room?' &nbsp;|&nbsp; القاعة: '+B(to.room):'')+' &nbsp;|&nbsp; عدد الحصص: '+mine.length+'</div>';
+  var h='<h3 dir="ltr">'+esc(t)+(to&&to.id?' - '+esc(to.id):'')+'</h3><div class="s1" dir="ltr">'+esc(D.inst||'')+'</div><div class="s1" dir="ltr" style="color:var(--ink);font-size:14px">'+(WK[wIdx]?esc(weekRange(WK[wIdx].k)):'')+'</div>';
   h+='<div class="scroll" dir="ltr"><table class="sys"><tr><th class="c d" rowspan="2"></th>';
-  ALLP.forEach(function(p){h+='<th>الحصة '+p+'</th>';});
+  ALLP.forEach(function(p){h+='<th>Period '+p+'</th>';});
   h+='</tr><tr>';
-  ALLP.forEach(function(p){h+='<th>'+B(timeOf(p))+'</th>';});
+  ALLP.forEach(function(p){h+='<th>'+esc(timeOf(p))+'</th>';});
   h+='</tr>';
   for(var d=0;d<5;d++){
-    h+='<tr><th class="d">'+esc(dayName(d))+'</th>';
+    h+='<tr><th class="d">'+esc(D.days[d]||'')+'</th>';
     ALLP.forEach(function(p){
       var L=idx[t+'|'+d+'|'+p]||[];
-      h+='<td>'+L.map(function(x){return '<div class="les'+(L.length>1?' m':'')+'" style="background:'+subjCol(x.s)+'">'+B(x.s||'')+'<i>'+B(x.c)+'</i><i>'+B(x.r)+'</i></div>';}).join('')+'</td>';
+      h+='<td>'+L.map(function(x){return '<div class="les'+(L.length>1?' m':'')+'" style="background:'+subjCol(x.s)+'">'+esc(x.s||'')+'<i>'+esc(x.c)+'</i><i>'+esc(x.r)+'</i></div>';}).join('')+'</td>';
     });
     h+='</tr>';
   }
-  h+='</table></div><div class="leg"><span><b style="background:'+subjCol('RLG')+'"></b>RLG</span><span><b style="background:'+subjCol('HQ')+'"></b>HQ</span><span><b style="background:#d9d9d9"></b>مادة أخرى</span><span><b style="background:#ffc7ce"></b>أكثر من حصة في الوقت نفسه</span></div>';
+  h+='</table></div>';
+  h+='<div class="nop" style="margin-top:10px"><div class="leg"><span>'+(to&&to.room?'القاعة: '+B(to.room)+' &nbsp;|&nbsp; ':'')+'عدد الحصص: '+mine.length+'</span><span><b style="background:'+subjCol('RLG')+'"></b>RLG</span><span><b style="background:'+subjCol('HQ')+'"></b>HQ</span><span><b style="background:#d9d9d9"></b>مادة أخرى</span><span><b style="background:#ffc7ce"></b>أكثر من حصة في الوقت نفسه</span></div></div>';
   return h;
 }
 function renderTeacher(){

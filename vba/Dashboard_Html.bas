@@ -268,23 +268,30 @@ Private Function T04() As String
     s = s & "}" & vbLf
     s = s & "" & vbLf
     s = s & "/* one teacher, in the look of the system export (periods 1-7, subject / class / room) */" & vbLf
+    s = s & "function weekRange(k){" & vbLf
+    s = s & "  var p=k.split('-'), a=new Date(+p[0],+p[1]-1,+p[2]), e=new Date(+p[0],+p[1]-1,+p[2]+4);" & vbLf
+    s = s & "  function f(x){return (x.getMonth()+1)+'/'+x.getDate()+'/'+x.getFullYear();}" & vbLf
+    s = s & "  return 'From '+f(a)+' To '+f(e);" & vbLf
+    s = s & "}" & vbLf
     s = s & "function teacherPage(t, wIdx){" & vbLf
     s = s & "  var rows=rowsOf(wIdx), idx=index(rows), to=tObj(t), mine=rows.filter(function(r){return r[0]===t;});" & vbLf
-    s = s & "  var h='<h3><bdi dir=""ltr"">'+esc(t)+(to&&to.id?' - '+esc(to.id):'')+'</bdi></h3><div class=""s1"">'+(WK[wIdx]?'\u0627\u0644\u0623\u0633\u0628\u0648\u0639: '+B(wkFull(WK[wIdx].k)):'')+(to&&to.room?' &nbsp;|&nbsp; \u0627\u0644\u0642\u0627\u0639\u0629: '+B(to.room):'')+' &nbsp;|&nbsp; \u0639\u062f\u062f \u0627\u0644\u062d\u0635\u0635: '+mine.length+'</div>';" & vbLf
+    s = s & "  var h='<h3 dir=""ltr"">'+esc(t)+(to&&to.id?' - '+esc(to.id):'')+'</h3><div class=""s1"" dir=""ltr"">'+esc(D.inst||'')+'</div><div class=""s1"" dir=""ltr"" style=""color:var(--ink);font-size:14px"">'+(WK[wIdx]?esc(weekRange(WK[wIdx].k)):'')+'</div>';" & vbLf
     s = s & "  h+='<div class=""scroll"" dir=""ltr""><table class=""sys""><tr><th class=""c d"" rowspan=""2""></th>';" & vbLf
-    s = s & "  ALLP.forEach(function(p){h+='<th>\u0627\u0644\u062d\u0635\u0629 '+p+'</th>';});" & vbLf
+    s = s & "  ALLP.forEach(function(p){h+='<th>Period '+p+'</th>';});" & vbLf
     s = s & "  h+='</tr><tr>';" & vbLf
-    s = s & "  ALLP.forEach(function(p){h+='<th>'+B(timeOf(p))+'</th>';});" & vbLf
+    s = s & "  ALLP.forEach(function(p){h+='<th>'+esc(timeOf(p))+'</th>';});" & vbLf
     s = s & "  h+='</tr>';" & vbLf
     s = s & "  for(var d=0;d<5;d++){" & vbLf
-    s = s & "    h+='<tr><th class=""d"">'+esc(dayName(d))+'</th>';" & vbLf
+    s = s & "    h+='<tr><th class=""d"">'+esc(D.days[d]||'')+'</th>';" & vbLf
     s = s & "    ALLP.forEach(function(p){" & vbLf
     s = s & "      var L=idx[t+'|'+d+'|'+p]||[];" & vbLf
-    s = s & "      h+='<td>'+L.map(function(x){return '<div class=""les'+(L.length>1?' m':'')+'"" style=""background:'+subjCol(x.s)+'"">'+B(x.s||'')+'<i>'+B(x.c)+'</i><i>'+B(x.r)+'</i></div>';}).join('')+'</td>';" & vbLf
+    s = s & "      h+='<td>'+L.map(function(x){return '<div class=""les'+(L.length>1?' m':'')+'"" style=""background:'+subjCol(x.s)+'"">'+esc(x.s||'')+'<i>'+esc(x.c)+'</i><i>'+esc(x.r)+'</i></div>';}).join('')+'</td>';" & vbLf
     s = s & "    });" & vbLf
     s = s & "    h+='</tr>';" & vbLf
     s = s & "  }" & vbLf
-    s = s & "  h+='</table></div><div class=""leg""><span><b style=""background:'+subjCol('RLG')+'""></b>RLG</span><span><b style=""background:'+subjCol('HQ')+'""></b>HQ</span><span><b style=""background:#d9d9d9""></b>\u0645\u0627\u062f\u0629 \u0623\u062e\u0631\u0649</span><span><b style=""background:#ffc7ce""></b>\u0623\u0643\u062b\u0631 \u0645\u0646 \u062d\u0635\u0629 \u0641\u064a \u0627\u0644\u0648\u0642\u062a \u0646\u0641\u0633\u0647</span></div>';" & vbLf
+    s = s & "  h+='</table></div>';" & vbLf
+    s = s & "  h+='<div class=""nop"" style=""margin-top:10px""><div class=""leg""><span>'+(to&&to.room?'\u0627\u0644\u0642\u0627\u0639\u0629: '+B(to.room)+' &nbsp;|&nbsp; ':'')+'\u0639\u062f\u062f \u0627\u0644\u062d\u0635\u0635: '+mine.length+'</span><span><b style=""background:'+subjCol('RLG')+'""></b>RLG</span><span><b style=""background:'+subjCol('HQ')+'""></b>HQ</span><span><b style=""background:#d9d9d9""></b>\u0645\u0627\u062f\u0629 \u0623\u062e\u0631\u0649</span><span><b style=""background:#ffc7ce""></b>\u0623\u064"
+    s = s & "3\u062b\u0631 \u0645\u0646 \u062d\u0635\u0629 \u0641\u064a \u0627\u0644\u0648\u0642\u062a \u0646\u0641\u0633\u0647</span></div></div>';" & vbLf
     s = s & "  return h;" & vbLf
     s = s & "}" & vbLf
     s = s & "function renderTeacher(){" & vbLf
@@ -304,17 +311,17 @@ Private Function T04() As String
     s = s & "function printOne(){document.body.className='pone';window.print();}" & vbLf
     s = s & "function printAll(){" & vbLf
     s = s & "  var h=''; activeT().forEach(function(t){h+='<div class=""pp pg"">'+teacherPage(t.n,wi)+'</div>';});" & vbLf
+    T04 = s
+End Function
+
+Private Function T05() As String
+    Dim s As String
     s = s & "  $('printAll').innerHTML=h; document.body.className='pall'; window.print();" & vbLf
     s = s & "}" & vbLf
     s = s & "window.onafterprint=function(){document.body.className='';$('printAll').innerHTML='';};" & vbLf
     s = s & "" & vbLf
     s = s & "function renderChg(){" & vbLf
     s = s & "  var df=diffWeek(wi);" & vbLf
-    T04 = s
-End Function
-
-Private Function T05() As String
-    Dim s As String
     s = s & "  if(df==null){$('chg').innerHTML='<div class=""empty"">\u0644\u0627 \u064a\u0648\u062c\u062f \u0623\u0633\u0628\u0648\u0639 \u0633\u0627\u0628\u0642 \u0641\u064a \u0627\u0644\u0633\u062c\u0644 \u0644\u0644\u0645\u0642\u0627\u0631\u0646\u0629. \u0633\u062a\u0638\u0647\u0631 \u0627\u0644\u0645\u0642\u0627\u0631\u0646\u0629 \u0628\u0639\u062f \u062a\u0633\u062c\u064a\u0644 \u0623\u0633\u0628\u0648\u0639\u064a\u0646.</div>';return;}" & vbLf
     s = s & "  if(!df.length){$('chg').innerHTML='<div class=""empty"">\u0644\u0627 \u062a\u0648\u062c\u062f \u062a\u063a\u064a\u064a\u0631\u0627\u062a \u0639\u0646 \u0627\u0644\u0623\u0633\u0628\u0648\u0639 \u0627\u0644\u0633\u0627\u0628\u0642 ('+esc(wkFull(WK[wi-1].k))+').</div>';return;}" & vbLf
     s = s & "  var order={moved:0,changed:1,teacher:2,added:3,removed:4};" & vbLf
@@ -380,17 +387,17 @@ Private Function T05() As String
     s = s & "/* ---------- navigation ---------- */" & vbLf
     s = s & "function go(t){" & vbLf
     s = s & "  tab=t; TABS.forEach(function(x){" & vbLf
+    T05 = s
+End Function
+
+Private Function T06() As String
+    Dim s As String
     s = s & "    $('p-'+x[0]).className='panel'+(x[0]===t?' on':'');" & vbLf
     s = s & "    var b=$('tb-'+x[0]); if(b) b.className=(x[0]===t?'on':'');" & vbLf
     s = s & "  });" & vbLf
     s = s & "  try{history.replaceState(null,'','#'+t);}catch(e){}" & vbLf
     s = s & "  window.scrollTo(0,0);" & vbLf
     s = s & "}" & vbLf
-    T05 = s
-End Function
-
-Private Function T06() As String
-    Dim s As String
     s = s & "function setWeek(i){wi=Math.max(0,Math.min(WK.length-1,i));$('wk').value=wi;renderAll();}" & vbLf
     s = s & "function renderAll(){" & vbLf
     s = s & "  var steps=[renderKpis,renderGrid,renderTeacher,renderChg,renderAlerts,renderTrend,renderBars,renderCls], e=[];" & vbLf
