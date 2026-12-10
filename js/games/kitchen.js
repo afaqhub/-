@@ -214,9 +214,9 @@
     };
     C.look = function (el, ms) { B.rig.lookAt(C.rg, el, ms || 2000); };
     /* الطبق يُوضع على حافة الشباك أمام الزبون، فيأكل منه لقمات ثم يفرح */
-    C.eat = async function (dish) {
+    C.eat = async function (dish, snd) {
       C.bubble.classList.add('is-hidden');
-      if (dish) {
+      if (dish === false) { } else if (dish) {
         dish.getAnimations().forEach(function (a) { a.cancel(); });
         var dr = dish.getBoundingClientRect(), ar = dr.width && dr.height ? dr.width / dr.height : 1;
         dish.classList.remove('kt-hot', 'kt-grab', 'kt-hint-glow', 'kt-drag'); dish.style.cssText = ''; dish.style.aspectRatio = String(ar);
@@ -227,7 +227,7 @@
         C.look(dish, 3500);
         var sc = [0.74, 0.46, 0.14];
         for (var i = 0; i < 3; i++) {
-          if (B.audio) B.audio.play('munch'); B.rig.act(C.rg, 'talk', 560);
+          if (B.audio) B.audio.play(snd || 'munch'); B.rig.act(C.rg, 'talk', 560);
           UI.anim(dish, [{ transform: 'scale(' + (sc[i - 1] || 1) + ')' }, { transform: 'scale(' + sc[i] + ')' }], { dur: 420, delay: 160, fill: 'forwards' });
           await S.sleep(720);
         }
@@ -239,6 +239,7 @@
       if (B.audio) B.audio.play('cheer');
       await S.sleep(1300);
     };
+    C.thanks = function () { return C.eat(false); };
     C.leave = async function () {
       await UI.anim(C.person, [{ transform: 'translateX(0)', opacity: 1 }, { transform: 'translateX(120%)', opacity: 0 }], { dur: 520, easing: 'ease-in' });
     };

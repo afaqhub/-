@@ -537,6 +537,13 @@
       return '<rect x="6" y="6" width="88" height="88" rx="18" fill="#FFEFB8"/><g transform="translate(5 4) scale(.45)">' + strip(A.pizza()) + '</g>' +
         '<g transform="translate(60 58) scale(.26)">' + strip(A.sliceTomato()) + '</g><g transform="translate(8 62) scale(.24)">' + strip(A.sliceMushroom()) + '</g>';
     };
+    EI.carwash = function () {
+      return '<rect x="6" y="6" width="88" height="88" rx="18" fill="#CFE6F7"/><rect x="6" y="66" width="88" height="28" rx="12" fill="#A8B0BE"/>' + (A.carIcon ? '<g transform="translate(4 30) scale(.38)">' + strip(A.carIcon('#3D8BFD')) + '</g>' : '') +
+        '<circle cx="30" cy="34" r="7" fill="#fff" opacity=".95"/><circle cx="44" cy="26" r="9" fill="#fff" opacity=".95"/><circle cx="60" cy="32" r="6" fill="#fff" opacity=".95"/><circle cx="74" cy="24" r="4" fill="#E3F2FF"/><path d="M80 14L83 22L91 25L83 28L80 36L77 28L69 25L77 22Z" fill="#FFE066"/>';
+    };
+    EI.juice = function () {
+      return '<rect x="6" y="6" width="88" height="88" rx="18" fill="#FFE3EC"/>' + (A.glassIcon ? '<g transform="translate(26 6) scale(.58)">' + strip(A.glassIcon()) + '</g>' : '') + (A.sliceOrange ? '<g transform="translate(6 60) scale(.3)">' + strip(A.sliceOrange()) + '</g><g transform="translate(66 62) scale(.28)">' + strip(A.strawberry()) + '</g>' : '');
+    };
     EI.cake = function () {
       return '<rect x="6" y="6" width="88" height="88" rx="18" fill="#FFD9E8"/><g transform="translate(3 12) scale(.39)">' + strip(A.dishCake()) + '</g><g transform="translate(66 62) scale(.26)">' + strip(A.strawberry()) + '</g>';
     };

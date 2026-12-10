@@ -40,6 +40,8 @@
     { id: 'kitchen', zone: 'solo', rounds: 3, cat: 'cook', nomate: true },
     { id: 'pizza', zone: 'solo', rounds: 3, cat: 'cook', nomate: true },
     { id: 'cake', zone: 'solo', rounds: 3, cat: 'cook', nomate: true },
+    { id: 'juice', zone: 'solo', rounds: 3, cat: 'cook', nomate: true },
+    { id: 'carwash', zone: 'solo', rounds: 3, cat: 'cook', nomate: true },
     { id: 'mimic', zone: 'together', rounds: 8 },
     { id: 'firstsound', zone: 'together', rounds: 8 },
     { id: 'bridge', zone: 'together', rounds: 8 },

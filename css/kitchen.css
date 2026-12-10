@@ -156,6 +156,34 @@
 .kt-served { position: absolute !important; left: 50% !important; top: auto !important; bottom: 12% !important; translate: -50% 0 !important; width: min(40cqh, 44cqw) !important; height: auto !important; z-index: 7; pointer-events: none; transform-origin: 50% 100%; filter: drop-shadow(0 4px 4px rgba(0, 0, 0, .22)); }
 .kt-served .kt-steam { display: none; }
 
+/* ═════════ مغسلة السيارات ═════════ */
+.kt-carwash .kt-deco { display: none; }
+.kt-carwash .kt-wallbg { background: repeating-linear-gradient(90deg, rgba(255, 255, 255, .35) 0 2px, transparent 2px 12cqw), linear-gradient(180deg, #CFE6F7 0%, #A9CDE8 100%); }
+.kt-carwash .kt-wallbg::before, .kt-carwash .kt-wallbg::after { content: ""; position: absolute; top: 6%; bottom: 0; width: 4.5%; border-radius: 2cqw 2cqw 0 0; background: repeating-linear-gradient(180deg, #3D8BFD 0 4cqw, #fff 4cqw 8cqw); box-shadow: inset -.6cqw 0 0 rgba(0, 0, 0, .12); }
+.kt-carwash .kt-wallbg::before { left: 7%; } .kt-carwash .kt-wallbg::after { right: 7%; }
+.kt-carwash .kt-topbg { background: repeating-linear-gradient(90deg, rgba(0, 0, 0, .05) 0 2px, transparent 2px 10cqw), linear-gradient(180deg, #C9CFD9 0%, #A8B0BE 100%); border-top-color: #E4E8EF; }
+.kt-carwash .kt-topbg::after { background: radial-gradient(ellipse 14% 10% at 50% 70%, #6E7890 0 45%, transparent 50%); }
+.cw-bay { border: .7cqw dashed rgba(255, 255, 255, .85); border-radius: 2cqw; background: rgba(255, 255, 255, .12); }
+.cw-exit { border: .7cqw dashed rgba(45, 190, 126, .8); border-radius: 2cqw; background: rgba(45, 190, 126, .12); }
+.cw-car { position: absolute; translate: -50% -50%; touch-action: none; z-index: 6; }
+.cw-svg { width: 100%; height: auto; display: block; overflow: visible; filter: drop-shadow(0 5px 4px rgba(20, 30, 60, .25)); }
+.cw-car.drive .cw-wheel { animation: cwSpin .45s linear infinite; } @keyframes cwSpin { to { transform: rotate(360deg); } }
+.cw-car.drive .cw-svg { animation: cwBump .3s ease-in-out infinite alternate; } @keyframes cwBump { to { transform: translateY(-1.5%); } }
+.cw-area { position: absolute; left: 5%; top: 16%; width: 91%; height: 62%; z-index: 5; touch-action: none; border-radius: 30%; }
+.cw-jet { position: absolute; height: 1.3cqw; min-height: 5px; margin-top: -.65cqw; transform-origin: 0 50%; border-radius: 4px; pointer-events: none; z-index: 25; opacity: 0; transition: opacity .15s;
+  background: repeating-linear-gradient(90deg, rgba(255, 255, 255, .9) 0 6px, rgba(150, 210, 255, .85) 6px 14px); animation: ktFlow .25s linear infinite; }
+.cw-jet.on { opacity: 1; }
+.cw-gun { transition: transform .15s; z-index: 26; } .cw-gun.firing { animation: cwKick .09s linear infinite alternate; } @keyframes cwKick { from { transform: translateX(0) rotate(-3deg); } to { transform: translateX(1.5%) rotate(-5deg); } }
+.cw-star { position: absolute; width: 14%; translate: -50% -50%; z-index: 7; touch-action: manipulation; animation: cwTw 1s ease-in-out infinite alternate; filter: drop-shadow(0 0 6px #FFE066); }
+.cw-star::after { content: ""; position: absolute; inset: -30%; } .cw-star svg { width: 100%; height: auto; display: block; }
+@keyframes cwTw { from { transform: scale(.85) rotate(-8deg); } to { transform: scale(1.12) rotate(8deg); } }
+
+/* ═════════ محل العصير ═════════ */
+.jb-jar { z-index: 4; } .jb-jar.blending { animation: jbShake .07s linear infinite alternate; } @keyframes jbShake { from { transform: translate(-.6%, 0) rotate(-.8deg); } to { transform: translate(.6%, -.4%) rotate(.8deg); } }
+.jb-jar .blade { transform-box: view-box; } .jb-jar.blending .blade { animation: cwSpin .12s linear infinite; }
+.jb-btn { z-index: 6; border-radius: 50%; transition: transform .12s; } .jb-btn.on { transform: scale(.9); filter: brightness(1.15); }
+.jb-base { z-index: 3; } .jb-glass { z-index: 5; } .jb-bucket { z-index: 6; }
+
 /* ═════════ الوضع الأفقي: الزبون يسار، اللوحة وسط، الصينية يمين، وشريط الخطوات في شريط الأعلى ═════════ */
 @media (orientation: landscape) {
   .kt-stage { grid-template-columns: minmax(150px, 25%) minmax(0, 1fr) auto; grid-template-rows: minmax(0, 1fr); grid-template-areas: "cust work tray"; }

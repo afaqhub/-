@@ -10,6 +10,7 @@
   var FACE = { sun: 'sunface', moon: 'moonface', star: 'starface' };
   function pic(k, ex) {
     if (k.indexOf('svg:') === 0) return CUSTOM[k.slice(4)];
+    if (k.indexOf('k:') === 0) return B.kart ? B.kart.art(k.slice(2)) : '';
     return B.pics.draw(FACE[k] || k, 'pic', ex);
   }
   /* شخصية: الحيوانات بجسم كامل حيّ، وغيرها صورة */
@@ -29,6 +30,9 @@
 
   /* رسوم خاصة بالقصص */
   var CUSTOM = {
+    kite: sv('<path d="M50 74Q56 86 50 96" stroke="#5B6780" stroke-width="2" fill="none"/><path d="M46 82L54 86L46 90Z" fill="#F2658E"/><path d="M48 92L56 95L49 99Z" fill="#3D8BFD"/><path d="M50 6L84 40L50 74L16 40Z" fill="#FFD34E" stroke="#C98A0A" stroke-width="2.4" stroke-linejoin="round"/><path d="M50 6L84 40H50Z" fill="#F2658E"/><path d="M50 74L16 40H50Z" fill="#3D8BFD"/><path d="M50 6V74M16 40H84" stroke="#8A5A33" stroke-width="2.4"/><path d="M30 26L40 18" stroke="#fff" stroke-width="3" opacity=".6" stroke-linecap="round"/>'),
+    kiteHigh: sv('<path d="M64 40Q40 70 6 98" stroke="#5B6780" stroke-width="1.6" fill="none"/><g transform="translate(46 0) scale(.5) rotate(-12 50 40)"><path d="M50 74Q60 88 52 100" stroke="#5B6780" stroke-width="3" fill="none"/><path d="M50 6L84 40L50 74L16 40Z" fill="#FFD34E" stroke="#C98A0A" stroke-width="3"/><path d="M50 6L84 40H50Z" fill="#F2658E"/><path d="M50 74L16 40H50Z" fill="#3D8BFD"/><path d="M50 6V74M16 40H84" stroke="#8A5A33" stroke-width="3"/></g>'),
+    table: sv('<rect x="4" y="44" width="92" height="9" rx="3" fill="#C98A4B" stroke="#8F5A2A" stroke-width="2"/><rect x="2" y="40" width="96" height="7" rx="3" fill="#E8B073"/><rect x="10" y="53" width="7" height="42" rx="2" fill="#B07A3A"/><rect x="83" y="53" width="7" height="42" rx="2" fill="#B07A3A"/><rect x="14" y="53" width="72" height="6" fill="#A86E35"/><path d="M8 42H92" stroke="#fff" stroke-width="2" opacity=".4"/>'),
     faucetOff: sv('<path d="M8 34H58Q74 34 74 50V58" stroke="#8FA0D8" stroke-width="14" fill="none" stroke-linecap="round"/><rect x="62" y="56" width="26" height="12" rx="4" fill="#6B7BB8"/><rect x="26" y="14" width="8" height="20" fill="#6B7BB8"/><ellipse cx="30" cy="12" rx="16" ry="6" fill="#F2658E"/>'),
     faucetOn: sv('<path d="M8 34H58Q74 34 74 50V58" stroke="#8FA0D8" stroke-width="14" fill="none" stroke-linecap="round"/><rect x="62" y="56" width="26" height="12" rx="4" fill="#6B7BB8"/><rect x="26" y="14" width="8" height="20" fill="#6B7BB8"/><ellipse cx="30" cy="12" rx="16" ry="6" fill="#F2658E"/><rect x="71" y="68" width="10" height="30" rx="5" fill="#5CC8FF"/><circle cx="76" cy="96" r="4" fill="#5CC8FF"/>'),
     bubbles: sv('<circle cx="34" cy="60" r="22" fill="#E6F6FF" stroke="#5CC8FF" stroke-width="4"/><circle cx="68" cy="40" r="16" fill="#E6F6FF" stroke="#5CC8FF" stroke-width="4"/><circle cx="72" cy="74" r="10" fill="#E6F6FF" stroke="#5CC8FF" stroke-width="4"/><circle cx="28" cy="52" r="5" fill="#fff"/>'),
@@ -572,6 +576,67 @@
         { t: 'talk', q: 'ماذا تقول أنت قبل أن تنام؟ وما الذي يساعدك على النوم بهدوء؟' }
       ],
       mission: 'قبل النوم قل مع أسرتك: باسمك ربي وضعت جنبي، وتصبحون على خير.'
+    },
+    {
+      id: 'help', kind: 'short', age: '٣–٥ سنوات', mins: 2, title: 'أرنوب يساعد أمّه', cover: ['rabbit', 'k:dishSoup'], value: 'برّ الوالدين ومساعدتهم', sticker: 'ابن بارّ', bgc: '#FFB8CC',
+      tip: 'اقرؤوا كلام الأم بصوت دافئ، ودعوا الطفل يسحب الأطباق بنفسه. اسألوه بعد القصة: بماذا تساعدنا في البيت؟',
+      why: 'مساعدة الوالدين برٌّ يحبه الله، والبيت يصير أجمل حين نعمل فيه معًا، والكلمة الطيبة تفرح القلوب.',
+      scenes: [
+        { bg: 'room', text: 'في يوم العطلة كانت أمّ أرنوب تعمل في البيت، والأطباق كثيرة.', say: [{ w: 0, t: 'ما أكثر العمل اليوم!' }],
+          ch: [{ k: 'rabbit', x: 70, y: 5, s: 30, ex: 'strain', eff: ['sweat'] }, { k: 'k:plate', x: 44, y: 24, s: 22 }, { k: 'k:bowl', x: 44, y: 34, s: 17 }, { k: 'rabbit', x: 18, y: 5, s: 20 }] },
+        { bg: 'room', text: 'رأى أرنوب أمّه متعبة، ففكّر قليلًا.', ask: { q: 'ماذا تتوقع أن يفعل أرنوب؟', opts: [{ k: 'heart', t: 'يساعد أمّه' }, { k: 'ball', t: 'يذهب ليلعب' }], react: 'لنرَ ماذا فعل!' },
+          ch: [{ k: 'rabbit', x: 30, y: 5, s: 22, ex: 'think', eff: ['q'] }, { k: 'rabbit', x: 70, y: 5, s: 30, ex: 'strain' }] },
+        { bg: 'bath', text: 'غسل أرنوب يديه بالماء والصابون أولًا. اضغط الصنبور.', say: [{ w: 0, t: 'بسم الله، أغسل يديّ.' }],
+          ch: [{ k: 'rabbit', x: 32, y: 6, s: 30, hold: 1, eff: ['joy'] }, { k: 'svg:faucetOn', x: 72, y: 30, s: 28, tap: 'splash', act: { bounce: 2 }, note: 'اضغط الصنبور' }, { k: 'svg:bubbles', x: 52, y: 24, s: 16, fx: 'pop' }] },
+        { bg: 'room', text: 'ثم نقل الأطباق إلى المائدة واحدًا بعد الآخر. اسحب الطبقين إلى المائدة.', say: [{ w: 3, t: 'أنا أساعدك يا أمي!' }],
+          ch: [{ k: 'svg:table', x: 68, y: 3, s: 46 }, { k: 'k:plate', x: 14, y: 46, s: 18, tap: 'place', act: { to: [58, 25], arc: true, dur: 900 }, note: 'اسحب الطبق' }, { k: 'k:plate', x: 38, y: 46, s: 18, tap: 'place', act: { to: [78, 25], arc: true, dur: 900 }, note: 'اسحب الطبق' }, { k: 'rabbit', x: 24, y: 5, s: 22, eff: ['joy'] }] },
+        { bg: 'room', text: 'وصبّت الأم الشوربة، ووضع أرنوب الملاعق بجانب الأطباق.', say: [{ w: 3, t: 'ما أجمل مساعدتك يا بُنيّ!' }],
+          ch: [{ k: 'svg:table', x: 50, y: 3, s: 50 }, { k: 'k:dishSoup', x: 38, y: 26, s: 17, fx: 'pop' }, { k: 'k:dishSoup', x: 60, y: 26, s: 17, fx: 'pop' }, { k: 'rabbit', x: 88, y: 5, s: 24, eff: ['joy'] }, { k: 'k:spoon', x: 24, y: 30, s: 8, tap: 'place', act: { to: [49, 26], arc: true, dur: 800 }, note: 'اسحب الملعقة' }, { k: 'rabbit', x: 10, y: 5, s: 18, ex: 'happy' }] },
+        { bg: 'room', text: 'ضمّت الأم أرنوب وقالت: جزاك الله خيرًا، أنت ابن بارّ!', say: [{ w: 0, t: 'جزاك الله خيرًا يا بُنيّ!' }, { w: 1, t: 'وجزاكِ خيرًا يا أمي!' }],
+          ch: [{ k: 'rabbit', x: 60, y: 5, s: 30, hold: 1, eff: ['joy'] }, { k: 'rabbit', x: 36, y: 5, s: 22, eff: ['joy'] }, { k: 'heart', x: 48, y: 58, s: 12, fx: 'pop', tap: 'pop', act: { bounce: 2 }, note: 'اضغط القلب' }] },
+        { bg: 'evening', text: 'جلسوا معًا إلى المائدة وقالوا: بسم الله. والحمد لله على نعمه.', say: [{ w: 3, t: 'الحمد لله!' }],
+          ch: [{ k: 'svg:table', x: 50, y: 3, s: 50 }, { k: 'k:dishSoup', x: 38, y: 26, s: 16 }, { k: 'k:dishSoup', x: 60, y: 26, s: 16 }, { k: 'rabbit', x: 16, y: 5, s: 26, fx: 'hop', eff: ['joy'] }, { k: 'rabbit', x: 86, y: 5, s: 20, fx: 'hop', eff: ['joy'] }] }
+      ],
+      acts: [
+        { t: 'pick', q: 'ماذا فعل أرنوب قبل أن يساعد في الطعام؟', opts: [{ k: 'svg:faucetOn', t: 'غسل يديه', ok: 1 }, { k: 'ball', t: 'لعب بالكرة' }], hint: 'الماء والصابون.' },
+        { t: 'feel', q: 'كيف شعرت الأم حين ساعدها أرنوب؟', ans: 'happy' },
+        { t: 'order', q: 'رتّب القصة:', items: [{ k: 'svg:faucetOn', t: 'غسل يديه' }, { k: 'k:plate', t: 'نقل الأطباق' }, { k: 'k:dishSoup', t: 'أكلوا معًا' }] },
+        { t: 'talk', q: 'بماذا تساعد أمك أو أباك في البيت؟' }
+      ],
+      mission: 'ساعد أمك أو أباك في عمل صغير اليوم، وقل: أنا أساعدك.'
+    },
+    {
+      id: 'kite', kind: 'long', age: '٤–٦ سنوات', mins: 3, title: 'الطائرة الورقية', cover: ['svg:kite', 'bear'], value: 'التعاون والصبر وانتظار الدور', sticker: 'صديق صبور', bgc: '#6AB7FF',
+      tip: 'اقرؤوا صوت الريح «ووووش» بأفواهكم حين تطير الطائرة، وتوقفوا عند سؤالي «ما رأيك؟». بعد القصة جرّبوا لعبة بالدور.',
+      why: 'حين نقع في مشكلة نطلب المساعدة من أصدقائنا، ومن يساعدنا نشكره، والدور يجعل اللعب عدلًا وممتعًا للجميع.',
+      scenes: [
+        { bg: 'morning', text: 'صنع الدب طائرة ورقية ملوّنة، وخرج بها إلى الحديقة. اضغط الطائرة لتطير.', say: [{ w: 0, t: 'ما أجمل طائرتي!' }],
+          ch: [{ k: 'bear', x: 34, y: 6, s: 28, hold: 1, eff: ['joy'] }, { k: 'svg:kite', x: 60, y: 22, s: 18, tap: 'gust', act: { to: [74, 56], arc: true, dur: 1300, rot: -20 }, note: 'اضغط الطائرة' }] },
+        { bg: 'day', text: 'هبّت الريح فطارت الطائرة عاليًا، والدب يمسك الخيط بقوة.', say: [{ w: 1, t: 'هيه! إنها تطير!' }],
+          ch: [{ k: 'cloud', x: 26, y: 62, s: 22, fx: 'sway' }, { k: 'bear', x: 24, y: 6, s: 24, eff: ['joy'] }, { k: 'svg:kiteHigh', x: 56, y: 26, s: 50, fx: 'sway' }] },
+        { bg: 'day', text: 'ثم اشتدّت الريح، فعلقت الطائرة في أعلى الشجرة!', say: [{ w: 1, t: 'أوه! علقت طائرتي!' }],
+          ch: [{ k: 'tree', x: 74, y: 5, s: 40, fx: 'sway' }, { k: 'bear', x: 28, y: 6, s: 24, ex: 'surprised', eff: ['bang'] }, { k: 'svg:kite', x: 78, y: 52, s: 14, tilt: 30 }] },
+        { bg: 'day', text: 'حزن الدب كثيرًا.', ask: { q: 'ماذا تقترح أن يفعل الدب؟', opts: [{ k: 'heart', t: 'يطلب المساعدة من أصدقائه' }, { k: 'cloud', t: 'يترك الطائرة ويذهب' }], react: 'فكرة جميلة! لنرَ ماذا حدث.' },
+          ch: [{ k: 'tree', x: 74, y: 5, s: 40 }, { k: 'bear', x: 28, y: 6, s: 24, ex: 'sad', eff: ['sad'] }, { k: 'svg:kite', x: 78, y: 52, s: 14, tilt: 30 }] },
+        { bg: 'day', text: 'نادى الدب صديقيه، فجاء الأرنب والثعلب مسرعين.', say: [{ w: 2, t: 'لا تحزن، سنساعدك!' }],
+          ch: [{ k: 'tree', x: 80, y: 5, s: 38 }, { k: 'bear', x: 46, y: 6, s: 24, ex: 'sad' }, { k: 'rabbit', x: 18, y: 5, s: 18, enter: true, fx: 'hop', eff: ['joy'] }, { k: 'fox', x: 30, y: 5, s: 18, enter: true }, { k: 'svg:kite', x: 84, y: 52, s: 13, tilt: 30 }] },
+        { bg: 'day', text: 'وقف الأرنب على كتفي الدب ومدّ يده، والثعلب يهزّ الشجرة برفق. اضغط الشجرة!', say: [{ w: 2, t: 'قليلًا بعد… وصلت!' }],
+          ch: [{ k: 'tree', x: 76, y: 5, s: 40, tap: 'gust', act: { shake: true, others: [{ i: 4, act: { to: [58, 6], dur: 1100, rot: -30 } }] }, note: 'اضغط الشجرة' }, { k: 'bear', x: 50, y: 6, s: 24, ex: 'strain' }, { k: 'rabbit', x: 50, y: 34, s: 15, eff: ['effort'] }, { k: 'fox', x: 22, y: 5, s: 20, ex: 'strain' }, { k: 'svg:kite', x: 80, y: 52, s: 13, tilt: 30 }] },
+        { bg: 'day', text: 'نزلت الطائرة سليمة! ففرح الدب وقال: شكرًا لكم يا أصدقائي.', say: [{ w: 0, t: 'شكرًا لكم! جزاكم الله خيرًا.' }],
+          ch: [{ k: 'bear', x: 50, y: 6, s: 26, fx: 'hop', eff: ['joy'] }, { k: 'svg:kite', x: 70, y: 18, s: 16, fx: 'pop' }, { k: 'rabbit', x: 22, y: 5, s: 18, eff: ['joy'] }, { k: 'fox', x: 84, y: 5, s: 18, eff: ['joy'] }] },
+        { bg: 'day', text: 'أراد الثلاثة أن يطيّروا الطائرة.', ask: { q: 'كيف يلعبون بطائرة واحدة؟', opts: [{ k: 'heart', t: 'كل واحد بدوره' }, { k: 'svg:kite', t: 'يتجاذبونها معًا' }], react: 'أحسنت! الدور يجعل اللعب عدلًا وممتعًا.' },
+          ch: [{ k: 'bear', x: 50, y: 6, s: 24, ex: 'think' }, { k: 'svg:kite', x: 50, y: 40, s: 14 }, { k: 'rabbit', x: 20, y: 5, s: 18, ex: 'think' }, { k: 'fox', x: 82, y: 5, s: 18, ex: 'think' }] },
+        { bg: 'evening', text: 'طيّر كل واحد الطائرة بدوره، وانتظر الآخران بصبر حتى الغروب.', say: [{ w: 1, t: 'جاء دوري! شكرًا لانتظاركم.' }],
+          ch: [{ k: 'svg:kiteHigh', x: 50, y: 28, s: 50, fx: 'sway' }, { k: 'rabbit', x: 24, y: 5, s: 20, eff: ['joy'] }, { k: 'bear', x: 62, y: 6, s: 22, ex: 'happy' }, { k: 'fox', x: 82, y: 5, s: 18, ex: 'happy' }] }
+      ],
+      acts: [
+        { t: 'pick', q: 'أين علقت الطائرة؟', opts: [{ k: 'tree', t: 'في الشجرة', ok: 1 }, { k: 'cloud', t: 'في الغيمة' }], hint: 'شيء أخضر طويل في الحديقة.' },
+        { t: 'pick', q: 'ماذا فعل الدب حين علقت طائرته؟', opts: [{ k: 'heart', t: 'طلب المساعدة', ok: 1 }, { k: 'cloud', t: 'تركها وذهب' }], hint: 'نادى صديقيه.' },
+        { t: 'feel', q: 'كيف شعر الدب حين نزلت الطائرة؟', ans: 'happy' },
+        { t: 'order', q: 'رتّب القصة:', items: [{ k: 'svg:kite', t: 'طارت الطائرة' }, { k: 'tree', t: 'علقت في الشجرة' }, { k: 'heart', t: 'ساعده أصدقاؤه' }] },
+        { t: 'talk', q: 'متى انتظرت دورك في اللعب؟ وكيف شعرت؟' }
+      ],
+      mission: 'العب اليوم مع إخوتك أو أصدقائك لعبة بالدور، وانتظر دورك بصبر.'
     }
   ];
 

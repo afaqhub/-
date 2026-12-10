@@ -35,7 +35,7 @@
   var T0 = { p: 1, b: 1, w: null };
   var THEMES = [T0, { p: 0.8, b: 0.8, w: null }, { p: 1.25, b: 1.2, w: null }, { p: 1, b: 0.7, w: 'triangle' }, { p: 1.12, b: 1.4, w: 'triangle' }, { p: 0.9, b: 1.1, w: 'sine' }, { p: 1.4, b: 0.9, w: 'sine' }, { p: 0.72, b: 1.3, w: 'square' }, { p: 1.18, b: 0.6, w: null }, { p: 0.95, b: 1.6, w: 'triangle' }];
   var th = T0;
-  var ORDER = ['train', 'mirror', 'pattern', 'firstsound', 'bridge', 'fruits', 'letters', 'memory', 'shadows', 'more', 'odd', 'tracing', 'feed', 'hide', 'vanish', 'order', 'habitat', 'missing', 'water', 'maze', 'workshop', 'coloring', 'drawing', 'garden', 'gallery', 'kitchen', 'pizza', 'cake'];
+  var ORDER = ['train', 'mirror', 'pattern', 'firstsound', 'bridge', 'fruits', 'letters', 'memory', 'shadows', 'more', 'odd', 'tracing', 'feed', 'hide', 'vanish', 'order', 'habitat', 'missing', 'water', 'maze', 'workshop', 'coloring', 'drawing', 'garden', 'gallery', 'kitchen', 'pizza', 'cake', 'carwash', 'juice'];
 
   // نغمة: تردد، بداية، مدة، شدة، نوع الموجة، تردد نهائي اختياري (انزلاق)
   function tone(c, f, at, dur, vol, type, f2) {
@@ -161,6 +161,14 @@
     munch: function (c, t) { for (var i = 0; i < 3; i++) { noise(c, t + i * 0.2, 0.09, 0.05, rnd(500, 900), 400, 1); bloop(c, t + i * 0.2, 240, 160, 0.05, 0.08); } },
     flip: function (c, t) { noise(c, t, 0.3, 0.05, 500, 2400, 0.5); bloop(c, t + 0.28, 300, 160, 0.07, 0.12); },
     sizzle: function (c, t) { for (var i = 0; i < 14; i++) noise(c, t + i * 0.05, 0.05, 0.02, rnd(5000, 9000), 6000, 1.5); },
+    /* مغسلة وعصير وريح: مؤثرات غير موسيقية */
+    squeak: [function (c, t) { tone(c, jit(1500), t, 0.09, 0.025, 'sine', 2300); }, function (c, t) { tone(c, jit(1800), t, 0.07, 0.022, 'sine', 1300); tone(c, jit(2100), t + 0.08, 0.06, 0.02, 'sine', 2700); }],
+    clink: [function (c, t) { tone(c, jit(2600), t, 0.18, 0.03, 'sine'); tone(c, jit(3900), t, 0.12, 0.015, 'sine'); }, function (c, t) { tone(c, jit(2300), t, 0.2, 0.03, 'sine'); noise(c, t, 0.03, 0.02, 6000, 5000, 2); }],
+    slurp: function (c, t) { noise(c, t, 0.45, 0.04, 900, 2600, 1.6); noise(c, t + 0.5, 0.3, 0.03, 1100, 2200, 1.6); },
+    drip: [function (c, t) { bloop(c, t, 900, 1500, 0.04, 0.06); }, function (c, t) { bloop(c, t, 1100, 1700, 0.035, 0.05); }],
+    gust: [function (c, t) { noise(c, t, 1.1, 0.045, 300, 900, 0.5); }, function (c, t) { noise(c, t, 0.9, 0.04, 500, 1300, 0.6); }],
+    beep: function (c, t) { tone(c, 660, t, 0.12, 0.04, 'triangle'); tone(c, 660, t + 0.18, 0.12, 0.04, 'triangle'); },
+    brush: function (c, t) { noise(c, t, 0.12, 0.03, 3800, 2200, 0.9); },
     scrub: function (c, t) { noise(c, t, 0.14, 0.03, 2200, 3400, 0.8); },
     lullaby: [function (c, t) { noise(c, t, 1.4, 0.03, 600, 300, 0.6); }, function (c, t) { noise(c, t, 1.6, 0.028, 500, 250, 0.5); }]
   };
@@ -205,7 +213,7 @@
       var none = { stop: function () { }, set: function () { } };
       if (!enabled()) return none;
       var c = ensure(); if (!c) return none;
-      var P = { pour: [1500, 0.8, 0.034, 7, 0.5], boil: [420, 0.7, 0.03, 5, 0.9], stir: [900, 0.6, 0.026, 2.6, 0.7], whisk: [2400, 1.2, 0.026, 13, 0.85], sizzle: [6200, 1.4, 0.018, 18, 0.9], fire: [260, 0.6, 0.03, 3, 0.5] }[name];
+      var P = { pour: [1500, 0.8, 0.034, 7, 0.5], boil: [420, 0.7, 0.03, 5, 0.9], stir: [900, 0.6, 0.026, 2.6, 0.7], whisk: [2400, 1.2, 0.026, 13, 0.85], sizzle: [6200, 1.4, 0.018, 18, 0.9], fire: [260, 0.6, 0.03, 3, 0.5], spray: [3200, 0.6, 0.04, 22, 0.35], engine: [140, 1.4, 0.05, 9, 0.7], blend: [700, 1.1, 0.045, 31, 0.6], wind: [450, 0.5, 0.035, 0.7, 0.8], dryer: [1900, 0.5, 0.03, 40, 0.25] }[name];
       if (!P) return none;
       try {
         var s = c.createBufferSource(), flt = c.createBiquadFilter(), g = c.createGain(), lfo = c.createOscillator(), lg = c.createGain();

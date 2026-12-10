@@ -329,7 +329,7 @@ async function seeDemoThrough(page) {
       dir: document.documentElement.dir, lang: document.documentElement.lang,
       digits: !/[0-9]/.test(document.body.innerText)
     }));
-    ok(info.zones === 3 && info.tiles === 30 && !!(await page.$('.gd-banner')), `${name}: ثلاث مناطق و٣٠ نشاطاً وبطاقة «بستاني» مستقلة`);
+    ok(info.zones === 3 && info.tiles === 32 && !!(await page.$('.gd-banner')), `${name}: ثلاث مناطق و٣٢ نشاطاً وبطاقة «بستاني» مستقلة`);
     ok(info.sleeping === 0, `${name}: كل الألعاب متاحة (لا أيقونات نائمة)`);
     const fontOk = await page.evaluate(async () => {
       const r = await Promise.all(['400', '700', '800'].map((w) => document.fonts.load(w + ' 20px Tajawal', 'بستان')));
@@ -521,7 +521,7 @@ async function seeDemoThrough(page) {
 
   /* ───── الألعاب الأربع الجديدة: جلسة كاملة آلياً ───── */
   if (!QUICK) {
-    const NAMES = { feed: 'أطعم الحيوان', hide: 'أين يختبئ؟', vanish: 'من اختفى؟', order: 'رتّب الأحجام', habitat: 'من يعيش هنا؟', tracing: 'ارسم الطريق', shadows: 'لعبة الظلال', more: 'أين الأكثر؟', odd: 'أين المختلف؟', memory: 'بطاقات الذاكرة', fruits: 'سلة الفواكه', letters: 'صيد الحروف', mirror: 'مرآة الأشكال', pattern: 'صانعة الأنماط', firstsound: 'أول صوت', bridge: 'جسر الروابط', missing: 'ماذا ينقص الصورة؟', water: 'اسقِ الزهرة', maze: 'ساعد الأرنب', treasure: 'الكنز الدافئ', mimic: 'قلّد حركتي', kitchen: 'مطبخ الصغار', pizza: 'صانع البيتزا', cake: 'مخبز الكعك' };
+    const NAMES = { feed: 'أطعم الحيوان', hide: 'أين يختبئ؟', vanish: 'من اختفى؟', order: 'رتّب الأحجام', habitat: 'من يعيش هنا؟', tracing: 'ارسم الطريق', shadows: 'لعبة الظلال', more: 'أين الأكثر؟', odd: 'أين المختلف؟', memory: 'بطاقات الذاكرة', fruits: 'سلة الفواكه', letters: 'صيد الحروف', mirror: 'مرآة الأشكال', pattern: 'صانعة الأنماط', firstsound: 'أول صوت', bridge: 'جسر الروابط', missing: 'ماذا ينقص الصورة؟', water: 'اسقِ الزهرة', maze: 'ساعد الأرنب', treasure: 'الكنز الدافئ', mimic: 'قلّد حركتي', kitchen: 'مطبخ الصغار', pizza: 'صانع البيتزا', cake: 'مخبز الكعك', juice: 'محل العصير', carwash: 'مغسلة السيارات' };
     for (const vpName of (process.env.FAST ? ['جوال-عمودي', 'آيباد-أفقي'] : ['جوال-عمودي', 'آيباد-أفقي', 'جوال-أفقي', 'آيباد-عمودي'])) {
       for (const g of Object.keys(NAMES)) {
         section(`جلسة كاملة آلياً — ${NAMES[g]} — ${vpName}`);
@@ -531,7 +531,7 @@ async function seeDemoThrough(page) {
         await page.evaluate((g) => Bustan.session.start(g, { x: 200, y: 200 }), g);
         await page.waitForSelector('.game-screen');
         const total = await page.evaluate(() => document.querySelectorAll('.bulb').length);
-        ok(total === (g === 'firstsound' || g === 'bridge' || g === 'mimic' ? 8 : (g === 'kitchen' || g === 'pizza' || g === 'cake') ? 3 : 10), 'عدد المصابيح ' + total);
+        ok(total === (g === 'firstsound' || g === 'bridge' || g === 'mimic' ? 8 : (g === 'kitchen' || g === 'pizza' || g === 'cake' || g === 'juice' || g === 'carwash') ? 3 : 10), 'عدد المصابيح ' + total);
         const gBefore = await page.evaluate(() => Bustan.storage.data().garden.length);
         let checked = false, sawHand = false; const t0 = Date.now();
         while (Date.now() - t0 < 240000) {
@@ -814,11 +814,11 @@ async function seeDemoThrough(page) {
   section('ألعاب الطبخ: سلامة الرسوم وبدء الألعاب');
   {
     const vp = VIEWPORTS['جوال-عمودي'];
-    const page = await newPage(browser, vp, base, { init: () => localStorage.setItem('bustan.progress', JSON.stringify({ schemaVersion: 3, welcomed: true, games: {}, settings: { soundOn: true }, days: {}, lock: { soloOpenDate: '' }, demoSeen: { kitchen: 1, pizza: 1, cake: 1 }, garden: [], gallery: [] })) });
+    const page = await newPage(browser, vp, base, { init: () => localStorage.setItem('bustan.progress', JSON.stringify({ schemaVersion: 3, welcomed: true, games: {}, settings: { soundOn: true }, days: {}, lock: { soloOpenDate: '' }, demoSeen: { kitchen: 1, pizza: 1, cake: 1, juice: 1, carwash: 1 }, garden: [], gallery: [] })) });
     await open(page, base, '?ts=3');
     const bad = await page.evaluate(() => { const K = Bustan.kart, bad = [], args = { pepper: ['r', 'y', 'g'], slicePepper: ['r', 'y'], egg: [0, 1], knob: [0, 1] }; Object.keys(K.raw).forEach((n) => (args[n] || [undefined]).forEach((a) => { try { const d = new DOMParser().parseFromString(K.art(n, a), 'image/svg+xml'); if (d.querySelector('parsererror')) bad.push(n); } catch (e) { bad.push(n + ' ' + e.message); } })); return bad; });
     ok(bad.length === 0, 'كل رسوم المطبخ SVG سليمة' + (bad.length ? ' — ' + bad.join(',') : ''));
-    for (const g of ['kitchen', 'pizza', 'cake']) {
+    for (const g of ['kitchen', 'pizza', 'cake', 'juice', 'carwash']) {
       await page.evaluate((g) => Bustan.session.start(g, { x: 200, y: 200 }), g);
       await page.waitForSelector('.kt-stage .kt-sd', { timeout: 12000 });
       const info = await page.evaluate(() => ({ bulbs: document.querySelectorAll('.bulb').length, cust: !!document.querySelector('.kt-person'), steps: document.querySelectorAll('.kt-sd').length, canvas: !!document.querySelector('.kt-canvas') }));

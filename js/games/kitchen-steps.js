@@ -415,7 +415,7 @@
     function accept() {
       if (ok) return; ok = true; var t = S.cur;
       if (t) t.touch();
-      C.eat(el).then(function () { if (t) t.finish(); });
+      C.eat(el, o.sound).then(function () { if (t) t.finish(); });
     }
   };
 
