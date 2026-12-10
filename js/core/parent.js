@@ -171,6 +171,12 @@
     });
 
     var galBtn = h('button', { class: 'p-btn warn', type: 'button', text: S.parent.clearGallery, 'data-act': 'clear-gallery' });
+    var wipeBtn = h('button', { class: 'p-btn warn', type: 'button', text: S.parent.wipeAll, 'data-act': 'wipe-all' }), wipeArmed = false;
+    wipeBtn.addEventListener('click', function () {
+      if (!wipeArmed) { wipeArmed = true; wipeBtn.textContent = S.parent.wipeConfirm; return; }
+      try { localStorage.removeItem('bustan.progress'); } catch (e) { }
+      location.reload();
+    });
     var galArmed = false;
     galBtn.addEventListener('click', function () {
       if (!galArmed) { galArmed = true; galBtn.textContent = P.resetConfirm; setTimeout(function () { galArmed = false; galBtn.textContent = P.clearGallery; }, 4000); }
@@ -207,7 +213,7 @@
         h('div', { class: 'p-wrap' }, copyBtn, fileBtn),
         ta, h('div', { class: 'p-wrap' }, restoreBtn, restoreFileBtn), picker
       ),
-      h('section', { class: 'p-sec' }, demoBtn, galBtn, resetBtns)
+      h('section', { class: 'p-sec' }, demoBtn, galBtn, wipeBtn, resetBtns)
     );
     var body = h('div', { class: 'p-body scrollable' },
       !st.isPersistent() ? h('div', { class: 'p-warn', text: P.storageWarn }) : null,
@@ -476,6 +482,8 @@
   function hideRest() { if (restLay) { restLay.remove(); restLay = null; } if (B.session && B.session.resume) { try { B.session.resume(); } catch (e) {} } }
   function extend(min) { var T = tdata(); T.extraMs += min * 60000; T.locked = false; warned = false; B.storage.save(); hideRest(); }
   function fresh() { var T = tdata(); T.usedMs = 0; T.extraMs = 0; T.locked = false; warned = false; B.storage.save(); hideRest(); }
+  var graceAt = null, graceRounds = 0;
+  function roundsTotal() { var g = B.storage.data().games || {}, n = 0; for (var k in g) n += (g[k] && g[k].rounds) | 0; return n; }
   function tick() {
     var s = B.storage.data().settings, T = tdata();
     if (!s.timerMin) { if (T.locked) { T.locked = false; hideRest(); } return; }
@@ -485,7 +493,15 @@
     if (++tickN % 5 === 0) B.storage.save();
     var left = leftMs();
     if (left <= 60000 && !warned && s.timerMin >= 3) { warned = true; toast(B.S.timer.warn); }
-    if (left <= 0) { T.locked = true; B.storage.save(); showRest(); }
+    if (left <= 0) {
+      /* مهلة لطيفة: إن كان الطفل وسط جولة ننتظر حتى تكتمل (حتى دقيقة ونصف) ثم شاشة الراحة */
+      var act = B.session && B.session.active && B.session.active(), rounds = roundsTotal();
+      if (act && !act.free && !act.ending) {
+        if (graceAt == null) { graceAt = Date.now(); graceRounds = rounds; }
+        if (rounds === graceRounds && Date.now() - graceAt < 90000) return;
+      }
+      graceAt = null; T.locked = true; B.storage.save(); showRest();
+    }
   }
   function timerSection(say) {
     var Tm = B.S.timer, st = B.storage, sec = h('section', { class: 'p-sec' }, h('h3', { text: Tm.title })), wrap = h('div', { class: 'p-wrap' }), status = h('div', { class: 'p-line', text: '' });

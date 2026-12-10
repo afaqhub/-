@@ -12,7 +12,13 @@
   // Service Worker: فقط عبر http/https (لا يعمل من file://) — ويستمر التطبيق بدونه
   if ('serviceWorker' in navigator && /^https?:$/.test(window.location.protocol)) {
     window.addEventListener('load', function () {
-      navigator.serviceWorker.register('sw.js').catch(function () {});
+      navigator.serviceWorker.register('sw.js').then(function () {
+        /* إشعار لمرة واحدة حين يصبح التطبيق جاهزًا للعمل دون إنترنت */
+        return navigator.serviceWorker.ready.then(function () {
+          var k = 'bustan.offlineReady'; try { if (localStorage.getItem(k)) return; localStorage.setItem(k, '1'); } catch (e) { return; }
+          setTimeout(function () { var t = document.createElement('div'); t.className = 'timer-toast'; t.textContent = 'أصبح التطبيق جاهزًا للعمل دون إنترنت'; document.body.appendChild(t); setTimeout(function () { t.remove(); }, 4500); }, 2500);
+        });
+      }).catch(function () {});
     });
   }
 

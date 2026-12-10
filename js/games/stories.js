@@ -910,8 +910,9 @@
 
       function intro(S) {
         clear();
-        var panel = h('div', { class: 'st-parent' }, h('span', { class: 'st-pt', text: 'للوالدين' }),
+        var panel = h('details', { class: 'st-parent st-fold' }, h('summary', { class: 'st-pt', text: 'للوالدين: القيمة ونصيحة القراءة' }),
           h('p', { text: 'القيمة: ' + S.value + ' — ' + S.why }),
+          S.tip ? h('p', { text: S.tip }) : null,
           h('p', { class: 'st-pi', text: 'في القصة أشياء تفاعلية: اضغطوا ما حوله حلقة صفراء.' }));
         var sc = sceneEl({ bg: S.scenes[0].bg, ch: S.scenes[0].ch }, false);
         var go = h('button', { class: 'st-nav next big', type: 'button' }, h('b', { text: 'ابدأ القصة' }), h('span', { text: '←' }));

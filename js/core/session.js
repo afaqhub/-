@@ -155,7 +155,8 @@
     try {
       game.mount(ctx);
       await ctx.sleep(500);
-      if (B.S.guides[id]) await showGuide(ctx, B.S.guides[id]);
+      var gd = B.S.guides[id];
+      if (gd && (!gd.once || !B.storage.demoSeen(id))) await showGuide(ctx, gd);
       if (!B.storage.demoSeen(id)) {
         await runDemo(ctx, game);
         B.storage.markDemoSeen(id);
