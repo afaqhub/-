@@ -330,8 +330,9 @@
    "tags": [],
    "status": "pending",
    "created": 1797081243844,
-   "updated": 1797081243844,
-   "from": ""
+   "updated": 1797081247172,
+   "from": "",
+   "deleted": true
   }
  ],
  "trips": [],
