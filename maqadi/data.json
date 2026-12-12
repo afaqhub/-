@@ -597,6 +597,20 @@
    "by": "أبو خلّود",
    "due": "",
    "deleted": true
+  },
+  {
+   "id": "mxkt3n1x06zvkn",
+   "text": "حليب طازج",
+   "qty": "",
+   "note": "",
+   "sec": "sec:البان_وعصائر",
+   "tags": [],
+   "status": "pending",
+   "created": 1797103629429,
+   "updated": 1797103629429,
+   "from": "",
+   "by": "",
+   "due": ""
   }
  ],
  "trips": [
