@@ -102,7 +102,9 @@
   function spotSvg(kind) { return art.svg('0 0 100 100', SPOTS[kind], 'hd-spot'); }
   mini('hide', 'hd-stage', 'cat', async function (ctx, st, level, demo, alive, setCur) {
     var n = level <= 1 ? 3 : level <= 3 ? 4 : level === 4 ? 5 : 6;
-    var peek = level <= 2 ? 0.5 : level <= 4 ? 0.3 : 0.18;
+    // الحافّة العليا لكل مخبأ (٪ من ارتفاعه) وجزء الحيوان الظاهر: قليل جدًا، ومن المستوى الثالث يختبئ كليًّا بعد لمحة قصيرة
+    var TOPS = { bush: 26, rock: 38, tree: 8, log: 44 }, AH = 46;
+    var peek = level <= 2 ? 0.3 : 0.55, ducks = level >= 3;
     var who; do { who = kit.pick(HIDERS); } while (who === st.last); st.last = who;
     var kinds = []; for (var i = 0; i < n; i++) kinds.push(['bush', 'rock', 'tree', 'log'][i % 4]);
     kinds = kit.shuffle(kinds);
@@ -115,14 +117,22 @@
     await ctx.sleep(600); if (!alive()) return;
     st.tray.classList.add('hd-grid');
     var btns = addBtns(st, kinds.map(function (k, i) {
-      return '<span class="hd-wrap">' + (i === target ? '<span class="hd-animal" style="top:' + (-peek * 70 + 8) + '%">' + pic(who) + '</span>' : '') + spotSvg(k) + '</span>';
+      return '<span class="hd-wrap">' + (i === target ? '<span class="hd-animal" style="top:' + (TOPS[k] - peek * AH) + '%">' + pic(who) + '</span>' : '') + spotSvg(k) + '</span>';
     }), 'hd-btn');
+    if (ducks) {
+      var an0 = btns[target].querySelector('.hd-animal'), hidTop = TOPS[kinds[target]] + 4, showTop = TOPS[kinds[target]] - peek * AH;
+      ctx.sleep(1100).then(function () {
+        if (!alive() || !an0.isConnected) return;
+        UI.anim(an0, [{ top: showTop + '%' }, { top: hidTop + '%' }], { dur: 450, easing: 'ease-in', fill: 'none' });
+        an0.style.top = hidTop + '%';
+      });
+    }
     var res = await ask(ctx, st, btns, target, demo, alive, setCur, {
       onWrong: function (b) { UI.anim(b, [{ transform: 'translateY(0)' }, { transform: 'translateY(-14px)' }, { transform: 'translateY(0)' }], { dur: 400, fill: 'none' }); }
     });
     if (!res) return;
     btns[target].classList.add('found');
-    UI.anim(btns[target].querySelector('.hd-animal'), [{ transform: 'translateY(0) scale(1)' }, { transform: 'translateY(-55%) scale(1.35)' }, { transform: 'translateY(-30%) scale(1.2)' }], { dur: 600, easing: UI.SPRING });
+    UI.anim(btns[target].querySelector('.hd-animal'), [{ transform: 'translateY(0) scale(1)' }, { transform: 'translateY(-' + (ducks ? 95 : 55) + '%) scale(1.35)' }, { transform: 'translateY(-' + (ducks ? 70 : 30) + '%) scale(1.2)' }], { dur: 600, easing: UI.SPRING, fill: 'forwards' });
     await cheer(ctx, btns[target]); if (!alive()) return;
     return { errors: demo ? 0 : res.errors };
   });

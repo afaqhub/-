@@ -473,7 +473,22 @@
       // بلا كلمة مرور: ضغط مطوّل ٣ ثوانٍ
       var hold = h('button', { class: 'rest-btn hold', type: 'button' }, h('b', { text: Tm.holdNote }), h('i', { class: 'pb-fill' }));
       var tm = null;
-      hold.addEventListener('pointerdown', function () { hold.classList.add('holding'); tm = setTimeout(choices, 3000); });
+      // بوّابة الكبار: ضغط مطوّل ثم مسألة ضرب عشوائية (لا يحلّها طفل دون الثامنة غالبًا)؛ الخطأ يعيد من البداية بهدوء
+      function gate() {
+        var a = 6 + Math.floor(Math.random() * 4), b = 6 + Math.floor(Math.random() * 4), ans = a * b, opts = [ans];
+        while (opts.length < 4) { var w = ans + (Math.floor(Math.random() * 9) - 4) * (Math.random() < .5 ? 1 : 2); if (w > 0 && opts.indexOf(w) < 0) opts.push(w); }
+        opts.sort(function () { return Math.random() - .5; });
+        zone.innerHTML = '';
+        zone.appendChild(h('p', { class: 'rest-q', text: Tm.gateQ + ' ' + UI.num(a) + ' × ' + UI.num(b) + '؟' }));
+        var row = h('div', { class: 'rest-opts' });
+        opts.forEach(function (o) {
+          var bt = h('button', { class: 'rest-btn', type: 'button', text: UI.num(o) });
+          bt.addEventListener('click', function () { if (o === ans) choices(); else parentFlow(); });
+          row.appendChild(bt);
+        });
+        zone.appendChild(row);
+      }
+      hold.addEventListener('pointerdown', function () { hold.classList.add('holding'); tm = setTimeout(gate, 3000); });
       ['pointerup', 'pointerleave', 'pointercancel'].forEach(function (ev) { hold.addEventListener(ev, function () { clearTimeout(tm); hold.classList.remove('holding'); }); });
       zone.innerHTML = ''; zone.appendChild(hold);
     }
