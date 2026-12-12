@@ -54,6 +54,12 @@
    "name": "لحوم ودجاج",
    "order": 5,
    "updated": 1797092108340
+  },
+  {
+   "id": "sec:شاي_وقهوه",
+   "name": "شاي وقهوة",
+   "order": 13,
+   "updated": 1797103775725
   }
  ],
  "items": [
@@ -751,6 +757,20 @@
    "status": "pending",
    "created": 1797103713513,
    "updated": 1797103713513,
+   "from": "",
+   "by": "أبو خلّود",
+   "due": ""
+  },
+  {
+   "id": "mxkt6rxph2j8rd",
+   "text": "شاي",
+   "qty": "",
+   "note": "",
+   "sec": "sec:شاي_وقهوه",
+   "tags": [],
+   "status": "pending",
+   "created": 1797103775726,
+   "updated": 1797103775726,
    "from": "",
    "by": "أبو خلّود",
    "due": ""
