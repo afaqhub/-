@@ -525,17 +525,20 @@ const catEmoji = n => (CATS.find(c => c.n === n) || {}).e || '🏷️';
 
 /* ---------- الحالة والتخزين ---------- */
 const KD = 'maqadi.data.v1', KC = 'maqadi.cfg.v1';
-const blank = () => ({ v: 1, sections: [], items: [], trips: [], tags: [], msgs: [], custom: [], people: [], seeds: [] });
+const blank = () => ({ v: 1, sections: [], items: [], trips: [], tags: [], msgs: [], custom: [], people: [], seeds: [], users: [] });
 let S = blank(), C = {};
+let addBy = null;
 let page = 'home', selMode = false, selSet = new Set(), draft = '', bumpId = '';
 const role = () => (page === 'exe' ? 'exe' : 'req');
+const requester = () => (addBy !== null ? addBy : (C.name || ''));
+function ensureUser(n) { n = (n || '').trim(); if (n && !(S.users || []).includes(n)) { (S.users = S.users || []).push(n); saveLocal(); scheduleSync(); } }
 
 function lsGet(k) { try { return localStorage.getItem(k); } catch { return null; } }
 function lsSet(k, v) { try { localStorage.setItem(k, v); } catch {} }
 function loadAll() {
   try { S = Object.assign(blank(), JSON.parse(lsGet(KD) || '{}')); } catch { S = blank(); }
   try { C = JSON.parse(lsGet(KC) || '{}'); } catch { C = {}; }
-  C = Object.assign({ sound: true, repo: '', token: '', path: 'maqadi/data.json', branch: '', group: 'sec', filter: 'all', fTag: '', ctxSec: '', ctxTags: [], collapsed: {}, theme: 'auto', name: '', askedName: false, dev: '', statDays: 30 }, C);
+  C = Object.assign({ basket: [], sound: true, repo: '', token: '', path: 'maqadi/data.json', branch: '', group: 'sec', filter: 'all', fTag: '', ctxSec: '', ctxTags: [], collapsed: {}, theme: 'auto', name: '', askedName: false, dev: '', statDays: 30 }, C);
   if (!C.dev) { C.dev = uid(); saveCfg(); }
   if (!C.repo && /\.github\.io$/.test(location.hostname)) {
     const seg = location.pathname.split('/')[1];
@@ -587,9 +590,9 @@ function ensureSection(name) {
   return s;
 }
 function rememberTags(arr) { for (const t of arr) if (!DEFAULT_TAGS.includes(t) && !(S.tags || []).includes(t)) (S.tags = S.tags || []).push(t); }
-function newItem({ text, qty = '', note = '', sec = '', tags = [], from = '', id }) {
+function newItem({ text, qty = '', note = '', sec = '', tags = [], from = '', id, by = '' }) {
   rememberTags(tags);
-  const i = { id: id || uid(), text, qty, note, sec, tags: [...new Set(tags)], status: 'pending', created: Date.now(), updated: Date.now(), from };
+  const i = { id: id || uid(), text, qty, note, sec, tags: [...new Set(tags)], status: 'pending', created: Date.now(), updated: Date.now(), from, by };
   S.items.push(i);
   return i;
 }
@@ -667,7 +670,7 @@ function addRows(rows, { quiet = false, seed = '' } = {}) {
     else if (g && g.s) secId = ensureSection(g.s).id;
     if (cur && !g) learnCustom(r.t, cur.name);
     else if (!cur && !g && secId) learnCustom(r.t, secName(secId));
-    newItem({ id: seed ? 'seed:' + seed + ':' + key.replace(/\s+/g, '_') : undefined, text: r.t, qty: r.qty, note: r.note, sec: secId, tags: [...r.tags, ...(g && g.tag ? [g.tag] : []), ...(seed ? [] : C.ctxTags)] });
+    newItem({ id: seed ? 'seed:' + seed + ':' + key.replace(/\s+/g, '_') : undefined, text: r.t, qty: r.qty, note: r.note, sec: secId, tags: [...r.tags, ...(g && g.tag ? [g.tag] : []), ...(seed ? [] : C.ctxTags)], by: seed ? '' : requester() });
     added++;
   }
   if (!quiet) {
@@ -682,7 +685,7 @@ function addEntry(e, o = {}) {
   const text = o.size ? `${e.n} مقاس ${o.size}` : e.n;
   const sec = e.s ? ensureSection(e.s).id : (secById(C.ctxSec) ? C.ctxSec : '');
   const tags = [...(e.tag ? [e.tag] : []), ...(o.person ? [o.person] : []), ...C.ctxTags];
-  return newItem({ text, sec, tags });
+  return newItem({ text, sec, tags, by: requester() });
 }
 
 /* قائمة اليوم التي طلبها المستخدم؛ تُضاف مرة واحدة لكل المنصة */
@@ -727,7 +730,7 @@ function mergeById(a, b) {
 const uni = (a, b) => [...new Set([...(a || []), ...(b || [])])];
 function mergeState(a, b) {
   return { v: 1, sections: mergeById(a.sections, b.sections), items: mergeById(a.items, b.items), trips: mergeById(a.trips, b.trips), msgs: mergeById(a.msgs, b.msgs),
-    custom: mergeById(a.custom, b.custom), tags: uni(a.tags, b.tags), people: uni(a.people, b.people), seeds: uni(a.seeds, b.seeds) };
+    custom: mergeById(a.custom, b.custom), tags: uni(a.tags, b.tags), people: uni(a.people, b.people), seeds: uni(a.seeds, b.seeds), users: uni(a.users, b.users) };
 }
 function prune(s) {
   const cut = Date.now() - 30 * 864e5;
@@ -735,7 +738,7 @@ function prune(s) {
   return s;
 }
 const byId = (a, b) => (a.id < b.id ? -1 : 1);
-const canon = s => JSON.stringify(['sections', 'items', 'trips', 'msgs', 'custom'].map(k => [...(s[k] || [])].sort(byId)).concat([[...(s.tags || [])].sort(), [...(s.people || [])].sort(), [...(s.seeds || [])].sort()]));
+const canon = s => JSON.stringify(['sections', 'items', 'trips', 'msgs', 'custom'].map(k => [...(s[k] || [])].sort(byId)).concat([[...(s.tags || [])].sort(), [...(s.people || [])].sort(), [...(s.seeds || [])].sort(), [...(s.users || [])].sort()]));
 
 const gh = {
   url(q) { return `https://api.github.com/repos/${C.repo}/contents/${C.path.split('/').map(encodeURIComponent).join('/')}${q || ''}`; },
@@ -967,8 +970,9 @@ function visibleItems() {
 function itemHTML(i) {
   const st = i.status, sel = selMode && selSet.has(i.id), exe = role() === 'exe';
   const tags = (i.tags || []).map(t => `<span class="tg" style="--h:${hue(t)}">${esc(t)}</span>`).join('');
-  const meta = tags || i.note || i.from
-    ? `<div class="meta">${tags}${i.note ? `<span class="note">${esc(i.note)}</span>` : ''}${i.from ? `<span class="frm">رُحّل من ${esc(shortDate(i.from))}</span>` : ''}</div>` : '';
+  const byTag = i.by && (S.users || []).length >= 2 ? `<span class="tg" style="--h:${hue(i.by)}">👤 ${esc(i.by)}</span>` : '';
+  const meta = tags || byTag || i.note || i.from
+    ? `<div class="meta">${byTag}${tags}${i.note ? `<span class="note">${esc(i.note)}</span>` : ''}${i.from ? `<span class="frm">رُحّل من ${esc(shortDate(i.from))}</span>` : ''}</div>` : '';
   const icon = selMode ? (sel ? ic('check') : '') : st === 'done' ? ic('check') : st === 'missing' ? ic('x') : '';
   const cls = ['item', 'st-' + st, sel ? 'sel' : '', Date.now() - i.created < 2500 ? 'fresh' : '', i.id === bumpId ? 'bump' : ''].join(' ');
   return `<div class="${cls}" data-id="${i.id}">
@@ -1046,6 +1050,7 @@ function renderTools() {
       <button class="act${selMode ? ' on' : ''}" data-act="selmode">${ic('sel')} فرز</button>
       <button class="act" data-act="newsec">${ic('folder')} عنوان جديد</button>
       <button class="act warn" data-act="closetrip">${ic('box')} إنهاء الطلبية</button>
+      ${(C.basket || []).length ? `<button class="act warn" data-act="addscreen">🧺 سلة غير معتمدة (${C.basket.length})</button>` : ''}
       <button class="act" data-act="hist">🕘 السجل</button>
       <button class="act" data-act="copylist">${ic('copy')} نسخ كنص</button>
     </div>`;
@@ -1272,61 +1277,93 @@ async function pickEntry(e) {
   addEntry(e); commit(); snd('add'); return true;
 }
 
-/* شاشة الإضافة: الأقسام والبحث واللصق */
+/* شاشة الإضافة: الأقسام والبحث واللصق، وما تختاره يجتمع في «سلة» حتى تعتمده */
+const entryOf = n => allEntries().find(x => x.n === n);
+function approveBasket() {
+  const bk = C.basket || []; if (!bk.length) return 0;
+  let n = 0;
+  for (const b of bk) {
+    if (b.k === 'e') { const e = entryOf(b.n); if (e) { addEntry(e, { size: b.size, person: b.person }); n++; } }
+    else n += addRows(parseText(b.t), { quiet: true });
+  }
+  C.basket = []; saveCfg(); commit(); snd('add');
+  toast(`اعتُمد ${n} من الطلبات`);
+  return n;
+}
 async function openAdd(startCat) {
   await openSheet((sh, close) => {
     let mode = startCat ? 'cat' : 'tiles', cat = startCat || '', q = '', cur = [];
     const pending = () => liveItems().filter(i => i.status !== 'done');
     const inList = e => pending().some(i => wordKey(i.text) === wordKey(e.n));
+    const inBasket = e => (C.basket || []).some(b => b.k === 'e' && b.n === e.n && !b.size);
     const catItems = name => allEntries().filter(e => e.s === name);
-    const secCount = name => pending().filter(i => secName(i.sec) === name).length;
-    sh.innerHTML = `<div class="grab"></div><div class="addtop"><div class="srch"><input id="ad_q" placeholder="🔍 ابحث أو اكتب شيئًا (مثل: بط)" enterkeyhint="search"></div></div><div id="ad_body"></div>
-      <div class="row"><button class="btn" id="ad_p">📋 لصق قائمة</button><button class="btn pri" id="ad_d">تم</button></div>`;
+    const secCount = name => pending().filter(i => secName(i.sec) === name).length + (C.basket || []).filter(b => b.k === 'e' && (entryOf(b.n) || {}).s === name).length;
+    sh.innerHTML = `<div class="grab"></div><div class="addtop"><div class="srch"><input id="ad_q" placeholder="🔍 ابحث أو اكتب شيئًا (مثل: بط)" enterkeyhint="search"><button class="lnk" id="ad_x">إغلاق</button></div><div id="ad_by"></div></div>
+      <div id="ad_body"></div><div id="ad_bk"></div>
+      <div class="row"><button class="btn" id="ad_p">📋 لصق قائمة</button><button class="btn pri" id="ad_ok">اعتماد</button></div>`;
     const body = $('#ad_body', sh), inp = $('#ad_q', sh);
+    const drawBy = () => {
+      const us = S.users || [];
+      $('#ad_by', sh).innerHTML = us.length ? `<div class="chips scroll" style="padding:8px 0 0"><span class="note" style="align-self:center">👤 الطالب:</span>${us.map(u => `<button class="chip${requester() === u ? ' on' : ''}" data-by="${esc(u)}">${esc(u)}</button>`).join('')}<button class="chip${requester() === '' ? ' on' : ''}" data-by="">بلا اسم</button></div>` : '';
+    };
+    const drawBk = () => {
+      const bk = C.basket || [];
+      $('#ad_bk', sh).innerHTML = bk.length ? `<div class="lbl">🧺 في السلة — لم تُعتمد بعد (اضغط لحذف شيء)</div><div class="pchips">${bk.map((b, k) => `<button class="chip" data-rm="${k}">${b.k === 'e' ? ((entryOf(b.n) || {}).e || '') + ' ' + esc(b.n) + (b.size ? ' مقاس ' + esc(b.size) : '') : '✍️ ' + esc(b.t.split('\n').filter(Boolean).slice(0, 2).join('، '))} ✕</button>`).join('')}</div>` : '';
+      $('#ad_ok', sh).textContent = bk.length ? `اعتماد (${bk.length})` : 'اعتماد';
+      $('#ad_ok', sh).style.opacity = bk.length ? 1 : .5;
+    };
     const draw = () => {
       cur = [];
       if (mode === 'paste') {
-        body.innerHTML = `<div class="lbl">الصق القائمة، وكل سطر يصير شيئًا مستقلًا ويُفرز وحده</div><textarea id="ad_t" rows="8" placeholder="- خيار&#10;- حليب طازج&#10;- حفايظ"></textarea><button class="btn pri block" id="ad_pa">إضافة الكل</button>`;
+        body.innerHTML = `<div class="lbl">الصق القائمة، وكل سطر يصير شيئًا مستقلًا ويُفرز وحده</div><textarea id="ad_t" rows="7" placeholder="- خيار&#10;- حليب طازج&#10;- حفايظ"></textarea><button class="btn block" id="ad_pa">أضف إلى السلة</button>`;
         return;
       }
+      const chip = (e, k) => `<button class="ci${inList(e) ? ' on' : ''}${inBasket(e) ? ' on' : ''}" data-k="${k}" style="${inBasket(e) ? 'border-style:dashed' : ''}"><span class="em">${e.e || '＋'}</span>${esc(e.n)}${q.trim() ? `<small style="color:var(--mute);font-weight:500">${esc(e.s || '')}</small>` : ''}</button>`;
       if (q.trim()) {
         const hits = suggest(q, 24); cur = hits;
-        body.innerHTML = `<div class="cgrid">${hits.map((e, k) => `<button class="ci${inList(e) ? ' on' : ''}" data-k="${k}"><span class="em">${e.e || '＋'}</span>${esc(e.n)}<small style="color:var(--mute);font-weight:500">${esc(e.s || '')}</small></button>`).join('')}
-          <button class="ci" data-raw="1"><span class="em">✍️</span>أضف «${esc(q.trim())}» كما كتبتُه</button></div>`;
+        body.innerHTML = `<div class="cgrid">${hits.map(chip).join('')}<button class="ci" data-raw="1"><span class="em">✍️</span>أضف «${esc(q.trim())}» كما كتبتُه</button></div>`;
         return;
       }
       if (mode === 'cat') {
         cur = catItems(cat);
         body.innerHTML = `<button class="back" data-back="1">${ic('chev')} الأقسام</button><h2 style="margin:4px 0 0">${catEmoji(cat)} ${esc(cat)}</h2>
-          <div class="cgrid">${cur.map((e, k) => `<button class="ci${inList(e) ? ' on' : ''}" data-k="${k}" style="animation-delay:${Math.min(k, 20) * 12}ms"><span class="em">${e.e || '＋'}</span>${esc(e.n)}</button>`).join('')}</div>
+          <div class="cgrid">${cur.map(chip).join('')}</div>
           <div class="addtag"><input id="ad_new" placeholder="شيء آخر في هذا القسم…" enterkeyhint="done"><button class="btn small" id="ad_na">إضافة</button></div>`;
         return;
       }
       const secs = [...CATS.map(c => c.n), ...liveSecs().map(s => s.name).filter(n => !CATS.some(c => c.n === n))];
       body.innerHTML = `<div class="tiles3">${secs.map((n, k) => { const c = secCount(n); return `<button class="t3" style="--h:${hue(n)};animation-delay:${k * 18}ms" data-cat="${esc(n)}">${c ? `<i class="badge">${c}</i>` : ''}<span class="em">${catEmoji(n)}</span>${esc(n)}</button>`; }).join('')}</div>`;
     };
-    const addRaw = txt => { addFromText(txt); };
-    inp.addEventListener('input', () => { q = inp.value; if (mode === 'paste') mode = 'tiles'; draw(); });
+    const redraw = () => { draw(); drawBk(); drawBy(); saveCfg(); };
+    inp.addEventListener('input', () => { q = inp.value; if (mode === 'paste') mode = 'tiles'; redraw(); });
     sh.addEventListener('click', async e => {
       const t = e.target.closest('button'); if (!t) return;
-      if (t.id === 'ad_d') return close();
-      if (t.id === 'ad_p') { mode = mode === 'paste' ? 'tiles' : 'paste'; q = ''; inp.value = ''; draw(); return; }
-      if (t.id === 'ad_pa') { const v = $('#ad_t', sh).value; if (v.trim()) { addFromText(v); close(); } return; }
-      if (t.dataset.cat) { mode = 'cat'; cat = t.dataset.cat; draw(); sh.scrollTop = 0; return; }
-      if (t.dataset.back) { mode = 'tiles'; draw(); return; }
-      if (t.dataset.raw) { addRaw(q.trim()); q = ''; inp.value = ''; draw(); return; }
-      if (t.id === 'ad_na') { const v = $('#ad_new', sh).value.trim(); if (v) { addRows([{ h: cat }, ...parseText(v)]); commit(); draw(); } return; }
+      if (t.id === 'ad_x') return close();
+      if (t.id === 'ad_ok') { if (!(C.basket || []).length) return toast('السلة فارغة، اختر شيئًا أولًا'); approveBasket(); return close(); }
+      if (t.id === 'ad_p') { mode = mode === 'paste' ? 'tiles' : 'paste'; q = ''; inp.value = ''; redraw(); return; }
+      if (t.id === 'ad_pa') { const v = $('#ad_t', sh).value; if (v.trim()) { C.basket.push({ k: 't', t: v }); snd('add'); mode = 'tiles'; redraw(); } return; }
+      if (t.dataset.by !== undefined) { addBy = t.dataset.by; drawBy(); return; }
+      if (t.dataset.rm !== undefined) { C.basket.splice(+t.dataset.rm, 1); snd('remove'); redraw(); return; }
+      if (t.dataset.cat) { mode = 'cat'; cat = t.dataset.cat; redraw(); sh.scrollTop = 0; return; }
+      if (t.dataset.back) { mode = 'tiles'; redraw(); return; }
+      if (t.dataset.raw) { C.basket.push({ k: 't', t: q.trim() }); snd('add'); q = ''; inp.value = ''; redraw(); return; }
+      if (t.id === 'ad_na') { const v = $('#ad_new', sh).value.trim(); if (v) { C.basket.push({ k: 't', t: cat + ':\n' + v }); snd('add'); redraw(); } return; }
       if (t.dataset.k !== undefined) {
         const en = cur[+t.dataset.k]; if (!en) return;
-        if (en.opt !== 'size' && inList(en)) {
-          const hit = pending().filter(i => wordKey(i.text) === wordKey(en.n)); hit.forEach(i => { i.deleted = true; touch(i); }); commit(); snd('remove');
-        } else await pickEntry(en);
-        draw();
+        if (en.opt === 'size') {
+          const r = await askSize(en); if (r) { C.basket.push({ k: 'e', n: en.n, size: r.size, person: r.person }); snd('add'); }
+        } else if (inBasket(en)) {
+          C.basket = C.basket.filter(b => !(b.k === 'e' && b.n === en.n && !b.size)); snd('remove');
+        } else if (inList(en)) {
+          pending().filter(i => wordKey(i.text) === wordKey(en.n)).forEach(i => { i.deleted = true; touch(i); }); commit(); snd('remove');
+        } else { C.basket.push({ k: 'e', n: en.n }); snd('add'); }
+        redraw();
       }
     });
     sh.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'ad_new') { e.preventDefault(); $('#ad_na', sh).click(); } });
-    draw();
+    redraw();
   });
+  render();
 }
 
 /* فرز ما لم يُفرز من أول مرة */
@@ -1358,6 +1395,7 @@ async function editItem(id) {
       <div class="two"><div><label>الكمية</label><input id="e_q" value="${esc(it.qty)}" placeholder="2 أو كيلو"></div>
         <div><label>القسم</label><select id="e_s"><option value="">بحاجة إلى فرز</option>${liveSecs().map(s => `<option value="${s.id}" ${s.id === it.sec ? 'selected' : ''}>${esc(s.name)}</option>`).join('')}</select></div></div>
       <label>ملاحظة</label><input id="e_n" value="${esc(it.note)}" placeholder="مثل: يُفضَّل الأصلي">
+      ${(S.users || []).length ? `<label>الطالب</label><select id="e_by"><option value="">بلا اسم</option>${(S.users || []).map(u => `<option ${u === it.by ? 'selected' : ''}>${esc(u)}</option>`).join('')}</select>` : ''}
       <div class="lbl">الوسوم</div><div id="e_tags"></div>
       <div class="lbl">الحالة</div>
       <div class="seg light" id="e_st"><button data-v="pending">قيد الطلب</button><button data-v="done">تم</button><button data-v="missing" class="cut">لم يتم</button></div>
@@ -1372,7 +1410,7 @@ async function editItem(id) {
       const tags = ed.get(); rememberTags(tags);
       const sec = $('#e_s', sh).value;
       if (sec && sec !== it.sec) learnCustom(t, secName(sec));
-      Object.assign(it, { text: t, qty: $('#e_q', sh).value.trim(), note: $('#e_n', sh).value.trim(), sec, tags, status });
+      Object.assign(it, { text: t, qty: $('#e_q', sh).value.trim(), note: $('#e_n', sh).value.trim(), sec, tags, status, by: $('#e_by', sh) ? $('#e_by', sh).value : it.by });
       touch(it); commit(); close(true);
     };
   });
@@ -1532,7 +1570,9 @@ async function copyText(t) {
 async function openSettings() {
   await openSheet((sh, close) => {
     sh.innerHTML = `<div class="grab"></div><h2>الإعدادات</h2>
-      <label>اسمك (يظهر في الكلمات اللطيفة)</label><input id="s_name" value="${esc(C.name)}" placeholder="مثل: أبو خالد">
+      <label>اسمك (يظهر على طلباتك وكلماتك)</label><input id="s_name" value="${esc(C.name)}" placeholder="مثل: أبو خالد">
+      <label>المستخدم الآخر (اسم الطرف الثاني، اختياري)</label><input id="s_u2" value="" placeholder="مثل: أم خالد">
+      ${(S.users || []).length ? `<p>الأسماء الحالية: ${(S.users || []).map(esc).join('، ')}</p>` : ''}
       <label class="chkl"><input type="checkbox" id="s_snd" ${C.sound === false ? '' : 'checked'}> 🔊 أصوات لطيفة (التشييك والإضافة والإنهاء)</label>
       <div class="row" style="margin-top:8px"><button class="btn small" id="s_t1">🔔 جرّب الصوت</button><button class="btn small" id="s_t2">🎉 صوت الإنجاز</button></div>
       <div class="lbl" style="margin-top:18px">المزامنة مع جيت هاب</div>
@@ -1557,7 +1597,7 @@ async function openSettings() {
       <div class="row"><button class="btn" id="s_x">إغلاق</button></div>`;
     const msg = (t, k) => { $('#s_m', sh).innerHTML = t ? `<div class="msg ${k}">${esc(t)}</div>` : ''; };
     const readForm = () => {
-      C.name = $('#s_name', sh).value.trim();
+      C.name = $('#s_name', sh).value.trim(); ensureUser(C.name); ensureUser($('#s_u2', sh).value);
       C.repo = $('#s_r', sh).value.trim().replace(/^https?:\/\/github\.com\//, '').replace(/\/$/, '');
       C.path = $('#s_p', sh).value.trim().replace(/^\//, '') || 'maqadi/data.json';
       C.branch = $('#s_b', sh).value.trim(); C.token = $('#s_t', sh).value.trim(); saveCfg(); renderHome_if();
@@ -1566,7 +1606,7 @@ async function openSettings() {
     $('#s_snd', sh).onchange = e => { C.sound = e.target.checked; saveCfg(); if (C.sound) snd('check'); };
     $('#s_t1', sh).onclick = () => snd('check');
     $('#s_t2', sh).onclick = () => snd('fanfare');
-    $('#s_x', sh).onclick = () => { C.name = $('#s_name', sh).value.trim(); saveCfg(); renderHome_if(); close(); };
+    $('#s_x', sh).onclick = () => { C.name = $('#s_name', sh).value.trim(); ensureUser(C.name); ensureUser($('#s_u2', sh).value); saveCfg(); render(); close(); };
     $('#s_save', sh).onclick = async () => {
       readForm();
       if (!configured()) return msg('تم حفظ الاسم. أكمل المستودع والرمز لتفعيل المزامنة', 'ok');
@@ -1725,7 +1765,7 @@ async function start() {
     if (!C.askedName) {
       C.askedName = true; saveCfg();
       const n = await ask({ title: 'أهلًا بك 👋', label: 'ما اسمك؟ يظهر في الكلمات اللطيفة بينكما', placeholder: 'اختياري', ok: 'حفظ' });
-      if (n) { C.name = n; saveCfg(); render(); }
+      if (n) { C.name = n; ensureUser(n); saveCfg(); render(); }
     }
   }
   if (configured()) sync();
