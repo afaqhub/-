@@ -1911,6 +1911,7 @@ setSync(configured() ? 'busy' : 'off');
 let started = false;
 async function start() {
   applySeed(); applyDefSeed();
+  { const h = location.hash.replace('#', ''); if (['req', 'exe', 'stats'].includes(h)) page = h; }
   fullRender();
   if (!started) {
     started = true;
