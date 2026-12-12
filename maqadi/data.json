@@ -607,10 +607,11 @@
    "tags": [],
    "status": "pending",
    "created": 1797103629429,
-   "updated": 1797103629429,
+   "updated": 1797103685291,
    "from": "",
    "by": "",
-   "due": ""
+   "due": "",
+   "deleted": true
   }
  ],
  "trips": [
