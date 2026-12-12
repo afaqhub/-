@@ -53,7 +53,7 @@ button{cursor:pointer;border:0;background:none;padding:0;touch-action:manipulati
 svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
 
 /* الترويسة */
-.top{position:relative;background:var(--hdr);padding:calc(12px + env(safe-area-inset-top)) 0 14px;border-radius:0 0 30px 30px;box-shadow:var(--shadow2);overflow:hidden}
+.top{position:sticky;top:var(--stick,0px);z-index:40;background:var(--hdr);padding:calc(12px + env(safe-area-inset-top)) 0 14px;border-radius:0 0 30px 30px;box-shadow:var(--shadow2);overflow:hidden}
 .floaties{position:absolute;inset:0;pointer-events:none}
 .floaties span{position:absolute;font-size:26px;opacity:.5;animation:floaty 7s ease-in-out infinite}
 .floaties span:nth-child(1){top:8%;left:6%}.floaties span:nth-child(2){top:48%;left:30%;animation-delay:-2s;font-size:20px}
@@ -77,11 +77,11 @@ h1{margin:0;font-size:21px;line-height:1.2;white-space:nowrap}
 .tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;background:rgba(255,255,255,.55);backdrop-filter:blur(6px);border-radius:18px;padding:4px;margin-top:13px}
 html[data-theme=dark] .tabs{background:rgba(0,0,0,.25)}
 @media (prefers-color-scheme:dark){html:not([data-theme=light]) .tabs{background:rgba(0,0,0,.25)}}
-.tabs button{padding:8px 2px;border-radius:14px;font-size:13px;font-weight:700;color:var(--mute);display:flex;flex-direction:column;align-items:center;gap:0;transition:.2s}
-.tabs button b{font-size:19px;line-height:1.25;filter:grayscale(.35);transition:.2s}
+.tabs button{padding:7px 2px;border-radius:14px;font-size:12.5px;font-weight:700;color:var(--mute);display:flex;flex-direction:row;align-items:center;justify-content:center;gap:4px;white-space:nowrap;transition:.2s}
+.tabs button b{font-size:16px;line-height:1.25;filter:grayscale(.35);transition:.2s}
 .tabs button.on{background:var(--card);color:var(--priink);box-shadow:var(--shadow2)}
 .tabs button.on b{filter:none;transform:scale(1.12)}
-.prog{display:flex;align-items:center;gap:10px;margin-top:11px;font-size:13px;color:var(--ink)}
+.prog{display:flex;align-items:center;gap:10px;margin-top:8px;font-size:13px;color:var(--ink)}
 .pbar{flex:1;height:9px;background:rgba(0,0,0,.08);border-radius:9px;overflow:hidden}
 html[data-theme=dark] .pbar{background:rgba(255,255,255,.12)}
 .pbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--pri),var(--pri2));border-radius:9px;transition:width .5s cubic-bezier(.2,.8,.2,1);position:relative;overflow:hidden}
@@ -1188,7 +1188,7 @@ function renderTools() {
 
 function renderHead() {
   try { $('#dline').textContent = new Intl.DateTimeFormat('ar-SA-u-ca-gregory-nu-latn', { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date()); } catch { $('#dline').textContent = ''; }
-  document.body.dataset.page = page;
+  document.body.dataset.page = page; measureHead();
   $('#ptitle').textContent = { home: 'مقاضي', req: 'صفحة الطلبات', exe: 'صفحة التنفيذ', stats: 'الإحصائيات' }[page];
   document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.v === page));
   const its = liveItems(), n = its.length, d = its.filter(i => i.status === 'done').length;
@@ -1319,6 +1319,12 @@ function renderBar() {
   measureBar();
 }
 function grow(t) { t.style.height = 'auto'; t.style.height = Math.min(t.scrollHeight, 150) + 'px'; measureBar(); }
+function measureHead() {
+  const t = document.querySelector('header.top'), r = $('.r1', t), tb = $('#tabs');
+  if (!t || !r || !tb) return;
+  const stick = Math.max(0, Math.round(tb.getBoundingClientRect().top - t.getBoundingClientRect().top - 6));
+  document.documentElement.style.setProperty('--stick', (-stick) + 'px');
+}
 function measureBar() {
   const b = $('#bar .box'); const h = b ? b.offsetHeight : ($('#bar .fab') ? 90 : 0);
   document.documentElement.style.setProperty('--barh', h + 'px');
@@ -1952,6 +1958,7 @@ async function start() {
   }
   if (configured()) sync();
 }
+window.addEventListener('resize', measureHead); window.addEventListener('load', measureHead); setTimeout(measureHead, 300);
 if (isUnlocked()) { locked = false; start(); } else showLock();
 })();
 </script>
