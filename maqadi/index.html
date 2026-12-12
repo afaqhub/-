@@ -763,6 +763,15 @@ function addDefault(n, quiet) {
   if (ex) { if (!ex.deleted) return false; ex.deleted = false; ex.updated = Date.now(); return true; }
   (S.defaults = S.defaults || []).push({ id, n, updated: Date.now() }); return true;
 }
+const defToken = () => { const t = S.trips.filter(x => !x.deleted).sort((a, b) => (a.closed || 0) - (b.closed || 0)).pop(); return 'defadd:' + (t ? t.id : 'first'); };
+function ensureDefaults() {
+  if (C.defAuto === false) return 0;
+  const tk = defToken(); if ((S.seeds || []).includes(tk)) return 0;
+  (S.seeds = S.seeds || []).push(tk);
+  const n = addDefaults(true); saveLocal(); scheduleSync();
+  if (n) toast(`أُضيفت الأساسيات تلقائيًا (${n}) — احذف ما لا تريده`);
+  return n;
+}
 function addDefaults(quiet) {
   const rows = liveDefs().map(d => ({ t: d.n, qty: '', note: '', tags: [] }));
   const n = addRows(rows, { quiet: true }); if (n) { commit(); if (!quiet) snd('add'); } return n;
@@ -1153,7 +1162,7 @@ function renderTools() {
   const strip = board ? `<button class="chip" style="width:100%;justify-content:flex-start;margin-top:12px;border-radius:16px;white-space:normal;text-align:start" data-act="msgs">💌 <b>${esc(board.by)}:</b> ${esc(board.text)}</button>` : '';
   const F = [['all', 'الكل'], ['todo', 'المتبقي'], ['done', 'تم'], ['missing', 'لم يتم']];
   if (role() === 'exe') {
-    el.innerHTML = strip + `<div class="chips scroll">${[['todo', 'المتبقي'], ['all', 'الكل'], ['missing', 'لم يتم']].map(([v, l]) => `<button class="chip${C.filter === v ? ' on' : ''}" data-act="filter" data-v="${v}">${l}</button>`).join('')}</div>`;
+    el.innerHTML = strip + `<div class="chips scroll">${[['todo', 'المتبقي'], ['all', 'الكل'], ['missing', 'لم يتم']].map(([v, l]) => `<button class="chip${C.filter === v ? ' on' : ''}" data-act="filter" data-v="${v}">${l}</button>`).join('')}<button class="chip" data-act="deltool">🗑️ حذف عدة</button></div>`;
     return;
   }
   const used = [...new Set(liveItems().flatMap(i => i.tags || []))].sort((a, b) => a.localeCompare(b, 'ar'));
@@ -1641,6 +1650,7 @@ async function closeTrip() {
   cut.forEach(i => { i.deleted = true; touch(i); });
   commit(); celebrate();
   const nd = C.defAuto === false ? 0 : addDefaults(true);
+  (S.seeds = S.seeds || []).push(defToken()); saveLocal();
   toast(`سُجّلت الطلبية بتاريخ ${shortDate(res.date)}${carry.length ? ' · رُحّل ' + carry.length : ''}${cut.length ? ' · أُلغي ' + cut.length : ''}${nd ? ' · أُضيفت الأساسيات ' + nd : ''}`);
 }
 
@@ -1814,7 +1824,7 @@ document.addEventListener('click', async e => {
     case 'closetrip': closeTrip(); break;
     case 'copylist': { const t = listAsText(); if (!t) return toast('لا شيء لينسخ'); toast(await copyText(t) ? 'نُسخت القائمة، الصقها في أي محادثة' : 'تعذّر النسخ'); break; }
     case 'newsec': await newSection(); break;
-    case 'addscreen': openAdd(); break;
+    case 'addscreen': if (page === 'home') ensureDefaults(); openAdd(); break;
     case 'sortuns': sortUnsorted(); break;
     case 'add': submit(); break;
     case 'ctxsec': { const r = await pickSection('أضف إلى أي قسم؟'); if (r !== null) { C.ctxSec = r; saveCfg(); renderBar(); } break; }
