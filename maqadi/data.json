@@ -323,7 +323,16 @@
   }
  ],
  "trips": [],
- "msgs": [],
+ "msgs": [
+  {
+   "id": "mxkfkxw53e3yo9",
+   "text": "أبشري ✅",
+   "by": "أبو خلّود",
+   "dev": "mxkfk84l4d14tf",
+   "created": 1797080922005,
+   "updated": 1797080922005
+  }
+ ],
  "custom": [],
  "tags": [],
  "people": [],
