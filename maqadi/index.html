@@ -559,6 +559,7 @@ const KD = 'maqadi.data.v1', KC = 'maqadi.cfg.v1';
 const blank = () => ({ v: 1, sections: [], items: [], trips: [], tags: [], msgs: [], custom: [], people: [], seeds: [], users: [], defaults: [] });
 let S = blank(), C = {};
 let addBy = null;
+let selDel = false;
 let page = 'home', selMode = false, selSet = new Set(), draft = '', bumpId = '';
 const role = () => (page === 'exe' ? 'exe' : 'req');
 const requester = () => (addBy !== null ? addBy : (C.name || ''));
@@ -1163,6 +1164,7 @@ function renderTools() {
     <div class="acts">
       <button class="act${selMode ? ' on' : ''}" data-act="selmode">${ic('sel')} فرز</button>
       <button class="act" data-act="newsec">${ic('folder')} عنوان جديد</button>
+      <button class="act" data-act="deltool">🗑️ حذف عدة</button>
       <button class="act warn" data-act="closetrip">${ic('box')} إنهاء الطلبية</button>
       ${(C.basket || []).length ? `<button class="act warn" data-act="addscreen">🧺 سلة غير معتمدة (${C.basket.length})</button>` : ''}
       <button class="act" data-act="defs">⭐ الأساسيات</button>
@@ -1270,7 +1272,13 @@ function renderStats() {
 function renderBar() {
   const bar = $('#bar');
   if (page !== 'req' && page !== 'exe') { bar.innerHTML = ''; measureBar(); return; }
-  if (selMode) {
+  if (selMode && selDel) {
+    bar.innerHTML = `<div class="box">
+      <div class="seltop"><b>${selSet.size} سيُحذف</b><span><button class="lnk" data-act="selall">${selSet.size === visibleItems().length ? 'إلغاء الكل' : 'تحديد الكل'}</button><button class="lnk" data-act="selinv">عكس التحديد</button><button class="lnk" data-act="selcancel">إلغاء</button></span></div>
+      <p class="note" style="margin:0 2px 8px">المحدّد ✓ سيُحذف. اضغط على ما تريد إبقاءه ليُلغى تحديده.</p>
+      <div class="selacts"><button class="btn danger" style="flex:1" data-act="seldel">${ic('trash')} حذف المحدد (${selSet.size})</button></div>
+    </div>`;
+  } else if (selMode) {
     bar.innerHTML = `<div class="box">
       <div class="seltop"><b>${selSet.size ? selSet.size + ' محدد' : 'اختر العناصر ثم القسم'}</b><span><button class="lnk" data-act="selall">تحديد الكل</button><button class="lnk" data-act="selcancel">إنهاء الفرز</button></span></div>
       <div class="ctx">${liveSecs().map(s => `<button class="chip" data-act="selmove" data-s="${s.id}">${catEmoji(s.name)} ${esc(s.name)}</button>`).join('')}
@@ -1330,7 +1338,7 @@ function render() {
   if (page === 'home') renderHome(); else if (page === 'stats') renderStats(); else { renderTools(); renderList(); if (selMode) renderBar(); }
 }
 function fullRender() { render(); renderBar(); }
-function go(p) { snd('tick'); page = p; selMode = false; selSet = new Set(); fullRender(); window.scrollTo({ top: 0 }); }
+function go(p) { snd('tick'); page = p; selMode = false; selDel = false; selSet = new Set(); fullRender(); window.scrollTo({ top: 0 }); }
 
 /* ---------- العمليات ---------- */
 function setStatus(i, st) {
@@ -1813,8 +1821,10 @@ document.addEventListener('click', async e => {
     case 'ctxtag': { const r = await pickTags('وسوم الإضافة', C.ctxTags, 'تم', 'تُوضع على كل ما تضيفه بعد الآن حتى تغيّرها.'); if (r) { C.ctxTags = r; rememberTags(r); saveCfg(); saveLocal(); renderBar(); } break; }
     case 'sugg': { const en = allEntries().find(x => x.n === el.dataset.n); if (en) { const ok = await pickEntry(en); if (ok) { draft = ''; const i = $('#inp'); if (i) { i.value = ''; grow(i); } updateSugg(); } } break; }
 
-    case 'selmode': selMode = el.closest('.grp') ? true : !selMode; selSet = new Set(); fullRender(); break;
-    case 'selcancel': selMode = false; selSet = new Set(); fullRender(); break;
+    case 'selmode': selDel = false; selMode = el.closest('.grp') ? true : !selMode; selSet = new Set(); fullRender(); break;
+    case 'deltool': { const vis = visibleItems().map(i => i.id); if (!vis.length) return toast('لا شيء للحذف'); selMode = true; selDel = true; selSet = new Set(vis); fullRender(); break; }
+    case 'selinv': { selSet = new Set(visibleItems().map(i => i.id).filter(id => !selSet.has(id))); fullRender(); break; }
+    case 'selcancel': selDel = false; selMode = false; selSet = new Set(); fullRender(); break;
     case 'selall': { const vis = visibleItems().map(i => i.id); selSet = selSet.size === vis.length ? new Set() : new Set(vis); fullRender(); break; }
     case 'selmove': {
       if (!selSet.size) return toast('اختر عناصر أولًا');
@@ -1828,7 +1838,7 @@ document.addEventListener('click', async e => {
       if (r && r.length) { rememberTags(r); S.items.forEach(i => { if (selSet.has(i.id)) { i.tags = [...new Set([...(i.tags || []), ...r])]; touch(i); } }); selSet = new Set(); commit(); renderBar(); toast('أُضيفت الوسوم'); }
       break;
     }
-    case 'seldel': if (selSet.size) { const ids = [...selSet]; selSet = new Set(); delItems(ids); renderBar(); } break;
+    case 'seldel': if (selSet.size) { const ids = [...selSet]; selSet = new Set(); selMode = false; selDel = false; delItems(ids); fullRender(); } break;
 
     case 'chk': if (!it) break; if (selMode) toggleSel(); else setStatus(it, 'done'); break;
     case 'more': if (it) moreSheet(id); break;
