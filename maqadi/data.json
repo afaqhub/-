@@ -42,6 +42,12 @@
    "name": "خضار وفواكه",
    "order": 1,
    "updated": 1797081261372
+  },
+  {
+   "id": "sec:ارز_ومواد_جافه",
+   "name": "أرز ومواد جافة",
+   "order": 10,
+   "updated": 1797081385842
   }
  ],
  "items": [
@@ -333,6 +339,18 @@
    "updated": 1797081247172,
    "from": "",
    "deleted": true
+  },
+  {
+   "id": "mxkfuvsiuuit6i",
+   "text": "اندومي",
+   "qty": "",
+   "note": "",
+   "sec": "sec:ارز_ومواد_جافه",
+   "tags": [],
+   "status": "pending",
+   "created": 1797081385842,
+   "updated": 1797081385842,
+   "from": ""
   }
  ],
  "trips": [],
