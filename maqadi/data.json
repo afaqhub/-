@@ -374,6 +374,54 @@
    "updated": 1797082235299,
    "from": "",
    "deleted": true
+  },
+  {
+   "id": "mxkiv3ywehuean",
+   "text": "خيار",
+   "qty": "",
+   "note": "",
+   "sec": "sec:خضار_وفواكه",
+   "tags": [],
+   "status": "pending",
+   "created": 1797086435288,
+   "updated": 1797086435288,
+   "from": ""
+  },
+  {
+   "id": "mxkiv4o4u9h67m",
+   "text": "طماطم",
+   "qty": "",
+   "note": "",
+   "sec": "sec:خضار_وفواكه",
+   "tags": [],
+   "status": "pending",
+   "created": 1797086436196,
+   "updated": 1797086436196,
+   "from": ""
+  },
+  {
+   "id": "mxkiv4yg44tdmy",
+   "text": "فلفل رومي",
+   "qty": "",
+   "note": "",
+   "sec": "sec:خضار_وفواكه",
+   "tags": [],
+   "status": "pending",
+   "created": 1797086436569,
+   "updated": 1797086436569,
+   "from": ""
+  },
+  {
+   "id": "mxkiv5cnqgs27o",
+   "text": "باذنجان",
+   "qty": "",
+   "note": "",
+   "sec": "sec:خضار_وفواكه",
+   "tags": [],
+   "status": "pending",
+   "created": 1797086437079,
+   "updated": 1797086437079,
+   "from": ""
   }
  ],
  "trips": [
