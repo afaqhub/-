@@ -535,7 +535,7 @@ function lsSet(k, v) { try { localStorage.setItem(k, v); } catch {} }
 function loadAll() {
   try { S = Object.assign(blank(), JSON.parse(lsGet(KD) || '{}')); } catch { S = blank(); }
   try { C = JSON.parse(lsGet(KC) || '{}'); } catch { C = {}; }
-  C = Object.assign({ repo: '', token: '', path: 'maqadi/data.json', branch: '', group: 'sec', filter: 'all', fTag: '', ctxSec: '', ctxTags: [], collapsed: {}, theme: 'auto', name: '', askedName: false, dev: '', statDays: 30 }, C);
+  C = Object.assign({ sound: true, repo: '', token: '', path: 'maqadi/data.json', branch: '', group: 'sec', filter: 'all', fTag: '', ctxSec: '', ctxTags: [], collapsed: {}, theme: 'auto', name: '', askedName: false, dev: '', statDays: 30 }, C);
   if (!C.dev) { C.dev = uid(); saveCfg(); }
   if (!C.repo && /\.github\.io$/.test(location.hostname)) {
     const seg = location.pathname.split('/')[1];
@@ -676,7 +676,7 @@ function addRows(rows, { quiet = false, seed = '' } = {}) {
   }
   return added;
 }
-function addFromText(txt) { const n = addRows(parseText(txt)); commit(); return n; }
+function addFromText(txt) { const n = addRows(parseText(txt)); commit(); if (n) snd('add'); return n; }
 
 function addEntry(e, o = {}) {
   const text = o.size ? `${e.n} مقاس ${o.size}` : e.n;
@@ -830,7 +830,37 @@ function toast(msg, action) {
   $('#toasts').appendChild(el);
   setTimeout(() => el.remove(), action ? 6000 : 2600);
 }
+let AC = null;
+function snd(n) {
+  if (C.sound === false) return;
+  try {
+    AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+    if (AC.state === 'suspended') AC.resume();
+    const t0 = AC.currentTime;
+    const tone = (f, t, d, o = {}) => {
+      const { type = 'sine', v = .16, to = 0 } = o;
+      const os = AC.createOscillator(), g = AC.createGain();
+      os.type = type; os.frequency.setValueAtTime(f, t0 + t);
+      if (to) os.frequency.exponentialRampToValueAtTime(to, t0 + t + d);
+      g.gain.setValueAtTime(0.0001, t0 + t); g.gain.exponentialRampToValueAtTime(v, t0 + t + .012); g.gain.exponentialRampToValueAtTime(0.0001, t0 + t + d);
+      os.connect(g); g.connect(AC.destination); os.start(t0 + t); os.stop(t0 + t + d + .03);
+    };
+    switch (n) {
+      case 'check': tone(1046, 0, .22); tone(1568, .08, .3, { v: .14 }); navigator.vibrate && navigator.vibrate(12); break;
+      case 'undo': tone(520, 0, .14, { to: 380, type: 'triangle' }); break;
+      case 'miss': tone(330, 0, .16, { type: 'triangle' }); tone(247, .13, .24, { type: 'triangle' }); break;
+      case 'add': tone(620, 0, .11, { to: 940 }); tone(1240, .07, .12, { v: .08 }); break;
+      case 'remove': tone(520, 0, .18, { to: 220, type: 'triangle' }); break;
+      case 'msg': tone(880, 0, .6, { v: .13 }); tone(1320, 0, .5, { v: .07 }); tone(1760, .12, .45, { v: .05 }); break;
+      case 'tick': tone(1400, 0, .04, { v: .05 }); break;
+      case 'unlock': tone(660, 0, .14); tone(990, .1, .26, { v: .14 }); break;
+      case 'wrong': tone(190, 0, .13, { type: 'square', v: .07 }); tone(160, .17, .2, { type: 'square', v: .07 }); break;
+      case 'fanfare': [523, 659, 784, 1046, 1318].forEach((f, k) => tone(f, k * .09, .35, { v: .13 })); tone(1568, .5, .7, { v: .1 }); break;
+    }
+  } catch {}
+}
 function celebrate() {
+  snd('fanfare');
   const fx = $('#fx'), em = ['🎉', '✨', '🥕', '🍎', '💚', '⭐', '🥛', '🍋'];
   for (let i = 0; i < 30; i++) {
     const s = document.createElement('span'); s.textContent = em[i % em.length];
@@ -1176,7 +1206,7 @@ function render() {
   if (page === 'home') renderHome(); else if (page === 'stats') renderStats(); else { renderTools(); renderList(); if (selMode) renderBar(); }
 }
 function fullRender() { render(); renderBar(); }
-function go(p) { page = p; selMode = false; selSet = new Set(); fullRender(); window.scrollTo({ top: 0 }); }
+function go(p) { snd('tick'); page = p; selMode = false; selSet = new Set(); fullRender(); window.scrollTo({ top: 0 }); }
 
 /* ---------- العمليات ---------- */
 function setStatus(i, st) {
@@ -1184,17 +1214,18 @@ function setStatus(i, st) {
   bumpId = i.id; commit(); setTimeout(() => { bumpId = ''; }, 600);
   const its = liveItems();
   if (st === 'done' && i.status === 'done' && its.length && its.every(x => x.status === 'done')) { celebrate(); toast('🎉 اكتمل كل شيء، ما قصّرت!'); }
+  else snd(i.status === 'done' ? 'check' : i.status === 'missing' ? 'miss' : 'undo');
 }
 function delItems(ids) {
   const its = S.items.filter(i => ids.includes(i.id));
   its.forEach(i => { i.deleted = true; touch(i); });
-  commit();
+  commit(); snd('remove');
   toast(its.length === 1 ? 'حُذف الشيء' : `حُذف ${its.length} من العناصر`, { label: 'تراجع', fn: () => { its.forEach(i => { i.deleted = false; touch(i); }); commit(); } });
 }
 function sendMsg(text) {
   text = text.trim(); if (!text) return;
   S.msgs.push({ id: uid(), text, by: C.name || (role() === 'exe' ? 'المنفّذ' : 'الطالب'), dev: C.dev, created: Date.now(), updated: Date.now() });
-  commit(); toast('وصلت الكلمة 💌');
+  commit(); snd('msg'); toast('وصلت الكلمة 💌');
 }
 async function openMsgs() {
   await openSheet((sh, close) => {
@@ -1236,9 +1267,9 @@ async function askSize(e) {
 async function pickEntry(e) {
   if (e.opt === 'size') {
     const r = await askSize(e); if (!r) return false;
-    addEntry(e, r); commit(); toast('أُضيف: ' + e.n + (r.size ? ' مقاس ' + r.size : '')); return true;
+    addEntry(e, r); commit(); snd('add'); toast('أُضيف: ' + e.n + (r.size ? ' مقاس ' + r.size : '')); return true;
   }
-  addEntry(e); commit(); return true;
+  addEntry(e); commit(); snd('add'); return true;
 }
 
 /* شاشة الإضافة: الأقسام والبحث واللصق */
@@ -1288,7 +1319,7 @@ async function openAdd(startCat) {
       if (t.dataset.k !== undefined) {
         const en = cur[+t.dataset.k]; if (!en) return;
         if (en.opt !== 'size' && inList(en)) {
-          const hit = pending().filter(i => wordKey(i.text) === wordKey(en.n)); hit.forEach(i => { i.deleted = true; touch(i); }); commit();
+          const hit = pending().filter(i => wordKey(i.text) === wordKey(en.n)); hit.forEach(i => { i.deleted = true; touch(i); }); commit(); snd('remove');
         } else await pickEntry(en);
         draw();
       }
@@ -1311,7 +1342,7 @@ async function sortUnsorted() {
       sh.querySelectorAll('select[data-s]').forEach(sel => sel.onchange = async () => {
         const it = S.items.find(x => x.id === sel.dataset.s); let v = sel.value; if (!it || !v) return;
         if (v === '__new__') { const n = await ask({ title: 'قسم جديد', label: 'اسم القسم', ok: 'إضافة' }); if (!n) { sel.value = ''; return; } v = ensureSection(n).id; }
-        it.sec = v; touch(it); learnCustom(it.text, secName(v)); commit(); draw();
+        it.sec = v; touch(it); learnCustom(it.text, secName(v)); commit(); snd('add'); draw();
       });
     };
     draw();
@@ -1502,6 +1533,8 @@ async function openSettings() {
   await openSheet((sh, close) => {
     sh.innerHTML = `<div class="grab"></div><h2>الإعدادات</h2>
       <label>اسمك (يظهر في الكلمات اللطيفة)</label><input id="s_name" value="${esc(C.name)}" placeholder="مثل: أبو خالد">
+      <label class="chkl"><input type="checkbox" id="s_snd" ${C.sound === false ? '' : 'checked'}> 🔊 أصوات لطيفة (التشييك والإضافة والإنهاء)</label>
+      <div class="row" style="margin-top:8px"><button class="btn small" id="s_t1">🔔 جرّب الصوت</button><button class="btn small" id="s_t2">🎉 صوت الإنجاز</button></div>
       <div class="lbl" style="margin-top:18px">المزامنة مع جيت هاب</div>
       <p>اربط التطبيق بمستودع على جيت هاب لتتشارك القائمة مع من تريد. دون ربط تبقى القائمة محفوظة على هذا الجهاز.</p>
       <details class="howto"><summary>كيف أجهّز الرمز (Token)؟</summary><ol>
@@ -1530,6 +1563,9 @@ async function openSettings() {
       C.branch = $('#s_b', sh).value.trim(); C.token = $('#s_t', sh).value.trim(); saveCfg(); renderHome_if();
     };
     const renderHome_if = () => { if (page === 'home') renderHome(); };
+    $('#s_snd', sh).onchange = e => { C.sound = e.target.checked; saveCfg(); if (C.sound) snd('check'); };
+    $('#s_t1', sh).onclick = () => snd('check');
+    $('#s_t2', sh).onclick = () => snd('fanfare');
     $('#s_x', sh).onclick = () => { C.name = $('#s_name', sh).value.trim(); saveCfg(); renderHome_if(); close(); };
     $('#s_save', sh).onclick = async () => {
       readForm();
@@ -1612,7 +1648,7 @@ document.addEventListener('click', async e => {
     case 'selmove': {
       if (!selSet.size) return toast('اختر عناصر أولًا');
       const n = selSet.size; S.items.forEach(i => { if (selSet.has(i.id)) { i.sec = v; touch(i); learnCustom(i.text, secName(v)); } });
-      selSet = new Set(); commit(); renderBar(); toast(`نُقل ${n} إلى: ${secName(v)}`); break;
+      selSet = new Set(); commit(); renderBar(); snd('add'); toast(`نُقل ${n} إلى: ${secName(v)}`); break;
     }
     case 'selnewsec': { const s = await newSection(); if (s && selSet.size) { S.items.forEach(i => { if (selSet.has(i.id)) { i.sec = s.id; touch(i); learnCustom(i.text, s.name); } }); selSet = new Set(); commit(); } renderBar(); break; }
     case 'seltag': {
@@ -1665,8 +1701,8 @@ function pressKey(k) {
   else if (entry.length < 4) entry += k;
   paintDots();
   if (entry.length === 4) {
-    if (cyrb53('maqadi:' + entry) === PIN_HASH) { lsSet(KU, String(Date.now())); locked = false; entry = ''; document.body.classList.remove('locked'); start(); }
-    else { entry = ''; setTimeout(() => paintDots(true), 120); navigator.vibrate && navigator.vibrate(60); }
+    if (cyrb53('maqadi:' + entry) === PIN_HASH) { lsSet(KU, String(Date.now())); locked = false; entry = ''; document.body.classList.remove('locked'); snd('unlock'); start(); }
+    else { entry = ''; snd('wrong'); setTimeout(() => paintDots(true), 120); navigator.vibrate && navigator.vibrate(60); }
   }
 }
 function showLock() { locked = true; entry = ''; try { localStorage.removeItem(KU); } catch {} document.body.classList.add('locked'); paintDots(); }
