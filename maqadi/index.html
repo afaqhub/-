@@ -7,6 +7,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="مقاضي">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>مقاضي</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🛒%3C/text%3E%3C/svg%3E">
 <style>
@@ -315,6 +318,34 @@ body[data-page=exe] .t{font-size:19px}
 .pchips{display:flex;flex-wrap:wrap;gap:7px}
 .pchips .chip{font-size:13.5px;box-shadow:none}
 
+/* التثبيت */
+.install{display:flex;align-items:center;gap:14px;width:100%;text-align:start;background:linear-gradient(135deg,var(--pri),#3fa7ee);color:#fff;border-radius:22px;padding:14px 16px;margin:12px 0;box-shadow:var(--shadow);animation:rise .5s .05s both}
+.install .em{font-size:34px;animation:bob 3s ease-in-out infinite}
+.install b{display:block;font-size:17px}
+.install span{font-size:13px;opacity:.92}
+.steps{margin:8px 0;padding:0;list-style:none;counter-reset:s}
+.steps li{counter-increment:s;display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px solid var(--line);font-size:15px}
+.steps li::before{content:counter(s);flex:none;width:26px;height:26px;border-radius:50%;background:var(--soft);color:var(--priink);font-weight:800;display:grid;place-items:center;font-size:13px}
+
+/* الآيباد والشاشات الأوسع */
+@media (min-width:768px){
+  body{font-size:17px}
+  .wrap{max-width:920px}
+  #bar .box{max-width:920px}
+  .tiles{grid-template-columns:repeat(3,1fr);gap:16px}
+  .tl{min-height:150px}
+  .kpis{grid-template-columns:repeat(4,1fr)}
+  .tiles3{grid-template-columns:repeat(5,1fr)}
+  .backdrop{align-items:center}
+  .sheet{max-width:760px;max-height:86vh;border-radius:30px;padding-bottom:24px;transform:translateY(24px)}
+  .t{font-size:18px}
+  .hello{font-size:30px}
+  .item{padding:12px 12px 12px 8px}
+  .toast{font-size:15.5px}
+}
+@media (min-width:1100px){.wrap,#bar .box{max-width:1000px}}
+@media (display-mode:standalone){body{overscroll-behavior-y:none}}
+
 /* الإقفال */
 body.locked>header,body.locked>main,body.locked>#bar{display:none}
 #lock{position:fixed;inset:0;z-index:100;background:linear-gradient(160deg,#0fb39b,#2a8ee0);color:#fff;display:none;flex-direction:column;align-items:center;justify-content:center;padding:24px}
@@ -525,7 +556,7 @@ const catEmoji = n => (CATS.find(c => c.n === n) || {}).e || '🏷️';
 
 /* ---------- الحالة والتخزين ---------- */
 const KD = 'maqadi.data.v1', KC = 'maqadi.cfg.v1';
-const blank = () => ({ v: 1, sections: [], items: [], trips: [], tags: [], msgs: [], custom: [], people: [], seeds: [], users: [] });
+const blank = () => ({ v: 1, sections: [], items: [], trips: [], tags: [], msgs: [], custom: [], people: [], seeds: [], users: [], defaults: [] });
 let S = blank(), C = {};
 let addBy = null;
 let page = 'home', selMode = false, selSet = new Set(), draft = '', bumpId = '';
@@ -568,7 +599,12 @@ function readCfgLink() {
 }
 
 /* ---------- البيانات ---------- */
-const liveItems = () => S.items.filter(i => !i.deleted);
+const isSched = i => i.due && i.due > todayISO();
+const liveItems = () => S.items.filter(i => !i.deleted && !isSched(i));
+const schedItems = () => S.items.filter(i => !i.deleted && isSched(i));
+const liveDefs = () => (S.defaults || []).filter(d => !d.deleted);
+const addDays = n => { const d = new Date(); d.setDate(d.getDate() + n); return new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10); };
+let pendingDue = '', addDue = '';
 const liveSecs = () => S.sections.filter(s => !s.deleted).sort((a, b) => a.order - b.order);
 const secById = id => S.sections.find(s => s.id === id && !s.deleted);
 const secName = id => (secById(id) || {}).name || '';
@@ -590,9 +626,9 @@ function ensureSection(name) {
   return s;
 }
 function rememberTags(arr) { for (const t of arr) if (!DEFAULT_TAGS.includes(t) && !(S.tags || []).includes(t)) (S.tags = S.tags || []).push(t); }
-function newItem({ text, qty = '', note = '', sec = '', tags = [], from = '', id, by = '' }) {
+function newItem({ text, qty = '', note = '', sec = '', tags = [], from = '', id, by = '', due = pendingDue }) {
   rememberTags(tags);
-  const i = { id: id || uid(), text, qty, note, sec, tags: [...new Set(tags)], status: 'pending', created: Date.now(), updated: Date.now(), from, by };
+  const i = { id: id || uid(), text, qty, note, sec, tags: [...new Set(tags)], status: 'pending', created: Date.now(), updated: Date.now(), from, by, due };
   S.items.push(i);
   return i;
 }
@@ -713,6 +749,84 @@ const SEED_TEXT = `- حليب طازج
 -فلفل رومي
 -ليمون
 -جزر`;
+const DEF_SEED = 'defaults-v1', DEF_NAMES = ['خيار', 'طماطم', 'جزر', 'بصل', 'حليب', 'لبن', 'زبادي', 'تفاح', 'موز'];
+function applyDefSeed() {
+  if ((S.seeds || []).includes(DEF_SEED)) return;
+  for (const n of DEF_NAMES) addDefault(n, true);
+  (S.seeds = S.seeds || []).push(DEF_SEED); saveLocal();
+}
+function addDefault(n, quiet) {
+  n = n.trim(); if (!n) return false;
+  const id = 'def:' + wordKey(n).replace(/\s+/g, '_');
+  const ex = (S.defaults || []).find(d => d.id === id);
+  if (ex) { if (!ex.deleted) return false; ex.deleted = false; ex.updated = Date.now(); return true; }
+  (S.defaults = S.defaults || []).push({ id, n, updated: Date.now() }); return true;
+}
+function addDefaults(quiet) {
+  const rows = liveDefs().map(d => ({ t: d.n, qty: '', note: '', tags: [] }));
+  const n = addRows(rows, { quiet: true }); if (n) { commit(); if (!quiet) snd('add'); } return n;
+}
+const dueLabel = d => { const t = todayISO(); if (d <= t) return 'الآن'; if (d === addDays(1)) return 'غدًا'; const k = Math.round((new Date(d) - new Date(t)) / 864e5); return (k === 7 ? 'بعد أسبوع · ' : k === 14 ? 'بعد أسبوعين · ' : '') + shortDate(d); };
+async function pickDue(cur) {
+  const r = await openSheet((sh, close) => {
+    const opts = [['', 'الآن'], [addDays(1), 'غدًا'], [addDays(7), 'الأسبوع القادم'], [addDays(14), 'بعد أسبوعين'], [addDays(30), 'بعد شهر']];
+    sh.innerHTML = `<div class="grab"></div><h2>📅 متى تظهر في القائمة؟</h2><p>تبقى مخفية حتى يحين موعدها، ثم تظهر وحدها في الطلبات.</p>
+      <div class="pchips">${opts.map(([v, l]) => `<button class="chip${(cur || '') === v ? ' on' : ''}" data-v="${v}">${l}${v ? ' · ' + esc(shortDate(v)) : ''}</button>`).join('')}</div>
+      <label>أو حدّد تاريخًا</label><input type="date" id="d_in" min="${addDays(1)}" value="${cur && cur > todayISO() ? cur : ''}">
+      <div class="row"><button class="btn" id="d_x">إلغاء</button><button class="btn pri" id="d_ok">اعتماد التاريخ</button></div>`;
+    sh.addEventListener('click', e => { const c = e.target.closest('[data-v]'); if (c) close(c.dataset.v); });
+    $('#d_x', sh).onclick = () => close(null);
+    $('#d_ok', sh).onclick = () => { const v = $('#d_in', sh).value; if (v) close(v); else toast('اختر تاريخًا أو أحد الخيارات'); };
+  });
+  return r === undefined ? null : r;
+}
+async function openSched() {
+  await openSheet((sh, close) => {
+    const draw = () => {
+      const its = schedItems().sort((a, b) => a.due.localeCompare(b.due));
+      sh.innerHTML = `<div class="grab"></div><h2>📅 المجدولة</h2><p>مقاضي مخفية حتى موعدها، فتظهر وحدها في الطلبات.</p>
+        ${its.length ? its.map(i => `<div class="rest" data-id="${i.id}"><div class="rn">${emojiOf(i)} ${esc(i.text)}<span class="qty">📅 ${esc(dueLabel(i.due))}</span></div>
+          <div class="row" style="margin-top:6px"><button class="btn small" data-a="date">غيّر الموعد</button><button class="btn small" data-a="now">أظهرها الآن</button><button class="btn small danger" data-a="del">حذف</button></div></div>`).join('') : '<p>لا شيء مجدول. اختر «📅 متى؟» وأنت تضيف شيئًا.</p>'}
+        <div class="row"><button class="btn pri" id="sc_x">إغلاق</button></div>`;
+      $('#sc_x', sh).onclick = () => close();
+    };
+    sh.addEventListener('click', async e => {
+      const b = e.target.closest('[data-a]'); if (!b) return;
+      const it = S.items.find(x => x.id === b.closest('.rest').dataset.id); if (!it) return;
+      if (b.dataset.a === 'now') { it.due = ''; touch(it); commit(); snd('add'); }
+      else if (b.dataset.a === 'del') { it.deleted = true; touch(it); commit(); snd('remove'); }
+      else { const r = await pickDue(it.due); if (r === null) return; it.due = r; touch(it); commit(); }
+      draw();
+    });
+    draw();
+  });
+  render();
+}
+async function openDefaults() {
+  await openSheet((sh, close) => {
+    let q = '';
+    const draw = () => {
+      const ds = liveDefs();
+      const hits = q.trim() ? suggest(q, 8) : [];
+      sh.innerHTML = `<div class="grab"></div><h2>⭐ الأساسيات</h2><p>أشياء تُضاف إلى القائمة كل مرة بعد إنهاء الطلبية، وتبقى فيها حتى تحذفها من الطلبية.</p>
+        <label class="chkl"><input type="checkbox" id="df_a" ${C.defAuto === false ? '' : 'checked'}> أضفها تلقائيًا بعد كل «إنهاء الطلبية»</label>
+        <div class="lbl">الأساسيات الحالية (اضغط لإزالة شيء)</div>
+        <div class="pchips">${ds.length ? ds.map(d => `<button class="chip" data-rm="${d.id}">${((guess(d.n) || {}).e || '🛍️')} ${esc(d.n)} ✕</button>`).join('') : '<span class="note">لا أساسيات بعد</span>'}</div>
+        <div class="lbl">أضف أساسيًّا جديدًا</div>
+        <div class="srch"><input id="df_q" value="${esc(q)}" placeholder="🔍 اكتب اسم الشيء (مثل: بط)" enterkeyhint="done"></div>
+        <div class="cgrid">${hits.map((e, k) => `<button class="ci" data-k="${k}"><span class="em">${e.e || '＋'}</span>${esc(e.n)}</button>`).join('')}${q.trim() ? `<button class="ci" data-raw="1"><span class="em">✍️</span>أضف «${esc(q.trim())}»</button>` : ''}</div>
+        <div class="row"><button class="btn" id="df_now">أضفها للقائمة الآن</button><button class="btn pri" id="df_x">تم</button></div>`;
+      const inp = $('#df_q', sh); inp.oninput = () => { q = inp.value; const pos = q.length; draw(); const n = $('#df_q', sh); n.focus(); n.setSelectionRange(pos, pos); };
+      $('#df_a', sh).onchange = e => { C.defAuto = e.target.checked; saveCfg(); };
+      $('#df_x', sh).onclick = () => close();
+      $('#df_now', sh).onclick = () => { const n = addDefaults(); toast(n ? `أُضيف ${n} من الأساسيات` : 'كلها موجودة في القائمة'); close(); };
+      sh.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => { const d = S.defaults.find(x => x.id === b.dataset.rm); if (d) { d.deleted = true; d.updated = Date.now(); commit(); snd('remove'); draw(); } });
+      sh.querySelectorAll('.ci').forEach(b => b.onclick = () => { const name = b.dataset.raw ? q.trim() : hits[+b.dataset.k].n; if (addDefault(name)) { commit(); snd('add'); } q = ''; draw(); });
+    };
+    draw();
+  });
+  render();
+}
 function applySeed() {
   if ((S.seeds || []).includes(SEED_ID)) return;
   addRows(parseText(SEED_TEXT), { quiet: true, seed: SEED_ID });
@@ -730,15 +844,15 @@ function mergeById(a, b) {
 const uni = (a, b) => [...new Set([...(a || []), ...(b || [])])];
 function mergeState(a, b) {
   return { v: 1, sections: mergeById(a.sections, b.sections), items: mergeById(a.items, b.items), trips: mergeById(a.trips, b.trips), msgs: mergeById(a.msgs, b.msgs),
-    custom: mergeById(a.custom, b.custom), tags: uni(a.tags, b.tags), people: uni(a.people, b.people), seeds: uni(a.seeds, b.seeds), users: uni(a.users, b.users) };
+    custom: mergeById(a.custom, b.custom), defaults: mergeById(a.defaults, b.defaults), tags: uni(a.tags, b.tags), people: uni(a.people, b.people), seeds: uni(a.seeds, b.seeds), users: uni(a.users, b.users) };
 }
 function prune(s) {
   const cut = Date.now() - 30 * 864e5;
-  for (const k of ['items', 'sections', 'trips', 'msgs', 'custom']) s[k] = (s[k] || []).filter(i => !(i.deleted && (i.updated || 0) < cut));
+  for (const k of ['items', 'sections', 'trips', 'msgs', 'custom', 'defaults']) s[k] = (s[k] || []).filter(i => !(i.deleted && (i.updated || 0) < cut));
   return s;
 }
 const byId = (a, b) => (a.id < b.id ? -1 : 1);
-const canon = s => JSON.stringify(['sections', 'items', 'trips', 'msgs', 'custom'].map(k => [...(s[k] || [])].sort(byId)).concat([[...(s.tags || [])].sort(), [...(s.people || [])].sort(), [...(s.seeds || [])].sort(), [...(s.users || [])].sort()]));
+const canon = s => JSON.stringify(['sections', 'items', 'trips', 'msgs', 'custom', 'defaults'].map(k => [...(s[k] || [])].sort(byId)).concat([[...(s.tags || [])].sort(), [...(s.people || [])].sort(), [...(s.seeds || [])].sort(), [...(s.users || [])].sort()]));
 
 const gh = {
   url(q) { return `https://api.github.com/repos/${C.repo}/contents/${C.path.split('/').map(encodeURIComponent).join('/')}${q || ''}`; },
@@ -1051,6 +1165,8 @@ function renderTools() {
       <button class="act" data-act="newsec">${ic('folder')} عنوان جديد</button>
       <button class="act warn" data-act="closetrip">${ic('box')} إنهاء الطلبية</button>
       ${(C.basket || []).length ? `<button class="act warn" data-act="addscreen">🧺 سلة غير معتمدة (${C.basket.length})</button>` : ''}
+      <button class="act" data-act="defs">⭐ الأساسيات</button>
+      <button class="act${schedItems().length ? ' warn' : ''}" data-act="sched">📅 مجدولة${schedItems().length ? ' (' + schedItems().length + ')' : ''}</button>
       <button class="act" data-act="hist">🕘 السجل</button>
       <button class="act" data-act="copylist">${ic('copy')} نسخ كنص</button>
     </div>`;
@@ -1083,6 +1199,8 @@ function renderHome() {
     ['addscreen', '➕', 'إضافة مقاضي', 'اختر من الأقسام أو اكتب أو الصق', 170, ''],
     ['go:req', '📝', 'الطلبات الحالية', 'راجع القائمة وعدّلها ورتّبها', 35, n ? `<i class="badge">${n}</i>` : ''],
     ['go:exe', '🛒', 'ابدأ التنفيذ', 'علامة سريعة أثناء التسوق', 150, left ? `<i class="badge">${left}</i>` : ''],
+    ['defs', '⭐', 'الأساسيات', 'ما يُضاف كل مرة تلقائيًا', 45, liveDefs().length ? `<i class="badge">${liveDefs().length}</i>` : ''],
+    ['sched', '📅', 'المجدولة', 'مقاضي تظهر في موعدها', 250, schedItems().length ? `<i class="badge">${schedItems().length}</i>` : ''],
     ['hist', '🕘', 'الطلبات السابقة', 'السجل، وأعد إضافة أي شيء', 215, ''],
     ['go:stats', '📊', 'الإحصائيات', 'أكثر ما نشتريه وأقله', 275, ''],
     ['msgs', '💌', 'كلمة لطيفة', 'اترك لها كلمة مع الطلب', 340, ''],
@@ -1091,6 +1209,7 @@ function renderHome() {
     <div class="hello">${esc(greet)} 👋<small>${esc(fmtDate(new Date(), true))}</small></div>
     <div class="stat"><div class="ring"><svg viewBox="0 0 84 84"><circle class="bg" cx="42" cy="42" r="36"/><circle class="fg" id="ringfg" cx="42" cy="42" r="36" data-p="${pct}"/></svg><b>${n ? Math.round(pct * 100) + '%' : '—'}</b></div>
       <div><h3>${n ? (left ? `بقي ${left} من ${n}` : 'تمّ كل شيء 🎉') : 'القائمة فارغة'}</h3><p>${n ? `تم شراء ${d}` : 'ابدأ بإضافة أول شيء'}</p></div></div>
+    ${isStandalone() ? '' : `<button class="install" data-act="install"><span class="em">📲</span><div><b>ثبّت مقاضي كتطبيق</b><span>على الجوال أو الآيباد، يفتح بأيقونته مباشرة</span></div></button>`}
     ${boardHTML()}
     <div class="tiles">${T.map(([a, e, t, s, h, b]) => `<button class="tl" style="--h:${h}" data-act="${a.startsWith('go:') ? 'go' : a}" ${a.startsWith('go:') ? `data-v="${a.slice(3)}"` : ''}>${b}<span class="em">${e}</span><b>${t}</b><span>${s}</span></button>`).join('')}</div>`;
   requestAnimationFrame(() => { const r = $('#ringfg'); if (r) r.style.strokeDashoffset = 226 * (1 - pct); });
@@ -1283,14 +1402,16 @@ function approveBasket() {
   const bk = C.basket || []; if (!bk.length) return 0;
   let n = 0;
   for (const b of bk) {
+    pendingDue = b.due || '';
     if (b.k === 'e') { const e = entryOf(b.n); if (e) { addEntry(e, { size: b.size, person: b.person }); n++; } }
     else n += addRows(parseText(b.t), { quiet: true });
   }
-  C.basket = []; saveCfg(); commit(); snd('add');
+  pendingDue = ''; C.basket = []; saveCfg(); commit(); snd('add');
   toast(`اعتُمد ${n} من الطلبات`);
   return n;
 }
 async function openAdd(startCat) {
+  addDue = '';
   await openSheet((sh, close) => {
     let mode = startCat ? 'cat' : 'tiles', cat = startCat || '', q = '', cur = [];
     const pending = () => liveItems().filter(i => i.status !== 'done');
@@ -1298,17 +1419,19 @@ async function openAdd(startCat) {
     const inBasket = e => (C.basket || []).some(b => b.k === 'e' && b.n === e.n && !b.size);
     const catItems = name => allEntries().filter(e => e.s === name);
     const secCount = name => pending().filter(i => secName(i.sec) === name).length + (C.basket || []).filter(b => b.k === 'e' && (entryOf(b.n) || {}).s === name).length;
-    sh.innerHTML = `<div class="grab"></div><div class="addtop"><div class="srch"><input id="ad_q" placeholder="🔍 ابحث أو اكتب شيئًا (مثل: بط)" enterkeyhint="search"><button class="lnk" id="ad_x">إغلاق</button></div><div id="ad_by"></div></div>
+    sh.innerHTML = `<div class="grab"></div><div class="addtop"><div class="srch"><input id="ad_q" placeholder="🔍 ابحث أو اكتب شيئًا (مثل: بط)" enterkeyhint="search"><button class="lnk" id="ad_x">إغلاق</button></div><div id="ad_by"></div><div id="ad_due"></div></div>
       <div id="ad_body"></div><div id="ad_bk"></div>
       <div class="row"><button class="btn" id="ad_p">📋 لصق قائمة</button><button class="btn pri" id="ad_ok">اعتماد</button></div>`;
     const body = $('#ad_body', sh), inp = $('#ad_q', sh);
+    const bpush = o => { if (addDue) o.due = addDue; C.basket.push(o); };
+    const drawDue = () => { $('#ad_due', sh).innerHTML = `<div class="chips scroll" style="padding:8px 0 0"><span class="note" style="align-self:center">📅 متى؟</span><button class="chip${addDue ? ' on' : ''}" data-due="1">${addDue ? esc(dueLabel(addDue)) : 'الآن'} ▾</button></div>`; };
     const drawBy = () => {
       const us = S.users || [];
       $('#ad_by', sh).innerHTML = us.length ? `<div class="chips scroll" style="padding:8px 0 0"><span class="note" style="align-self:center">👤 الطالب:</span>${us.map(u => `<button class="chip${requester() === u ? ' on' : ''}" data-by="${esc(u)}">${esc(u)}</button>`).join('')}<button class="chip${requester() === '' ? ' on' : ''}" data-by="">بلا اسم</button></div>` : '';
     };
     const drawBk = () => {
       const bk = C.basket || [];
-      $('#ad_bk', sh).innerHTML = bk.length ? `<div class="lbl">🧺 في السلة — لم تُعتمد بعد (اضغط لحذف شيء)</div><div class="pchips">${bk.map((b, k) => `<button class="chip" data-rm="${k}">${b.k === 'e' ? ((entryOf(b.n) || {}).e || '') + ' ' + esc(b.n) + (b.size ? ' مقاس ' + esc(b.size) : '') : '✍️ ' + esc(b.t.split('\n').filter(Boolean).slice(0, 2).join('، '))} ✕</button>`).join('')}</div>` : '';
+      $('#ad_bk', sh).innerHTML = bk.length ? `<div class="lbl">🧺 في السلة — لم تُعتمد بعد (اضغط لحذف شيء)</div><div class="pchips">${bk.map((b, k) => `<button class="chip" data-rm="${k}">${b.k === 'e' ? ((entryOf(b.n) || {}).e || '') + ' ' + esc(b.n) + (b.size ? ' مقاس ' + esc(b.size) : '') : '✍️ ' + esc(b.t.split('\n').filter(Boolean).slice(0, 2).join('، '))}${b.due ? ' 📅 ' + esc(shortDate(b.due)) : ''} ✕</button>`).join('')}</div>` : '';
       $('#ad_ok', sh).textContent = bk.length ? `اعتماد (${bk.length})` : 'اعتماد';
       $('#ad_ok', sh).style.opacity = bk.length ? 1 : .5;
     };
@@ -1334,29 +1457,30 @@ async function openAdd(startCat) {
       const secs = [...CATS.map(c => c.n), ...liveSecs().map(s => s.name).filter(n => !CATS.some(c => c.n === n))];
       body.innerHTML = `<div class="tiles3">${secs.map((n, k) => { const c = secCount(n); return `<button class="t3" style="--h:${hue(n)};animation-delay:${k * 18}ms" data-cat="${esc(n)}">${c ? `<i class="badge">${c}</i>` : ''}<span class="em">${catEmoji(n)}</span>${esc(n)}</button>`; }).join('')}</div>`;
     };
-    const redraw = () => { draw(); drawBk(); drawBy(); saveCfg(); };
+    const redraw = () => { draw(); drawBk(); drawBy(); drawDue(); saveCfg(); };
     inp.addEventListener('input', () => { q = inp.value; if (mode === 'paste') mode = 'tiles'; redraw(); });
     sh.addEventListener('click', async e => {
       const t = e.target.closest('button'); if (!t) return;
       if (t.id === 'ad_x') return close();
       if (t.id === 'ad_ok') { if (!(C.basket || []).length) return toast('السلة فارغة، اختر شيئًا أولًا'); approveBasket(); return close(); }
       if (t.id === 'ad_p') { mode = mode === 'paste' ? 'tiles' : 'paste'; q = ''; inp.value = ''; redraw(); return; }
-      if (t.id === 'ad_pa') { const v = $('#ad_t', sh).value; if (v.trim()) { C.basket.push({ k: 't', t: v }); snd('add'); mode = 'tiles'; redraw(); } return; }
+      if (t.id === 'ad_pa') { const v = $('#ad_t', sh).value; if (v.trim()) { bpush({ k: 't', t: v }); snd('add'); mode = 'tiles'; redraw(); } return; }
+      if (t.dataset.due) { const r = await pickDue(addDue); if (r !== null) { addDue = r; drawDue(); } return; }
       if (t.dataset.by !== undefined) { addBy = t.dataset.by; drawBy(); return; }
       if (t.dataset.rm !== undefined) { C.basket.splice(+t.dataset.rm, 1); snd('remove'); redraw(); return; }
       if (t.dataset.cat) { mode = 'cat'; cat = t.dataset.cat; redraw(); sh.scrollTop = 0; return; }
       if (t.dataset.back) { mode = 'tiles'; redraw(); return; }
-      if (t.dataset.raw) { C.basket.push({ k: 't', t: q.trim() }); snd('add'); q = ''; inp.value = ''; redraw(); return; }
-      if (t.id === 'ad_na') { const v = $('#ad_new', sh).value.trim(); if (v) { C.basket.push({ k: 't', t: cat + ':\n' + v }); snd('add'); redraw(); } return; }
+      if (t.dataset.raw) { bpush({ k: 't', t: q.trim() }); snd('add'); q = ''; inp.value = ''; redraw(); return; }
+      if (t.id === 'ad_na') { const v = $('#ad_new', sh).value.trim(); if (v) { bpush({ k: 't', t: cat + ':\n' + v }); snd('add'); redraw(); } return; }
       if (t.dataset.k !== undefined) {
         const en = cur[+t.dataset.k]; if (!en) return;
         if (en.opt === 'size') {
-          const r = await askSize(en); if (r) { C.basket.push({ k: 'e', n: en.n, size: r.size, person: r.person }); snd('add'); }
+          const r = await askSize(en); if (r) { bpush({ k: 'e', n: en.n, size: r.size, person: r.person }); snd('add'); }
         } else if (inBasket(en)) {
           C.basket = C.basket.filter(b => !(b.k === 'e' && b.n === en.n && !b.size)); snd('remove');
         } else if (inList(en)) {
           pending().filter(i => wordKey(i.text) === wordKey(en.n)).forEach(i => { i.deleted = true; touch(i); }); commit(); snd('remove');
-        } else { C.basket.push({ k: 'e', n: en.n }); snd('add'); }
+        } else { bpush({ k: 'e', n: en.n }); snd('add'); }
         redraw();
       }
     });
@@ -1396,6 +1520,7 @@ async function editItem(id) {
         <div><label>القسم</label><select id="e_s"><option value="">بحاجة إلى فرز</option>${liveSecs().map(s => `<option value="${s.id}" ${s.id === it.sec ? 'selected' : ''}>${esc(s.name)}</option>`).join('')}</select></div></div>
       <label>ملاحظة</label><input id="e_n" value="${esc(it.note)}" placeholder="مثل: يُفضَّل الأصلي">
       ${(S.users || []).length ? `<label>الطالب</label><select id="e_by"><option value="">بلا اسم</option>${(S.users || []).map(u => `<option ${u === it.by ? 'selected' : ''}>${esc(u)}</option>`).join('')}</select>` : ''}
+      <label>📅 موعد الظهور (اتركه فارغًا ليظهر الآن)</label><input type="date" id="e_due" value="${esc(it.due || '')}">
       <div class="lbl">الوسوم</div><div id="e_tags"></div>
       <div class="lbl">الحالة</div>
       <div class="seg light" id="e_st"><button data-v="pending">قيد الطلب</button><button data-v="done">تم</button><button data-v="missing" class="cut">لم يتم</button></div>
@@ -1410,7 +1535,7 @@ async function editItem(id) {
       const tags = ed.get(); rememberTags(tags);
       const sec = $('#e_s', sh).value;
       if (sec && sec !== it.sec) learnCustom(t, secName(sec));
-      Object.assign(it, { text: t, qty: $('#e_q', sh).value.trim(), note: $('#e_n', sh).value.trim(), sec, tags, status, by: $('#e_by', sh) ? $('#e_by', sh).value : it.by });
+      Object.assign(it, { text: t, qty: $('#e_q', sh).value.trim(), note: $('#e_n', sh).value.trim(), sec, tags, status, due: $('#e_due', sh).value || '', by: $('#e_by', sh) ? $('#e_by', sh).value : it.by });
       touch(it); commit(); close(true);
     };
   });
@@ -1507,7 +1632,8 @@ async function closeTrip() {
   carry.forEach(i => { i.status = 'pending'; i.from = i.from || res.date; touch(i); });
   cut.forEach(i => { i.deleted = true; touch(i); });
   commit(); celebrate();
-  toast(`سُجّلت الطلبية بتاريخ ${shortDate(res.date)}${carry.length ? ' · رُحّل ' + carry.length : ''}${cut.length ? ' · أُلغي ' + cut.length : ''}`);
+  const nd = C.defAuto === false ? 0 : addDefaults(true);
+  toast(`سُجّلت الطلبية بتاريخ ${shortDate(res.date)}${carry.length ? ' · رُحّل ' + carry.length : ''}${cut.length ? ' · أُلغي ' + cut.length : ''}${nd ? ' · أُضيفت الأساسيات ' + nd : ''}`);
 }
 
 function reAdd(x) {
@@ -1592,6 +1718,7 @@ async function openSettings() {
       <div class="lbl">النسخ الاحتياطي</div>
       <div class="row" style="margin-top:4px"><button class="btn" id="s_exp">${ic('down2')} تصدير</button><button class="btn" id="s_imp">استيراد</button></div>
       <input type="file" id="s_f" accept="application/json" hidden>
+      <button class="btn block" id="s_inst">📲 تثبيت كتطبيق على هذا الجهاز</button>
       <button class="btn block" id="s_lock">🔒 قفل الصفحة الآن</button>
       <button class="btn danger block" id="s_off">فصل الربط عن هذا الجهاز</button>
       <div class="row"><button class="btn" id="s_x">إغلاق</button></div>`;
@@ -1634,6 +1761,7 @@ async function openSettings() {
       try { S = mergeState(S, Object.assign(blank(), JSON.parse(await f.text()))); commit(); msg('تم الاستيراد ودمجه مع القائمة', 'ok'); }
       catch { msg('الملف غير صالح', 'err'); }
     };
+    $('#s_inst', sh).onclick = () => { close(); installApp(); };
     $('#s_lock', sh).onclick = () => { close(); showLock(); };
     $('#s_off', sh).onclick = async () => {
       if (await confirmSheet({ title: 'فصل الربط؟', text: 'تبقى القائمة على هذا الجهاز، ويُمسح الرمز منه.', ok: 'فصل', danger: true })) { C.token = ''; saveCfg(); setSync('off'); close(); }
@@ -1669,6 +1797,9 @@ document.addEventListener('click', async e => {
     case 'gmenu': sectionMenu(el.dataset.id); break;
     case 'sync': if (!configured()) openSettings(); else { const r = await sync(); if (!r.ok) toast(r.msg); else if (!r.busy) toast('القائمة محدّثة'); } break;
     case 'set': openSettings(); break;
+    case 'install': installApp(); break;
+    case 'defs': openDefaults(); break;
+    case 'sched': openSched(); break;
     case 'hist': openHistory(); break;
     case 'msgs': openMsgs(); break;
     case 'qmsg': sendMsg(el.dataset.t); break;
@@ -1716,6 +1847,28 @@ window.addEventListener('online', () => sync());
 window.addEventListener('resize', measureBar);
 setInterval(() => { if (!document.hidden) sync(); }, 20000);
 
+/* ---------- تثبيت التطبيق على الجوال والآيباد ---------- */
+let deferredPrompt = null;
+const isStandalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const isIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredPrompt = e; if (!locked) render(); });
+window.addEventListener('appinstalled', () => { deferredPrompt = null; toast('تم تثبيت التطبيق 🎉'); if (!locked) render(); });
+async function installApp() {
+  if (deferredPrompt) { deferredPrompt.prompt(); try { await deferredPrompt.userChoice; } catch {} deferredPrompt = null; render(); return; }
+  const ios = isIOS();
+  await openSheet((sh, close) => {
+    sh.innerHTML = `<div class="grab"></div><h2>📲 ثبّت مقاضي كتطبيق</h2>
+      <p>يظهر على شاشتك الرئيسية بأيقونته، ويفتح كاملًا دون شريط المتصفح، ويناسب الجوال والآيباد.</p>
+      <ol class="steps">${ios
+        ? `<li>افتح الرابط في متصفح <b>سفاري</b> (وليس من داخل واتساب).</li><li>اضغط زر <b>المشاركة</b> ⬆️ أسفل الشاشة (أو أعلاها في الآيباد).</li><li>اختر <b>إضافة إلى الشاشة الرئيسية</b>.</li><li>اضغط <b>إضافة</b>، فتجد الأيقونة بين تطبيقاتك.</li>`
+        : `<li>افتح الرابط في متصفح <b>كروم</b> (وليس من داخل واتساب).</li><li>اضغط النقاط الثلاث <b>⋮</b> أعلى الشاشة.</li><li>اختر <b>تثبيت التطبيق</b> أو <b>إضافة إلى الشاشة الرئيسية</b>.</li><li>أكّد، فتجد الأيقونة بين تطبيقاتك.</li>`}</ol>
+      <p>إن فتحتَ الرابط من واتساب فانسخه والصقه في المتصفح أولًا.</p>
+      <div class="row"><button class="btn pri" id="i_x">فهمت</button></div>`;
+    $('#i_x', sh).onclick = () => close();
+  });
+}
+if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(() => {});
+
 /* ---------- الإقفال برمز ---------- */
 /* الرمز الافتراضي 4321. لتغييره: غيّر النص داخل cyrb53('maqadi:XXXX') ثم ضع الناتج في PIN_HASH.
    هذا الإقفال يمنع الفضول فقط؛ فهو لا يحمي البيانات حماية حقيقية. */
@@ -1757,7 +1910,7 @@ const linked = readCfgLink();
 setSync(configured() ? 'busy' : 'off');
 let started = false;
 async function start() {
-  applySeed();
+  applySeed(); applyDefSeed();
   fullRender();
   if (!started) {
     started = true;
