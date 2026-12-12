@@ -442,10 +442,11 @@
    "tags": [],
    "status": "done",
    "created": 1797092108339,
-   "updated": 1797092126061,
+   "updated": 1797103381843,
    "from": "",
    "by": "أبو خلّود",
-   "due": ""
+   "due": "",
+   "deleted": true
   },
   {
    "id": "mxkm8pbnl6z73k",
@@ -456,10 +457,11 @@
    "tags": [],
    "status": "done",
    "created": 1797092108339,
-   "updated": 1797092124436,
+   "updated": 1797103381843,
    "from": "",
    "by": "أبو خلّود",
-   "due": ""
+   "due": "",
+   "deleted": true
   },
   {
    "id": "mxkm8pbnpj48ai",
@@ -470,10 +472,11 @@
    "tags": [],
    "status": "done",
    "created": 1797092108339,
-   "updated": 1797092123753,
+   "updated": 1797103381843,
    "from": "",
    "by": "أبو خلّود",
-   "due": ""
+   "due": "",
+   "deleted": true
   },
   {
    "id": "mxkm8pbneqiqnt",
@@ -484,10 +487,11 @@
    "tags": [],
    "status": "done",
    "created": 1797092108339,
-   "updated": 1797092122975,
+   "updated": 1797103381843,
    "from": "",
    "by": "أبو خلّود",
-   "due": ""
+   "due": "",
+   "deleted": true
   },
   {
    "id": "mxkm8pbnod9l87",
@@ -498,10 +502,11 @@
    "tags": [],
    "status": "done",
    "created": 1797092108339,
-   "updated": 1797092121975,
+   "updated": 1797103381843,
    "from": "",
    "by": "أبو خلّود",
-   "due": ""
+   "due": "",
+   "deleted": true
   },
   {
    "id": "mxkm8pbo6gt70d",
@@ -512,10 +517,11 @@
    "tags": [],
    "status": "done",
    "created": 1797092108340,
-   "updated": 1797092123270,
+   "updated": 1797103381843,
    "from": "",
    "by": "أبو خلّود",
-   "due": ""
+   "due": "",
+   "deleted": true
   },
   {
    "id": "mxkm8pboznhqf3",
@@ -526,10 +532,11 @@
    "tags": [],
    "status": "done",
    "created": 1797092108340,
-   "updated": 1797092123486,
+   "updated": 1797103381843,
    "from": "",
    "by": "أبو خلّود",
-   "due": ""
+   "due": "",
+   "deleted": true
   },
   {
    "id": "mxkm8pbo9qrnzc",
@@ -540,10 +547,11 @@
    "tags": [],
    "status": "done",
    "created": 1797092108340,
-   "updated": 1797092136512,
+   "updated": 1797103381843,
    "from": "",
    "by": "أبو خلّود",
-   "due": ""
+   "due": "",
+   "deleted": true
   },
   {
    "id": "mxkm8pbor94qz8",
@@ -554,10 +562,11 @@
    "tags": [],
    "status": "pending",
    "created": 1797092108340,
-   "updated": 1797092108340,
+   "updated": 1797103381843,
    "from": "",
    "by": "أبو خلّود",
-   "due": ""
+   "due": "",
+   "deleted": true
   },
   {
    "id": "mxkm8pbor5m6n7",
@@ -568,10 +577,11 @@
    "tags": [],
    "status": "pending",
    "created": 1797092108340,
-   "updated": 1797092108340,
+   "updated": 1797103381843,
    "from": "",
    "by": "أبو خلّود",
-   "due": ""
+   "due": "",
+   "deleted": true
   },
   {
    "id": "mxkm8pboc5hb60",
@@ -582,10 +592,11 @@
    "tags": [],
    "status": "pending",
    "created": 1797092108340,
-   "updated": 1797092108340,
+   "updated": 1797103381843,
    "from": "",
    "by": "أبو خلّود",
-   "due": ""
+   "due": "",
+   "deleted": true
   }
  ],
  "trips": [
