@@ -142,6 +142,7 @@ html[data-theme=dark] .pbar{background:rgba(255,255,255,.12)}
 .board{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:12px;margin:12px 0;box-shadow:var(--shadow2);animation:rise .5s .1s both}
 .board h4{margin:0 0 8px;font-size:15px;display:flex;justify-content:space-between;align-items:center}
 .bub{max-width:84%;padding:8px 13px;border-radius:18px 18px 4px 18px;margin:5px 0;font-size:15.5px;animation:pop .3s}
+.bub small .bx{margin-inline-start:8px;font-size:11px;color:var(--mute);padding:0 4px}
 .bub small{display:block;font-size:11.5px;color:var(--mute);margin-bottom:1px}
 .bub.me{background:var(--soft);margin-inline-end:auto}
 .bub.you{background:var(--accsoft);border-radius:18px 18px 18px 4px;margin-inline-start:auto}
@@ -914,7 +915,7 @@ async function sync() {
   try {
     for (let n = 0; n < 4; n++) {
       const r = await gh.get();
-      if (r) S = mergeState(S, r.data);
+      if (r) { S = mergeState(S, r.data); expireMsgs(); }
       prune(S);
       if (r && canon(r.data) === canon(S)) { saveLocal(); break; }
       saveLocal();
@@ -1161,7 +1162,7 @@ function renderList() {
 
 function renderTools() {
   const el = $('#tools');
-  const board = liveMsgs().slice(-1)[0];
+  const board = C.hideMsgs ? null : liveMsgs().slice(-1)[0];
   const strip = board ? `<button class="chip" style="width:100%;justify-content:flex-start;margin-top:12px;border-radius:16px;white-space:normal;text-align:start" data-act="msgs">💌 <b>${esc(board.by)}:</b> ${esc(board.text)}</button>` : '';
   const F = [['all', 'الكل'], ['todo', 'المتبقي'], ['done', 'تم'], ['missing', 'لم يتم']];
   if (role() === 'exe') {
@@ -1199,6 +1200,7 @@ function renderHead() {
 
 /* ---------- الرئيسية ---------- */
 function boardHTML() {
+  if (C.hideMsgs) return `<div class="board" style="padding:10px 14px"><h4 style="margin:0"><span>💌 كلمات بيننا (مخفية)</span><button class="lnk" data-act="msgs">فتح</button></h4></div>`;
   const ms = liveMsgs().slice(-3);
   return `<div class="board"><h4><span>💌 كلمات بيننا</span><button class="lnk" data-act="msgs">اكتب كلمة</button></h4>
     ${ms.length ? `<div class="bubs">${ms.map(m => `<div class="bub ${m.dev === C.dev ? 'me' : 'you'}"><small>${esc(m.by)}</small>${esc(m.text)}</div>`).join('')}</div>` : `<div class="note" style="padding:4px 2px 8px">لا كلمات بعد. اكتب شيئًا لطيفًا، أو اضغط كلمة جاهزة:</div>`}
@@ -1377,16 +1379,31 @@ function sendMsg(text) {
   S.msgs.push({ id: uid(), text, by: C.name || (role() === 'exe' ? 'المنفّذ' : 'الطالب'), dev: C.dev, created: Date.now(), updated: Date.now() });
   commit(); snd('msg'); toast('وصلت الكلمة 💌');
 }
+function expireMsgs() {
+  const d = C.msgDays || 0; if (!d) return 0;
+  const cut = Date.now() - d * 864e5; let n = 0;
+  liveMsgs().forEach(m => { if ((m.created || 0) < cut) { m.deleted = true; touch(m); n++; } });
+  if (n) { saveLocal(); scheduleSync(); }
+  return n;
+}
 async function openMsgs() {
   await openSheet((sh, close) => {
     const draw = () => {
       const ms = liveMsgs();
       sh.innerHTML = `<div class="grab"></div><h2>💌 كلمات بيننا</h2>
-        <div class="bubs">${ms.length ? ms.map(m => `<div class="bub ${m.dev === C.dev ? 'me' : 'you'}"><small>${esc(m.by)}</small>${esc(m.text)}</div>`).join('') : '<p>لا كلمات بعد.</p>'}</div>
+        <div class="bubs">${ms.length ? ms.map(m => `<div class="bub ${m.dev === C.dev ? 'me' : 'you'}"><small>${esc(m.by)}<button class="bx" data-del="${m.id}" aria-label="حذف الكلمة">✕</button></small>${esc(m.text)}</div>`).join('') : '<p>لا كلمات بعد.</p>'}</div>
         <div class="quick" style="margin-top:8px">${QUICK.map(q => `<button class="chip" data-t="${esc(q)}">${esc(q)}</button>`).join('')}</div>
         <div class="addtag"><input id="m_t" placeholder="اكتب كلمة لطيفة…" enterkeyhint="send"><button class="btn pri small" id="m_s">إرسال</button></div>
-        <p style="margin-top:10px">تبقى الكلمات مع الطلبية، وتُحفظ في السجل حين تُنهيها.</p>
-        <div class="row"><button class="btn" id="m_x">إغلاق</button></div>`;
+        <p style="margin-top:10px">تبقى الكلمات مع الطلبية، وتُحفظ في السجل حين تُنهيها. اضغط ✕ لحذف كلمة.</p>
+        <div class="lbl">تحكّم بالكلمات</div>
+        <label class="chkl"><input type="checkbox" id="m_h" ${C.hideMsgs ? 'checked' : ''}> أخفِ لوحة الكلمات عن شاشتي (لا تُحذف)</label>
+        <label>احذف الكلمات تلقائيًا بعد</label>
+        <select id="m_d">${[[0, 'لا تحذف'], [1, 'يوم'], [3, '3 أيام'], [7, 'أسبوع'], [30, 'شهر']].map(([v, l]) => `<option value="${v}" ${(C.msgDays || 0) === v ? 'selected' : ''}>${l}</option>`).join('')}</select>
+        <div class="row"><button class="btn danger" id="m_all">🗑️ احذف كل الكلمات</button><button class="btn" id="m_x">إغلاق</button></div>`;
+      $('#m_h', sh).onchange = e => { C.hideMsgs = e.target.checked; saveCfg(); render(); };
+      $('#m_d', sh).onchange = e => { C.msgDays = +e.target.value; saveCfg(); if (expireMsgs()) draw(); };
+      $('#m_all', sh).onclick = async () => { if (!liveMsgs().length) return toast('لا كلمات'); if (await confirmSheet({ title: 'حذف كل الكلمات؟', text: 'تُحذف عند الجميع.', ok: 'حذف', danger: true })) { liveMsgs().forEach(m => { m.deleted = true; touch(m); }); commit(); snd('remove'); draw(); } };
+      sh.querySelectorAll('[data-del]').forEach(b => b.onclick = () => { const m = S.msgs.find(x => x.id === b.dataset.del); if (m) { m.deleted = true; touch(m); commit(); snd('remove'); draw(); } });
       const inp = $('#m_t', sh);
       const send = () => { if (inp.value.trim()) { sendMsg(inp.value); draw(); } };
       $('#m_s', sh).onclick = send; $('#m_x', sh).onclick = () => close();
@@ -1944,7 +1961,7 @@ const linked = readCfgLink();
 setSync(configured() ? 'busy' : 'off');
 let started = false;
 async function start() {
-  applySeed(); applyDefSeed();
+  applySeed(); applyDefSeed(); expireMsgs();
   { const h = location.hash.replace('#', ''); if (['req', 'exe', 'stats'].includes(h)) page = h; }
   fullRender();
   if (!started) {
