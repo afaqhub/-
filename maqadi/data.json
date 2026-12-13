@@ -869,6 +869,48 @@
    "by": "أبو خالد",
    "due": "",
    "deleted": true
+  },
+  {
+   "id": "mxlr41ay434kph",
+   "text": "خضار مجمدة",
+   "qty": "",
+   "note": "",
+   "sec": "sec:مجمدات",
+   "tags": [],
+   "status": "pending",
+   "created": 1797160754842,
+   "updated": 1797160754842,
+   "from": "",
+   "by": "أبو خالد",
+   "due": ""
+  },
+  {
+   "id": "mxlr41ayzubko1",
+   "text": "ذرة مجمدة",
+   "qty": "",
+   "note": "",
+   "sec": "sec:مجمدات",
+   "tags": [],
+   "status": "pending",
+   "created": 1797160754842,
+   "updated": 1797160754842,
+   "from": "",
+   "by": "أبو خالد",
+   "due": ""
+  },
+  {
+   "id": "mxlr41aymxawia",
+   "text": "بطاطس مجمدة",
+   "qty": "",
+   "note": "",
+   "sec": "sec:مجمدات",
+   "tags": [],
+   "status": "pending",
+   "created": 1797160754842,
+   "updated": 1797160754842,
+   "from": "",
+   "by": "أبو خالد",
+   "due": ""
   }
  ],
  "trips": [
