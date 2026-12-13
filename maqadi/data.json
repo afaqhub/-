@@ -405,48 +405,6 @@
    "due": ""
   },
   {
-   "id": "mxm09yqhppcu4k",
-   "text": "حليب",
-   "qty": "",
-   "note": "",
-   "sec": "sec:البان_وعصائر",
-   "tags": [],
-   "status": "pending",
-   "created": 1797176147993,
-   "updated": 1797176147993,
-   "from": "",
-   "by": "",
-   "due": ""
-  },
-  {
-   "id": "mxm09yqiqksxx1",
-   "text": "لبن",
-   "qty": "",
-   "note": "",
-   "sec": "sec:البان_وعصائر",
-   "tags": [],
-   "status": "pending",
-   "created": 1797176147994,
-   "updated": 1797176147994,
-   "from": "",
-   "by": "",
-   "due": ""
-  },
-  {
-   "id": "mxm0arlkz59wql",
-   "text": "لبنة",
-   "qty": "",
-   "note": "",
-   "sec": "sec:البان_وعصائر",
-   "tags": [],
-   "status": "pending",
-   "created": 1797176185400,
-   "updated": 1797176185400,
-   "from": "",
-   "by": "",
-   "due": ""
-  },
-  {
    "id": "mxkfru84dtvfkz",
    "text": "عصير",
    "qty": "",
@@ -1015,6 +973,48 @@
    "from": "",
    "by": "ام خالد",
    "due": ""
+  },
+  {
+   "id": "mxm09yqhppcu4k",
+   "text": "حليب",
+   "qty": "",
+   "note": "",
+   "sec": "sec:البان_وعصائر",
+   "tags": [],
+   "status": "pending",
+   "created": 1797176147993,
+   "updated": 1797176147993,
+   "from": "",
+   "by": "",
+   "due": ""
+  },
+  {
+   "id": "mxm09yqiqksxx1",
+   "text": "لبن",
+   "qty": "",
+   "note": "",
+   "sec": "sec:البان_وعصائر",
+   "tags": [],
+   "status": "pending",
+   "created": 1797176147994,
+   "updated": 1797176147994,
+   "from": "",
+   "by": "",
+   "due": ""
+  },
+  {
+   "id": "mxm0arlkz59wql",
+   "text": "لبنة",
+   "qty": "",
+   "note": "",
+   "sec": "sec:البان_وعصائر",
+   "tags": [],
+   "status": "pending",
+   "created": 1797176185400,
+   "updated": 1797176185400,
+   "from": "",
+   "by": "",
+   "due": ""
   }
  ],
  "trips": [
@@ -1332,13 +1332,240 @@
    "updated": 1797103509422
   }
  ],
+ "pantry": [
+  {
+   "id": "pn:بيض",
+   "n": "بيض",
+   "st": "ok",
+   "qt": "",
+   "updated": 1
+  },
+  {
+   "id": "pn:حليب",
+   "n": "حليب",
+   "st": "ok",
+   "qt": "",
+   "updated": 1
+  },
+  {
+   "id": "pn:لبن",
+   "n": "لبن",
+   "st": "ok",
+   "qt": "",
+   "updated": 1
+  },
+  {
+   "id": "pn:زبادي",
+   "n": "زبادي",
+   "st": "ok",
+   "qt": "",
+   "updated": 1
+  },
+  {
+   "id": "pn:جبنه",
+   "n": "جبنة",
+   "st": "ok",
+   "qt": "",
+   "updated": 1
+  },
+  {
+   "id": "pn:زبده",
+   "n": "زبدة",
+   "st": "ok",
+   "qt": "",
+   "updated": 1
+  },
+  {
+   "id": "pn:خبز",
+   "n": "خبز",
+   "st": "ok",
+   "qt": "",
+   "updated": 1
+  },
+  {
+   "id": "pn:رز",
+   "n": "رز",
+   "st": "ok",
+   "qt": "",
+   "updated": 1
+  },
+  {
+   "id": "pn:سكر",
+   "n": "سكر",
+   "st": "ok",
+   "qt": "",
+   "updated": 1
+  },
+  {
+   "id": "pn:ملح",
+   "n": "ملح",
+   "st": "ok",
+   "qt": "",
+   "updated": 1
+  },
+  {
+   "id": "pn:شاي",
+   "n": "شاي",
+   "st": "ok",
+   "qt": "",
+   "updated": 1
+  },
+  {
+   "id": "pn:قهوه",
+   "n": "قهوة",
+   "st": "ok",
+   "qt": "",
+   "updated": 1
+  },
+  {
+   "id": "pn:زيت",
+   "n": "زيت",
+   "st": "ok",
+   "qt": "",
+   "updated": 1
+  },
+  {
+   "id": "pn:دقيق",
+   "n": "دقيق",
+   "st": "ok",
+   "qt": "",
+   "updated": 1
+  },
+  {
+   "id": "pn:معكرونه",
+   "n": "معكرونة",
+   "st": "ok",
+   "qt": "",
+   "updated": 1
+  },
+  {
+   "id": "pn:طماطم",
+   "n": "طماطم",
+   "st": "ok",
+   "qt": "",
+   "updated": 1
+  },
+  {
+   "id": "pn:بصل",
+   "n": "بصل",
+   "st": "ok",
+   "qt": "",
+   "updated": 1
+  },
+  {
+   "id": "pn:بطاطس",
+   "n": "بطاطس",
+   "st": "ok",
+   "qt": "",
+   "updated": 1
+  },
+  {
+   "id": "pn:ثوم",
+   "n": "ثوم",
+   "st": "ok",
+   "qt": "",
+   "updated": 1
+  },
+  {
+   "id": "pn:خيار",
+   "n": "خيار",
+   "st": "ok",
+   "qt": "",
+   "updated": 1
+  },
+  {
+   "id": "pn:ليمون",
+   "n": "ليمون",
+   "st": "ok",
+   "qt": "",
+   "updated": 1
+  },
+  {
+   "id": "pn:دجاج",
+   "n": "دجاج",
+   "st": "ok",
+   "qt": "",
+   "updated": 1
+  },
+  {
+   "id": "pn:لحم",
+   "n": "لحم",
+   "st": "ok",
+   "qt": "",
+   "updated": 1
+  },
+  {
+   "id": "pn:تونه",
+   "n": "تونة",
+   "st": "ok",
+   "qt": "",
+   "updated": 1
+  },
+  {
+   "id": "pn:ماء",
+   "n": "ماء",
+   "st": "ok",
+   "qt": "",
+   "updated": 1
+  },
+  {
+   "id": "pn:معجون_اسنان",
+   "n": "معجون أسنان",
+   "st": "ok",
+   "qt": "",
+   "updated": 1
+  },
+  {
+   "id": "pn:صابون",
+   "n": "صابون",
+   "st": "ok",
+   "qt": "",
+   "updated": 1
+  },
+  {
+   "id": "pn:شامبو",
+   "n": "شامبو",
+   "st": "ok",
+   "qt": "",
+   "updated": 1
+  },
+  {
+   "id": "pn:مناديل",
+   "n": "مناديل",
+   "st": "ok",
+   "qt": "",
+   "updated": 1
+  },
+  {
+   "id": "pn:اكياس_زباله",
+   "n": "أكياس زبالة",
+   "st": "ok",
+   "qt": "",
+   "updated": 1
+  },
+  {
+   "id": "pn:سائل_جلي",
+   "n": "سائل جلي",
+   "st": "ok",
+   "qt": "",
+   "updated": 1
+  },
+  {
+   "id": "pn:مسحوق_غسيل",
+   "n": "مسحوق غسيل",
+   "st": "ok",
+   "qt": "",
+   "updated": 1
+  }
+ ],
  "tags": [],
  "people": [],
  "seeds": [
   "today-2026-12-12",
   "defaults-v1",
+  "defadd:mxkgd38i7v0vmg",
   "defadd:first",
-  "defadd:mxkgd38i7v0vmg"
+  "pantry-v1"
  ],
  "users": [
   "أبو خلّود",
