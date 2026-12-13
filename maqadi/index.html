@@ -594,15 +594,20 @@ function applyTheme() {
   $('#themeColor').content = dark ? '#14393a' : '#d6f6ec';
 }
 
+function applyCfg(b64) {
+  try {
+    const o = JSON.parse(decodeURIComponent(escape(atob(b64.replace(/-/g, '+').replace(/_/g, '/')))));
+    if (o.r) C.repo = o.r; if (o.t) C.token = o.t; if (o.p) C.path = o.p; if (o.b !== undefined) C.branch = o.b; if (o.n) C.ntfy = o.n;
+    saveCfg();
+    return !!(C.repo && C.token);
+  } catch { return false; }
+}
 function readCfgLink() {
   const m = location.hash.match(/^#cfg=(.+)$/);
   if (!m) return false;
-  try {
-    const o = JSON.parse(decodeURIComponent(escape(atob(m[1].replace(/-/g, '+').replace(/_/g, '/')))));
-    if (o.r) C.repo = o.r; if (o.t) C.token = o.t; if (o.p) C.path = o.p; if (o.b !== undefined) C.branch = o.b; if (o.n) C.ntfy = o.n;
-    saveCfg(); history.replaceState(null, '', location.pathname + location.search);
-    return true;
-  } catch { return false; }
+  const ok = applyCfg(m[1]);
+  history.replaceState(null, '', location.pathname + location.search);
+  return ok;
 }
 
 /* ---------- البيانات ---------- */
@@ -796,7 +801,7 @@ function addDefault(n, quiet) {
 }
 const defToken = () => { const t = S.trips.filter(x => !x.deleted).sort((a, b) => (a.closed || 0) - (b.closed || 0)).pop(); return 'defadd:' + (t ? t.id : 'first'); };
 function ensureDefaults() {
-  if (C.defAuto === false) return 0;
+  if (!C.defAuto) return 0;
   const tk = defToken(); if ((S.seeds || []).includes(tk)) return 0;
   (S.seeds = S.seeds || []).push(tk);
   const n = addDefaults(true); saveLocal(); scheduleSync();
@@ -851,8 +856,8 @@ async function openDefaults() {
     const draw = () => {
       const ds = liveDefs();
       const hits = q.trim() ? suggest(q, 8) : [];
-      sh.innerHTML = `<div class="grab"></div><h2>⭐ الأساسيات</h2><p>أشياء تُضاف إلى القائمة كل مرة بعد إنهاء الطلبية، وتبقى فيها حتى تحذفها من الطلبية.</p>
-        <label class="chkl"><input type="checkbox" id="df_a" ${C.defAuto === false ? '' : 'checked'}> أضفها تلقائيًا بعد كل «إنهاء الطلبية»</label>
+      sh.innerHTML = `<div class="grab"></div><h2>⭐ الأساسيات</h2><p>أصناف تضيفها كلها بضغطة واحدة «أضفها للقائمة الآن»، أو من زر «⭐ أضف الأساسيات» في شاشة الإضافة. ويمكنك تفعيل الإضافة التلقائية من الخيار التالي.</p>
+        <label class="chkl"><input type="checkbox" id="df_a" ${C.defAuto ? 'checked' : ''}> أضفها تلقائيًا (عند الإضافة من الرئيسية وبعد إنهاء الطلبية)</label>
         <div class="lbl">الأساسيات الحالية (اضغط لإزالة شيء)</div>
         <div class="pchips">${ds.length ? ds.map(d => `<button class="chip" data-rm="${d.id}">${((guess(d.n) || {}).e || '🛍️')} ${esc(d.n)} ✕</button>`).join('') : '<span class="note">لا أساسيات بعد</span>'}</div>
         <div class="lbl">أضف أساسيًّا جديدًا</div>
@@ -1254,6 +1259,7 @@ function renderHome() {
     <div class="hello">${esc(greet)} 👋<small>${esc(fmtDate(new Date(), true))}</small></div>
     <div class="stat"><div class="ring"><svg viewBox="0 0 84 84"><circle class="bg" cx="42" cy="42" r="36"/><circle class="fg" id="ringfg" cx="42" cy="42" r="36" data-p="${pct}"/></svg><b>${n ? Math.round(pct * 100) + '%' : '—'}</b></div>
       <div><h3>${n ? (left ? `بقي ${left} من ${n}` : 'تمّ كل شيء 🎉') : 'القائمة فارغة'}</h3><p>${n ? `تم شراء ${d}` : 'ابدأ بإضافة أول شيء'}</p></div></div>
+    ${configured() ? '' : `<button class="install" data-act="linkdev" style="background:linear-gradient(135deg,#f59e0b,#ef6a4c)"><span class="em">⚠️</span><div><b>هذا الجهاز غير مرتبط بالقائمة المشتركة</b><span>ما تضيفه هنا لا يصل للطرف الآخر. اضغط وألصق رابط الإعداد</span></div></button>`}
     ${isStandalone() || C.noInstall ? '' : `<div style="position:relative"><button class="ix" data-act="noinst" aria-label="لاحقًا">✕</button><button class="install" data-act="install"><span class="em">📲</span><div><b>ثبّت مقاضي كتطبيق</b><span>على الجوال أو الآيباد، يفتح بأيقونته مباشرة</span></div></button></div>`}
     ${boardHTML()}
     <div class="tiles">${T.map(([a, e, t, s, h, b]) => `<button class="tl" style="--h:${h}" data-act="${a.startsWith('go:') ? 'go' : a}" ${a.startsWith('go:') ? `data-v="${a.slice(3)}"` : ''}>${b}<span class="em">${e}</span><b>${t}</b><span>${s}</span></button>`).join('')}</div>`;
@@ -1497,7 +1503,7 @@ async function openAdd(startCat) {
     const body = $('#ad_body', sh), inp = $('#ad_q', sh);
     let selOpen = true;
     const bpush = o => { if (addDue) o.due = addDue; C.basket.push(o); };
-    const drawDue = () => { $('#ad_due', sh).innerHTML = `<div class="chips scroll" style="padding:8px 0 0"><span class="note" style="align-self:center">📅 متى؟</span><button class="chip${addDue ? ' on' : ''}" data-due="1">${addDue ? esc(dueLabel(addDue)) : 'الآن'} ▾</button></div>`; };
+    const drawDue = () => { $('#ad_due', sh).innerHTML = `<div class="chips scroll" style="padding:8px 0 0"><span class="note" style="align-self:center">📅 متى؟</span><button class="chip${addDue ? ' on' : ''}" data-due="1">${addDue ? esc(dueLabel(addDue)) : 'الآن'} ▾</button><button class="chip" data-defs="1">⭐ أضف الأساسيات</button></div>`; };
     const drawBy = () => {
       const us = S.users || [];
       $('#ad_by', sh).innerHTML = us.length ? `<div class="chips scroll" style="padding:8px 0 0"><span class="note" style="align-self:center">👤 صاحب الطلب:</span>${us.map(u => `<button class="chip${requester() === u ? ' on' : ''}" data-by="${esc(u)}">${esc(u)}</button>`).join('')}<button class="chip${requester() === '' ? ' on' : ''}" data-by="">بلا اسم</button></div>` : '';
@@ -1541,6 +1547,7 @@ async function openAdd(startCat) {
       if (t.id === 'ad_ok') { if (!(C.basket || []).length) return toast('السلة فارغة، اختر شيئًا أولًا'); approveBasket(); return close(); }
       if (t.id === 'ad_p') { mode = mode === 'paste' ? 'tiles' : 'paste'; q = ''; inp.value = ''; redraw(); return; }
       if (t.id === 'ad_pa') { const v = $('#ad_t', sh).value; if (v.trim()) { bpush({ k: 't', t: v }); snd('add'); mode = 'tiles'; redraw(); } return; }
+      if (t.dataset.defs) { const n = addDefaults(); toast(n ? `أُضيف ${n} من الأساسيات` : 'الأساسيات موجودة كلها في القائمة'); redraw(); return; }
       if (t.dataset.due) { const r = await pickDue(addDue); if (r !== null) { addDue = r; drawDue(); } return; }
       if (t.dataset.by !== undefined) { addBy = t.dataset.by; drawBy(); return; }
       if (t.dataset.rl) { const it = S.items.find(x => x.id === t.dataset.rl); if (it) { it.deleted = true; touch(it); commit(); snd('remove'); redraw(); } return; }
@@ -1719,7 +1726,7 @@ async function closeTrip() {
   cut.forEach(i => { i.deleted = true; touch(i); });
   commit(); celebrate();
   if (C.ntfy && C.ntfyOn !== false) ntfySend(`✅ ${myName()}: اكتملت الطلبية`, `تم ${done.length}${carry.length ? ' · لم يتم ' + carry.length : ''}${cut.length ? ' · أُلغي ' + cut.length : ''}`, ['white_check_mark']);
-  const nd = C.defAuto === false ? 0 : addDefaults(true);
+  const nd = C.defAuto ? addDefaults(true) : 0;
   (S.seeds = S.seeds || []).push(defToken()); saveLocal();
   toast(`سُجّلت الطلبية بتاريخ ${shortDate(res.date)}${carry.length ? ' · رُحّل ' + carry.length : ''}${cut.length ? ' · أُلغي ' + cut.length : ''}${nd ? ' · أُضيفت الأساسيات ' + nd : ''}`);
 }
@@ -1904,9 +1911,17 @@ document.addEventListener('click', async e => {
     case 'statdays': C.statDays = +v; saveCfg(); renderStats(); break;
     case 'gtoggle': C.collapsed[el.dataset.k] = !C.collapsed[el.dataset.k]; saveCfg(); renderList(); break;
     case 'gmenu': sectionMenu(el.dataset.id); break;
-    case 'sync': if (!configured()) openSettings(); else { const r = await sync(); if (!r.ok) toast(r.msg); else if (!r.busy) toast('القائمة محدّثة'); } break;
+    case 'sync': if (!configured()) { document.querySelector('#home [data-act="linkdev"]') ? go('home') : openSettings(); } else { const r = await sync(); if (!r.ok) toast(r.msg); else if (!r.busy) toast('القائمة محدّثة'); } break;
     case 'set': openSettings(); break;
     case 'install': installApp(); break;
+    case 'linkdev': {
+      const v = await ask({ title: 'ربط هذا الجهاز', label: 'الصق رابط الإعداد الذي وصلك هنا', placeholder: 'https://…#cfg=…', ok: 'ربط' });
+      if (!v) break;
+      const m = v.match(/cfg=([A-Za-z0-9_\-+/=]+)/);
+      if (m && applyCfg(m[1])) { toast('تم ربط هذا الجهاز'); setSync('busy'); fullRender(); sync(); }
+      else toast('الرابط غير صحيح، انسخه كاملًا من جديد');
+      break;
+    }
     case 'noinst': C.noInstall = true; saveCfg(); renderHome(); break;
     case 'defs': openDefaults(); break;
     case 'sched': openSched(); break;
