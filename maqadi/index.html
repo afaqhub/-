@@ -1574,10 +1574,8 @@ async function openAdd(startCat) {
         const en = cur[+t.dataset.k]; if (!en) return;
         if (en.opt === 'size') {
           const r = await askSize(en); if (r) { bpush({ k: 'e', n: en.n, size: r.size, person: r.person }); snd('add'); }
-        } else if (inBasket(en)) {
-          C.basket = C.basket.filter(b => !(b.k === 'e' && b.n === en.n && !b.size)); snd('remove');
-        } else if (inList(en)) {
-          pending().filter(i => wordKey(i.text) === wordKey(en.n)).forEach(i => { i.deleted = true; touch(i); }); commit(); snd('remove');
+        } else if (inBasket(en) || inList(en)) {
+          toast('الصنف مختار أصلًا. غيّر عدده بـ ＋ و −، أو احذفه بعلامة ✕ في «كل المختار»');
         } else { bpush({ k: 'e', n: en.n }); snd('add'); }
         redraw();
       }
