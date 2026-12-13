@@ -785,6 +785,20 @@
    "by": "أبو خلّود",
    "due": "",
    "deleted": true
+  },
+  {
+   "id": "mxlp043psjv2ka",
+   "text": "لبن طازج",
+   "qty": "",
+   "note": "",
+   "sec": "sec:البان_وعصائر",
+   "tags": [],
+   "status": "pending",
+   "created": 1797157212613,
+   "updated": 1797157212613,
+   "from": "",
+   "by": "ام خالد",
+   "due": ""
   }
  ],
  "trips": [
