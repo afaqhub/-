@@ -14,7 +14,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🛒%3C/text%3E%3C/svg%3E">
 <style>
 :root{
-  --bg:#fffaf2;--card:#fff;--ink:#26323a;--mute:#7f8d99;--line:#f1e9dc;--line2:#d9d2c6;
+  --bg:#fffaf2;--card:#fff;--ink:#26323a;--mute:#66747f;--line:#f1e9dc;--line2:#d9d2c6;
   --pri:#0fb39b;--pri2:#2fd4b1;--soft:#dcf8f0;--priink:#08776a;--onpri:#fff;
   --acc:#ff9f43;--accsoft:#fff0dc;--accink:#b85f0b;
   --pink:#ff6b8b;--pinksoft:#ffe4ea;--sky:#4dabf7;--skysoft:#e2f1ff;
@@ -142,8 +142,8 @@ html[data-theme=dark] .pbar{background:rgba(255,255,255,.12)}
 .board{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:12px;margin:12px 0;box-shadow:var(--shadow2);animation:rise .5s .1s both}
 .board h4{margin:0 0 8px;font-size:15px;display:flex;justify-content:space-between;align-items:center}
 .bub{max-width:84%;padding:8px 13px;border-radius:18px 18px 4px 18px;margin:5px 0;font-size:15.5px;animation:pop .3s}
-.bub small .bx{margin-inline-start:8px;font-size:11px;color:var(--mute);padding:0 4px}
-.bub small{display:block;font-size:11.5px;color:var(--mute);margin-bottom:1px}
+.bub small .bx{margin-inline-start:8px;font-size:12px;color:var(--mute);padding:0 4px}
+.bub small{display:block;font-size:12.5px;color:var(--mute);margin-bottom:1px}
 .bub.me{background:var(--soft);margin-inline-end:auto}
 .bub.you{background:var(--accsoft);border-radius:18px 18px 18px 4px;margin-inline-start:auto}
 .bubs{display:flex;flex-direction:column}
@@ -176,8 +176,9 @@ html[data-theme=dark] .pbar{background:rgba(255,255,255,.12)}
 .tg,.tgc{--h:160;background:hsl(var(--h) 70% var(--chip-l));color:hsl(var(--h) 55% var(--chip-ink));border-radius:999px;font-size:12px;padding:1px 9px}
 .tgc{font-size:14px;padding:6px 13px;border:1px solid transparent}
 .tgc.on{background:hsl(var(--h) 55% 40%);color:#fff}
-.chk{width:34px;height:34px;border-radius:50%;border:2.5px solid var(--line2);display:grid;place-items:center;color:#fff;flex:none;margin-inline-start:4px;transition:.18s;background:var(--card)}
+.chk{position:relative;width:38px;height:38px;border-radius:50%;border:2.5px solid var(--line2);display:grid;place-items:center;color:#fff;flex:none;margin-inline-start:4px;transition:.18s;background:var(--card)}
 .chk.sq{border-radius:10px}
+.chk::after{content:'';position:absolute;inset:-7px}
 .chk svg{width:18px;height:18px;stroke-width:3.2}
 .st-done .chk{background:var(--pri);border-color:var(--pri);color:var(--onpri)}
 .st-missing .chk{background:var(--bad);border-color:var(--bad);color:#fff}
@@ -290,7 +291,7 @@ body[data-page=exe] .t{font-size:19px}
 .t3{--h:170;border-radius:20px;padding:12px 4px 10px;background:hsl(var(--h) var(--tile-s) var(--tile-l));display:flex;flex-direction:column;align-items:center;gap:2px;position:relative;font-weight:700;font-size:13.5px;text-align:center;line-height:1.3;transition:transform .15s;animation:pop .35s both}
 .t3:active{transform:scale(.95)}
 .t3 .em{font-size:32px;line-height:1.15}
-.t3 .badge{position:absolute;top:6px;left:6px;background:var(--pri);color:var(--onpri);border-radius:999px;font-size:11.5px;min-width:20px;height:20px;display:grid;place-items:center;padding:0 5px}
+.t3 .badge{position:absolute;top:6px;left:6px;background:var(--pri);color:var(--onpri);border-radius:999px;font-size:12.5px;min-width:20px;height:20px;display:grid;place-items:center;padding:0 5px}
 .cgrid{display:flex;flex-wrap:wrap;gap:9px;margin-top:8px}
 .ci{display:inline-flex;align-items:center;gap:7px;padding:9px 13px;border-radius:15px;background:var(--bg);border:2px solid var(--line);font-size:15px;font-weight:600;transition:.15s;animation:pop .3s both}
 .ci .em{font-size:20px}
@@ -323,6 +324,7 @@ body[data-page=exe] .t{font-size:19px}
 .pchips .chip{font-size:13.5px;box-shadow:none}
 
 /* التثبيت */
+.ix{position:absolute;top:20px;inset-inline-end:10px;z-index:2;width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,.35);color:#fff;font-size:13px}
 .install{display:flex;align-items:center;gap:14px;width:100%;text-align:start;background:linear-gradient(135deg,var(--pri),#3fa7ee);color:#fff;border-radius:22px;padding:14px 16px;margin:12px 0;box-shadow:var(--shadow);animation:rise .5s .05s both}
 .install .em{font-size:34px;animation:bob 3s ease-in-out infinite}
 .install b{display:block;font-size:17px}
@@ -616,6 +618,7 @@ const secName = id => (secById(id) || {}).name || '';
 const liveMsgs = () => S.msgs.filter(m => !m.deleted).sort((a, b) => a.created - b.created);
 const allTags = () => [...new Set([...DEFAULT_TAGS, ...(S.tags || []), ...liveItems().flatMap(i => i.tags || [])])];
 const touch = o => { o.updated = Date.now(); return o; };
+const longDate = iso => { try { return new Intl.DateTimeFormat('ar-SA-u-ca-gregory-nu-latn', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(iso + 'T12:00:00')); } catch { return iso; } };
 const todayISO = () => { const d = new Date(); return new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10); };
 
 function ensureSection(name) {
@@ -810,9 +813,11 @@ async function pickDue(cur) {
     const opts = [['', 'الآن'], [addDays(1), 'غدًا'], [addDays(7), 'الأسبوع القادم'], [addDays(14), 'بعد أسبوعين'], [addDays(30), 'بعد شهر']];
     sh.innerHTML = `<div class="grab"></div><h2>📅 متى تظهر في القائمة؟</h2><p>تبقى مخفية حتى يحين موعدها، ثم تظهر وحدها في الطلبات.</p>
       <div class="pchips">${opts.map(([v, l]) => `<button class="chip${(cur || '') === v ? ' on' : ''}" data-v="${v}">${l}${v ? ' · ' + esc(shortDate(v)) : ''}</button>`).join('')}</div>
-      <label>أو حدّد تاريخًا</label><input type="date" id="d_in" min="${addDays(1)}" value="${cur && cur > todayISO() ? cur : ''}">
+      <label>أو حدّد تاريخًا</label><input type="date" id="d_in" min="${addDays(1)}" value="${cur && cur > todayISO() ? cur : ''}"><div class="note" id="d_dl" style="padding:4px 2px"></div>
       <div class="row"><button class="btn" id="d_x">إلغاء</button><button class="btn pri" id="d_ok">اعتماد التاريخ</button></div>`;
     sh.addEventListener('click', e => { const c = e.target.closest('[data-v]'); if (c) close(c.dataset.v); });
+    const dl = () => { const v = $('#d_in', sh).value; $('#d_dl', sh).textContent = v ? '📅 ' + longDate(v) : ''; };
+    $('#d_in', sh).oninput = dl; dl();
     $('#d_x', sh).onclick = () => close(null);
     $('#d_ok', sh).onclick = () => { const v = $('#d_in', sh).value; if (v) close(v); else toast('اختر تاريخًا أو أحد الخيارات'); };
   });
@@ -1088,11 +1093,11 @@ async function pickSection(title = 'اختر القسم') {
     sh.innerHTML = `<div class="grab"></div><h2>${esc(title)}</h2>
       <button class="mi" data-s="">📦 تلقائي (يُفرز من اسمه) ${!cur ? '<small>✓</small>' : ''}</button>
       ${liveSecs().map(s => `<button class="mi" data-s="${s.id}"><span class="gem">${catEmoji(s.name)}</span>${esc(s.name)} ${cur === s.id ? '<small>✓</small>' : ''}</button>`).join('')}
-      <button class="mi" data-new="1" style="color:var(--priink);font-weight:800">${ic('plus')} عنوان جديد</button>`;
+      <button class="mi" data-new="1" style="color:var(--priink);font-weight:800">${ic('plus')} قسم جديد</button>`;
     sh.onclick = async e => {
       const b = e.target.closest('.mi'); if (!b) return;
       if (b.dataset.new) {
-        const n = await ask({ title: 'عنوان جديد', label: 'اسم القسم', placeholder: 'مثل: خضروات، بهارات، أجبان', ok: 'إضافة' });
+        const n = await ask({ title: 'قسم جديد', label: 'اسم القسم', placeholder: 'مثل: خضروات، بهارات، أجبان', ok: 'إضافة' });
         if (n) { const s = ensureSection(n); commit(); close(s.id); }
         return;
       }
@@ -1200,7 +1205,7 @@ function renderTools() {
       ${used.map(t => `<button class="chip${C.fTag === t ? ' on' : ''}" data-act="ftag" data-v="${esc(t)}">#${esc(t)}</button>`).join('')}</div>
     <div class="acts">
       <button class="act${selMode ? ' on' : ''}" data-act="selmode">${ic('sel')} فرز</button>
-      <button class="act" data-act="newsec">${ic('folder')} عنوان جديد</button>
+      <button class="act" data-act="newsec">${ic('folder')} قسم جديد</button>
       <button class="act" data-act="deltool">🗑️ حذف عدة</button>
       <button class="act warn" data-act="closetrip">${ic('box')} إنهاء الطلبية</button>
       ${(C.basket || []).length ? `<button class="act warn" data-act="addscreen">🧺 سلة غير معتمدة (${C.basket.length})</button>` : ''}
@@ -1249,7 +1254,7 @@ function renderHome() {
     <div class="hello">${esc(greet)} 👋<small>${esc(fmtDate(new Date(), true))}</small></div>
     <div class="stat"><div class="ring"><svg viewBox="0 0 84 84"><circle class="bg" cx="42" cy="42" r="36"/><circle class="fg" id="ringfg" cx="42" cy="42" r="36" data-p="${pct}"/></svg><b>${n ? Math.round(pct * 100) + '%' : '—'}</b></div>
       <div><h3>${n ? (left ? `بقي ${left} من ${n}` : 'تمّ كل شيء 🎉') : 'القائمة فارغة'}</h3><p>${n ? `تم شراء ${d}` : 'ابدأ بإضافة أول شيء'}</p></div></div>
-    ${isStandalone() ? '' : `<button class="install" data-act="install"><span class="em">📲</span><div><b>ثبّت مقاضي كتطبيق</b><span>على الجوال أو الآيباد، يفتح بأيقونته مباشرة</span></div></button>`}
+    ${isStandalone() || C.noInstall ? '' : `<div style="position:relative"><button class="ix" data-act="noinst" aria-label="لاحقًا">✕</button><button class="install" data-act="install"><span class="em">📲</span><div><b>ثبّت مقاضي كتطبيق</b><span>على الجوال أو الآيباد، يفتح بأيقونته مباشرة</span></div></button></div>`}
     ${boardHTML()}
     <div class="tiles">${T.map(([a, e, t, s, h, b]) => `<button class="tl" style="--h:${h}" data-act="${a.startsWith('go:') ? 'go' : a}" ${a.startsWith('go:') ? `data-v="${a.slice(3)}"` : ''}>${b}<span class="em">${e}</span><b>${t}</b><span>${s}</span></button>`).join('')}</div>`;
   requestAnimationFrame(() => { const r = $('#ringfg'); if (r) r.style.strokeDashoffset = 226 * (1 - pct); });
@@ -1400,7 +1405,7 @@ function delItems(ids) {
 }
 function sendMsg(text) {
   text = text.trim(); if (!text) return;
-  S.msgs.push({ id: uid(), text, by: C.name || (role() === 'exe' ? 'المنفّذ' : 'الطالب'), dev: C.dev, created: Date.now(), updated: Date.now() });
+  S.msgs.push({ id: uid(), text, by: C.name || (role() === 'exe' ? 'المنفّذ' : 'صاحب الطلب'), dev: C.dev, created: Date.now(), updated: Date.now() });
   commit(); snd('msg'); toast('وصلت الكلمة 💌');
 }
 function expireMsgs() {
@@ -1495,7 +1500,7 @@ async function openAdd(startCat) {
     const drawDue = () => { $('#ad_due', sh).innerHTML = `<div class="chips scroll" style="padding:8px 0 0"><span class="note" style="align-self:center">📅 متى؟</span><button class="chip${addDue ? ' on' : ''}" data-due="1">${addDue ? esc(dueLabel(addDue)) : 'الآن'} ▾</button></div>`; };
     const drawBy = () => {
       const us = S.users || [];
-      $('#ad_by', sh).innerHTML = us.length ? `<div class="chips scroll" style="padding:8px 0 0"><span class="note" style="align-self:center">👤 الطالب:</span>${us.map(u => `<button class="chip${requester() === u ? ' on' : ''}" data-by="${esc(u)}">${esc(u)}</button>`).join('')}<button class="chip${requester() === '' ? ' on' : ''}" data-by="">بلا اسم</button></div>` : '';
+      $('#ad_by', sh).innerHTML = us.length ? `<div class="chips scroll" style="padding:8px 0 0"><span class="note" style="align-self:center">👤 صاحب الطلب:</span>${us.map(u => `<button class="chip${requester() === u ? ' on' : ''}" data-by="${esc(u)}">${esc(u)}</button>`).join('')}<button class="chip${requester() === '' ? ' on' : ''}" data-by="">بلا اسم</button></div>` : '';
     };
     const drawBk = () => {
       const bk = C.basket || [];
@@ -1591,12 +1596,14 @@ async function editItem(id) {
       <div class="two"><div><label>الكمية</label><input id="e_q" value="${esc(it.qty)}" placeholder="2 أو كيلو"></div>
         <div><label>القسم</label><select id="e_s"><option value="">بحاجة إلى فرز</option>${liveSecs().map(s => `<option value="${s.id}" ${s.id === it.sec ? 'selected' : ''}>${esc(s.name)}</option>`).join('')}</select></div></div>
       <label>ملاحظة</label><input id="e_n" value="${esc(it.note)}" placeholder="مثل: يُفضَّل الأصلي">
-      ${(S.users || []).length ? `<label>الطالب</label><select id="e_by"><option value="">بلا اسم</option>${(S.users || []).map(u => `<option ${u === it.by ? 'selected' : ''}>${esc(u)}</option>`).join('')}</select>` : ''}
-      <label>📅 موعد الظهور (اتركه فارغًا ليظهر الآن)</label><input type="date" id="e_due" value="${esc(it.due || '')}">
+      ${(S.users || []).length ? `<label>صاحب الطلب</label><select id="e_by"><option value="">بلا اسم</option>${(S.users || []).map(u => `<option ${u === it.by ? 'selected' : ''}>${esc(u)}</option>`).join('')}</select>` : ''}
+      <label>📅 موعد الظهور (اتركه فارغًا ليظهر الآن)</label><input type="date" id="e_due" value="${esc(it.due || '')}"><div class="note" id="e_dl" style="padding:4px 2px"></div>
       <div class="lbl">الوسوم</div><div id="e_tags"></div>
       <div class="lbl">الحالة</div>
       <div class="seg light" id="e_st"><button data-v="pending">قيد الطلب</button><button data-v="done">تم</button><button data-v="missing" class="cut">لم يتم</button></div>
       <div class="row"><button class="btn danger" id="e_d">${ic('trash')} حذف</button><button class="btn pri" id="e_o">حفظ</button></div>`;
+    const edl = () => { const v = $('#e_due', sh).value; $('#e_dl', sh).textContent = v ? '📅 ' + longDate(v) : ''; };
+    $('#e_due', sh).oninput = edl; edl();
     const ed = tagEditor($('#e_tags', sh), it.tags || []);
     const paint = () => sh.querySelectorAll('#e_st button').forEach(b => b.classList.toggle('on', b.dataset.v === status));
     paint();
@@ -1657,7 +1664,7 @@ async function sectionMenu(id) {
   }
 }
 async function newSection() {
-  const n = await ask({ title: 'عنوان جديد', label: 'اسم القسم', placeholder: 'مثل: خضروات، بهارات، أجبان', ok: 'إضافة' });
+  const n = await ask({ title: 'قسم جديد', label: 'اسم القسم', placeholder: 'مثل: خضروات، بهارات، أجبان', ok: 'إضافة' });
   if (!n) return null;
   const s = ensureSection(n); commit(); return s;
 }
@@ -1670,16 +1677,23 @@ async function closeTrip() {
   const res = await openSheet((sh, close) => {
     const choice = {}; rest.forEach(i => choice[i.id] = 'carry');
     sh.innerHTML = `<div class="grab"></div><h2>إنهاء الطلبية</h2>
-      <p>يُحفظ ما تم في السجل بتاريخ الطلبية. وما لم يتم تقرّر له: ترحيله إلى المرة القادمة أو إلغاؤه، وتكتب عليه ملاحظة إن شئت.</p>
+      <p>يُحفظ ما تم في السجل بتاريخ الطلبية. وما لم يتم تقرّر له: ترحيله إلى المرة القادمة أو حذفه، وتكتب عليه ملاحظة إن شئت.</p>
       <div class="sum"><div class="a"><b>${done.length}</b>تم</div><div class="b"><b>${rest.length}</b>لم يتم</div></div>
-      <label>تاريخ الطلبية</label><input type="date" id="t_d" value="${todayISO()}">
+      <label>تاريخ الطلبية</label><input type="date" id="t_d" value="${todayISO()}"><div class="note" id="t_dl" style="padding:4px 2px"></div>
+      <p id="t_ln" style="font-weight:700;color:var(--ink)"></p>
       ${rest.length ? `<div class="lbl">ما لم يتم</div>
-        <div class="bulk"><button class="btn small" data-all="carry">رحّل الكل</button><button class="btn small danger" data-all="cut">ألغِ الكل</button></div>
+        <div class="bulk"><button class="btn small" data-all="carry">رحّل الكل للمرة القادمة</button><button class="btn small danger" data-all="cut">احذف الكل</button></div>
         ${rest.map(i => `<div class="rest" data-id="${i.id}"><div class="rn">${emojiOf(i)} ${esc(i.text)}${i.qty ? ' × ' + esc(i.qty) : ''}</div>
-          <div class="seg light"><button data-c="carry">رحّله</button><button data-c="cut" class="cut">ألغِه</button></div>
+          <div class="seg light"><button data-c="carry">للمرة القادمة</button><button data-c="cut" class="cut">احذفه</button></div>
           <input class="rnote" value="${esc(i.note)}" placeholder="ملاحظة، مثل: لم يتوفر في السوق"></div>`).join('')}` : ''}
       <div class="row"><button class="btn" id="t_x">إلغاء</button><button class="btn pri" id="t_o">إنهاء الطلبية</button></div>`;
-    const paint = () => sh.querySelectorAll('.rest').forEach(r => r.querySelectorAll('[data-c]').forEach(b => b.classList.toggle('on', choice[r.dataset.id] === b.dataset.c)));
+    const paint = () => {
+      sh.querySelectorAll('.rest').forEach(r => r.querySelectorAll('[data-c]').forEach(b => b.classList.toggle('on', choice[r.dataset.id] === b.dataset.c)));
+      const nc = rest.filter(i => choice[i.id] !== 'cut').length, nx = rest.length - nc;
+      $('#t_ln', sh).textContent = `تم شراء ${done.length}` + (rest.length ? ` · سيُرحَّل ${nc} للمرة القادمة · سيُحذف ${nx}` : '');
+      const v = $('#t_d', sh).value; $('#t_dl', sh).textContent = v ? '📅 ' + longDate(v) : '';
+    };
+    $('#t_d', sh).oninput = paint;
     paint();
     sh.addEventListener('click', e => {
       const all = e.target.closest('[data-all]');
@@ -1893,6 +1907,7 @@ document.addEventListener('click', async e => {
     case 'sync': if (!configured()) openSettings(); else { const r = await sync(); if (!r.ok) toast(r.msg); else if (!r.busy) toast('القائمة محدّثة'); } break;
     case 'set': openSettings(); break;
     case 'install': installApp(); break;
+    case 'noinst': C.noInstall = true; saveCfg(); renderHome(); break;
     case 'defs': openDefaults(); break;
     case 'sched': openSched(); break;
     case 'hist': openHistory(); break;
