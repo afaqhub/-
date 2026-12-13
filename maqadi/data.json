@@ -243,9 +243,9 @@
    "note": "",
    "sec": "sec:خضار_وفواكه",
    "tags": [],
-   "status": "pending",
+   "status": "done",
    "created": 1797172177897,
-   "updated": 1797172177897,
+   "updated": 1797186219628,
    "from": "",
    "by": "",
    "due": ""
@@ -257,9 +257,9 @@
    "note": "",
    "sec": "sec:خضار_وفواكه",
    "tags": [],
-   "status": "pending",
+   "status": "done",
    "created": 1797172177897,
-   "updated": 1797172177897,
+   "updated": 1797186220671,
    "from": "",
    "by": "",
    "due": ""
@@ -271,9 +271,9 @@
    "note": "",
    "sec": "sec:خضار_وفواكه",
    "tags": [],
-   "status": "pending",
+   "status": "done",
    "created": 1797172177897,
-   "updated": 1797172177897,
+   "updated": 1797186220267,
    "from": "",
    "by": "",
    "due": ""
@@ -1445,7 +1445,7 @@
    "n": "طماطم",
    "st": "ok",
    "qt": "",
-   "updated": 1
+   "updated": 1797186220671
   },
   {
    "id": "pn:بصل",
@@ -1473,7 +1473,7 @@
    "n": "خيار",
    "st": "ok",
    "qt": "",
-   "updated": 1
+   "updated": 1797186219629
   },
   {
    "id": "pn:ليمون",
