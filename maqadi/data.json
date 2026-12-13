@@ -914,6 +914,20 @@
    "by": "أبو خالد",
    "due": "",
    "deleted": true
+  },
+  {
+   "id": "mxlxu0zguerzv6",
+   "text": "أفندي",
+   "qty": "",
+   "note": "",
+   "sec": "sec:خضار_وفواكه",
+   "tags": [],
+   "status": "pending",
+   "created": 1797172045180,
+   "updated": 1797172045180,
+   "from": "",
+   "by": "ام خالد",
+   "due": ""
   }
  ],
  "trips": [
