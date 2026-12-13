@@ -1268,7 +1268,8 @@
    "by": "ام خالد",
    "dev": "mxkfnw0n9mbm2g",
    "created": 1797160555736,
-   "updated": 1797160555736
+   "updated": 1797186157728,
+   "deleted": true
   },
   {
    "id": "mxlr5ealjk7r2f",
@@ -1276,7 +1277,8 @@
    "by": "أبو خالد",
    "dev": "mxkfk84l4d14tf",
    "created": 1797160818333,
-   "updated": 1797160818333
+   "updated": 1797186158594,
+   "deleted": true
   }
  ],
  "custom": [],
