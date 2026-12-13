@@ -864,10 +864,11 @@
    "tags": [],
    "status": "pending",
    "created": 1797160735112,
-   "updated": 1797160735112,
+   "updated": 1797160750937,
    "from": "",
    "by": "أبو خالد",
-   "due": ""
+   "due": "",
+   "deleted": true
   }
  ],
  "trips": [
