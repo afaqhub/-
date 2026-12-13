@@ -843,10 +843,11 @@
    "tags": [],
    "status": "pending",
    "created": 1797160694193,
-   "updated": 1797160694193,
+   "updated": 1797160724642,
    "from": "",
    "by": "ام خالد",
-   "due": ""
+   "due": "",
+   "deleted": true
   }
  ],
  "trips": [
