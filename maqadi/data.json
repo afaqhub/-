@@ -72,6 +72,12 @@
    "name": "مجمدات",
    "order": 6,
    "updated": 1797160735111
+  },
+  {
+   "id": "sec:الصيدليه",
+   "name": "الصيدلية",
+   "order": 22,
+   "updated": 1797172111421
   }
  ],
  "items": [
@@ -925,6 +931,22 @@
    "status": "pending",
    "created": 1797172045180,
    "updated": 1797172045180,
+   "from": "",
+   "by": "ام خالد",
+   "due": ""
+  },
+  {
+   "id": "mxlxvg3hibayd8",
+   "text": "غسول فم 👄",
+   "qty": "",
+   "note": "",
+   "sec": "sec:الصيدليه",
+   "tags": [
+    "صيدلية"
+   ],
+   "status": "pending",
+   "created": 1797172111422,
+   "updated": 1797172111422,
    "from": "",
    "by": "ام خالد",
    "due": ""
