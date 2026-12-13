@@ -66,6 +66,12 @@
    "name": "أجبان (الثلاجة)",
    "order": 3,
    "updated": 1797160694193
+  },
+  {
+   "id": "sec:مجمدات",
+   "name": "مجمدات",
+   "order": 6,
+   "updated": 1797160735111
   }
  ],
  "items": [
@@ -848,6 +854,20 @@
    "by": "ام خالد",
    "due": "",
    "deleted": true
+  },
+  {
+   "id": "mxlr3m2wuhp5w1",
+   "text": "صدور دجاج مجمدة",
+   "qty": "",
+   "note": "",
+   "sec": "sec:مجمدات",
+   "tags": [],
+   "status": "pending",
+   "created": 1797160735112,
+   "updated": 1797160735112,
+   "from": "",
+   "by": "أبو خالد",
+   "due": ""
   }
  ],
  "trips": [
