@@ -597,7 +597,7 @@ function readCfgLink() {
   if (!m) return false;
   try {
     const o = JSON.parse(decodeURIComponent(escape(atob(m[1].replace(/-/g, '+').replace(/_/g, '/')))));
-    if (o.r) C.repo = o.r; if (o.t) C.token = o.t; if (o.p) C.path = o.p; if (o.b !== undefined) C.branch = o.b;
+    if (o.r) C.repo = o.r; if (o.t) C.token = o.t; if (o.p) C.path = o.p; if (o.b !== undefined) C.branch = o.b; if (o.n) C.ntfy = o.n;
     saveCfg(); history.replaceState(null, '', location.pathname + location.search);
     return true;
   } catch { return false; }
@@ -720,7 +720,30 @@ function addRows(rows, { quiet = false, seed = '' } = {}) {
   }
   return added;
 }
-function addFromText(txt) { const n = addRows(parseText(txt)); commit(); if (n) snd('add'); return n; }
+/* تنبيهات الجوال عبر خدمة ntfy: رسالة قصيرة إلى قناة سرية */
+const myName = () => C.name || 'أحدهم';
+async function ntfySend(title, message, tags) {
+  if (!C.ntfy) return false;
+  try {
+    const r = await fetch('https://ntfy.sh/', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ topic: C.ntfy, title, message, tags: tags || ['shopping_cart'], priority: 4 }) });
+    return r.ok;
+  } catch { return false; }
+}
+let ntfyQ = [], ntfyT = null;
+function notifyAdded(names) {
+  if (!C.ntfy || C.ntfyOn === false || !names.length) return;
+  ntfyQ.push(...names); clearTimeout(ntfyT); ntfyT = setTimeout(flushNotify, 20000);
+}
+function flushNotify() {
+  clearTimeout(ntfyT); if (!ntfyQ.length) return;
+  const q = [...new Set(ntfyQ)]; ntfyQ = [];
+  const shown = q.slice(0, 6).join('، ') + (q.length > 6 ? ` (+${q.length - 6})` : '');
+  ntfySend(`🛒 ${myName()}: أُضيف ${q.length === 1 ? 'صنف' : q.length + ' أصناف'}`, shown);
+}
+window.addEventListener('pagehide', flushNotify);
+const itemIds = () => new Set(S.items.map(i => i.id));
+const newNames = before => S.items.filter(i => !before.has(i.id) && !i.deleted).map(i => i.text);
+function addFromText(txt) { const b4 = itemIds(); const n = addRows(parseText(txt)); commit(); if (n) { snd('add'); notifyAdded(newNames(b4)); } return n; }
 
 function addEntry(e, o = {}) {
   const text = o.size ? `${e.n} مقاس ${o.size}` : e.n;
@@ -1443,13 +1466,13 @@ async function pickEntry(e) {
 const entryOf = n => allEntries().find(x => x.n === n);
 function approveBasket() {
   const bk = C.basket || []; if (!bk.length) return 0;
-  let n = 0;
+  let n = 0; const b4 = itemIds();
   for (const b of bk) {
     pendingDue = b.due || '';
     if (b.k === 'e') { const e = entryOf(b.n); if (e) { addEntry(e, { size: b.size, person: b.person }); n++; } }
     else n += addRows(parseText(b.t), { quiet: true });
   }
-  pendingDue = ''; C.basket = []; saveCfg(); commit(); snd('add');
+  pendingDue = ''; C.basket = []; saveCfg(); commit(); snd('add'); notifyAdded(newNames(b4));
   toast(`اعتُمد ${n} من الطلبات`);
   return n;
 }
@@ -1680,6 +1703,7 @@ async function closeTrip() {
   carry.forEach(i => { i.status = 'pending'; i.from = i.from || res.date; touch(i); });
   cut.forEach(i => { i.deleted = true; touch(i); });
   commit(); celebrate();
+  if (C.ntfy && C.ntfyOn !== false) ntfySend(`✅ ${myName()}: اكتملت الطلبية`, `تم ${done.length}${carry.length ? ' · لم يتم ' + carry.length : ''}${cut.length ? ' · أُلغي ' + cut.length : ''}`, ['white_check_mark']);
   const nd = C.defAuto === false ? 0 : addDefaults(true);
   (S.seeds = S.seeds || []).push(defToken()); saveLocal();
   toast(`سُجّلت الطلبية بتاريخ ${shortDate(res.date)}${carry.length ? ' · رُحّل ' + carry.length : ''}${cut.length ? ' · أُلغي ' + cut.length : ''}${nd ? ' · أُضيفت الأساسيات ' + nd : ''}`);
@@ -1750,6 +1774,16 @@ async function openSettings() {
       ${(S.users || []).length ? `<p>الأسماء الحالية: ${(S.users || []).map(esc).join('، ')}</p>` : ''}
       <label class="chkl"><input type="checkbox" id="s_snd" ${C.sound === false ? '' : 'checked'}> 🔊 أصوات لطيفة (التشييك والإضافة والإنهاء)</label>
       <div class="row" style="margin-top:8px"><button class="btn small" id="s_t1">🔔 جرّب الصوت</button><button class="btn small" id="s_t2">🎉 صوت الإنجاز</button></div>
+      <div class="lbl" style="margin-top:18px">🔔 تنبيهات الجوال</div>
+      <p>حين تضيف زوجتك أو تنهي الطلبية يصل تنبيه إلى جوالك حتى لو كان مقفلًا. تحتاج تطبيق <b>ntfy</b> المجاني على الجوال.</p>
+      <details class="howto"><summary>كيف أفعّلها؟</summary><ol>
+        <li>ثبّت تطبيق <b>ntfy</b> من متجر التطبيقات (آيفون أو أندرويد).</li>
+        <li>هنا اضغط «إنشاء قناة سرية» ثم انسخ اسمها.</li>
+        <li>في تطبيق ntfy اضغط <b>+</b> واكتب اسم القناة نفسه واشترك، واسمح بالتنبيهات.</li>
+        <li>على جوال زوجتك: انسخ «رابط إعداد لجهاز آخر» بعد إنشاء القناة (يحملها معه)، أو ألصق اسم القناة في خانتها هنا.</li></ol></details>
+      <label>اسم القناة</label><input class="ltr" id="s_nt" value="${esc(C.ntfy || '')}" placeholder="مثل: maqadi-x7k2…" autocapitalize="off" autocomplete="off">
+      <label class="chkl"><input type="checkbox" id="s_non" ${C.ntfyOn === false ? '' : 'checked'}> أرسل تنبيهًا عند إضافة أصناف أو إنهاء الطلبية</label>
+      <div class="row" style="margin-top:8px"><button class="btn small" id="s_ngen">🎲 إنشاء قناة سرية</button><button class="btn small" id="s_ntest">🔔 تنبيه تجريبي</button></div>
       <div class="lbl" style="margin-top:18px">المزامنة مع جيت هاب</div>
       <p>اربط التطبيق بمستودع على جيت هاب لتتشارك القائمة مع من تريد. دون ربط تبقى القائمة محفوظة على هذا الجهاز.</p>
       <details class="howto"><summary>كيف أجهّز الرمز (Token)؟</summary><ol>
@@ -1779,6 +1813,17 @@ async function openSettings() {
       C.branch = $('#s_b', sh).value.trim(); C.token = $('#s_t', sh).value.trim(); saveCfg(); renderHome_if();
     };
     const renderHome_if = () => { if (page === 'home') renderHome(); };
+    $('#s_nt', sh).onchange = e => { C.ntfy = e.target.value.trim().replace(/[^A-Za-z0-9_-]/g, ''); e.target.value = C.ntfy; saveCfg(); };
+    $('#s_non', sh).onchange = e => { C.ntfyOn = e.target.checked; saveCfg(); };
+    $('#s_ngen', sh).onclick = () => {
+      const a = new Uint8Array(12); crypto.getRandomValues(a);
+      C.ntfy = 'maqadi-' + [...a].map(x => 'abcdefghijkmnpqrstuvwxyz23456789'[x % 32]).join(''); saveCfg(); $('#s_nt', sh).value = C.ntfy;
+      toast('أُنشئت القناة. انسخ اسمها واشترك بها في تطبيق ntfy');
+    };
+    $('#s_ntest', sh).onclick = async () => {
+      if (!C.ntfy) return toast('أنشئ قناة أولًا أو ألصق اسمها');
+      toast((await ntfySend('🔔 تجربة من مقاضي', `تنبيه تجريبي من ${myName()}`)) ? 'أُرسل التنبيه، انظر جوالك' : 'تعذّر الإرسال، تحقق من الاتصال');
+    };
     $('#s_snd', sh).onchange = e => { C.sound = e.target.checked; saveCfg(); if (C.sound) snd('check'); };
     $('#s_t1', sh).onclick = () => snd('check');
     $('#s_t2', sh).onclick = () => snd('fanfare');
@@ -1794,7 +1839,7 @@ async function openSettings() {
       readForm();
       if (!configured()) return msg('اضبط الربط أولًا', 'err');
       if (!/^https?:/.test(location.protocol)) return msg('افتح الصفحة من رابطها على جيت هاب ثم انسخ الرابط من هناك', 'err');
-      const o = { r: C.repo, t: C.token, p: C.path, b: C.branch };
+      const o = { r: C.repo, t: C.token, p: C.path, b: C.branch, n: C.ntfy || undefined };
       const b64 = btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g, '-').replace(/\//g, '_');
       const ok = await copyText(location.origin + location.pathname + '#cfg=' + b64);
       msg(ok ? 'نُسخ الرابط. أرسله لمن تثق به؛ فهو يحمل صلاحية الكتابة على المستودع.' : 'تعذّر النسخ', ok ? 'ok' : 'err');
