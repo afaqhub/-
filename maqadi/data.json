@@ -813,6 +813,20 @@
    "from": "",
    "by": "ام خالد",
    "due": ""
+  },
+  {
+   "id": "mxlqytzd69i2z3",
+   "text": "ماء معدني",
+   "qty": "",
+   "note": "",
+   "sec": "sec:مشروبات",
+   "tags": [],
+   "status": "pending",
+   "created": 1797160512073,
+   "updated": 1797160512073,
+   "from": "",
+   "by": "ام خالد",
+   "due": ""
   }
  ],
  "trips": [
