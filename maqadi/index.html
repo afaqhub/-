@@ -258,6 +258,12 @@ body[data-page=exe] .t{font-size:19px}
 .card .chip.m{background:var(--accsoft);border-color:transparent;color:var(--accink)}
 .card .chip.d{background:var(--soft);border-color:transparent;color:var(--priink)}
 .card .chip.c{background:var(--bg);color:var(--mute);text-decoration:line-through}
+.qchip{display:inline-flex;align-items:center;gap:4px;background:var(--card);border:1.5px dashed var(--line2);border-radius:999px;padding:3px 4px 3px 8px;font-size:14px;font-weight:700;margin:2px}
+.qchip.on{border-style:solid;border-color:var(--pri)}
+.qchip button{width:28px;height:28px;border-radius:50%;background:var(--soft);font-weight:900;font-size:16px;line-height:1;display:grid;place-items:center;color:var(--ink)}
+.qchip b{min-width:16px;text-align:center;font-size:14px}
+.qchip .qx{background:transparent;color:var(--mute);font-size:13px}
+.qchip .qn{padding:0 4px}
 .sel{background:var(--accsoft);border-radius:14px;padding:2px 12px 8px;margin:8px 0}
 .sel summary{cursor:pointer;font-weight:800;padding:8px 0;color:var(--accink);font-size:14px}
 .sel .pchips{margin:0 0 6px}
@@ -758,7 +764,7 @@ function addEntry(e, o = {}) {
   const text = o.size ? `${e.n} مقاس ${o.size}` : e.n;
   const sec = e.s ? ensureSection(e.s).id : (secById(C.ctxSec) ? C.ctxSec : '');
   const tags = [...(e.tag ? [e.tag] : []), ...(o.person ? [o.person] : []), ...C.ctxTags];
-  return newItem({ text, sec, tags, by: requester() });
+  return newItem({ text, sec, tags, by: requester(), qty: o.qty || '' });
 }
 
 /* قائمة اليوم التي طلبها المستخدم؛ تُضاف مرة واحدة لكل المنصة */
@@ -1481,8 +1487,8 @@ function approveBasket() {
   let n = 0; const b4 = itemIds();
   for (const b of bk) {
     pendingDue = b.due || '';
-    if (b.k === 'e') { const e = entryOf(b.n); if (e) { addEntry(e, { size: b.size, person: b.person }); n++; } }
-    else n += addRows(parseText(b.t), { quiet: true });
+    if (b.k === 'e') { const e = entryOf(b.n); if (e) { addEntry(e, { size: b.size, person: b.person, qty: b.qty > 1 ? String(b.qty) : '' }); n++; } }
+    else { const rows = parseText(b.t); if (b.qty > 1) rows.forEach(r => { if (!r.h && !r.qty) r.qty = String(b.qty); }); n += addRows(rows, { quiet: true }); }
   }
   pendingDue = ''; C.basket = []; saveCfg(); commit(); snd('add'); notifyAdded(newNames(b4));
   toast(`اعتُمد ${n} من الطلبات`);
@@ -1502,6 +1508,8 @@ async function openAdd(startCat) {
       <div class="row"><button class="btn" id="ad_p">📋 لصق قائمة</button><button class="btn pri" id="ad_ok">اعتماد</button></div>`;
     const body = $('#ad_body', sh), inp = $('#ad_q', sh);
     let selOpen = true;
+    const numQ = q => { const n = parseInt(q, 10); return String(q || '').trim() === '' ? 1 : (isFinite(n) && String(n) === String(q).trim() ? n : 0); };
+    const qchip = (label, q, idAttr, rmAttr, on) => `<span class="qchip${on ? ' on' : ''}" ${idAttr}>${q ? `<button data-qm="1" aria-label="أنقص">−</button><b>${q}</b><button data-qp="1" aria-label="زد">＋</button>` : ''}<span class="qn">${label}</span><button class="qx" ${rmAttr} aria-label="حذف">✕</button></span>`;
     const bpush = o => { if (addDue) o.due = addDue; C.basket.push(o); };
     const drawDue = () => { $('#ad_due', sh).innerHTML = `<div class="chips scroll" style="padding:8px 0 0"><span class="note" style="align-self:center">📅 متى؟</span><button class="chip${addDue ? ' on' : ''}" data-due="1">${addDue ? esc(dueLabel(addDue)) : 'الآن'} ▾</button><button class="chip" data-defs="1">⭐ أضف الأساسيات</button></div>`; };
     const drawBy = () => {
@@ -1511,8 +1519,8 @@ async function openAdd(startCat) {
     const drawBk = () => {
       const bk = C.basket || [];
       const pl = pending();
-      $('#ad_bk', sh).innerHTML = (bk.length || pl.length) ? `<details class="sel" ${selOpen ? 'open' : ''}><summary>📋 كل المختار: <b>${bk.length + pl.length}</b>${bk.length ? ` <small>(منها ${bk.length} لم تُعتمد)</small>` : ''}</summary><div class="pchips" style="max-height:20vh;overflow:auto">${pl.map(i => `<button class="chip on" data-rl="${i.id}">${emojiOf(i)} ${esc(i.text)} ✕</button>`).join('')}</div>
-        ${bk.length ? `<div class="lbl">🧺 لم تُعتمد بعد (اضغط لحذف شيء)</div><div class="pchips">${bk.map((b, k) => `<button class="chip" data-rm="${k}">${b.k === 'e' ? ((entryOf(b.n) || {}).e || '') + ' ' + esc(b.n) + (b.size ? ' مقاس ' + esc(b.size) : '') : '✍️ ' + esc(b.t.split('\n').filter(Boolean).slice(0, 2).join('، '))}${b.due ? ' 📅 ' + esc(shortDate(b.due)) : ''} ✕</button>`).join('')}</div>` : ''}</details>` : '';
+      $('#ad_bk', sh).innerHTML = (bk.length || pl.length) ? `<details class="sel" ${selOpen ? 'open' : ''}><summary>📋 كل المختار: <b>${bk.length + pl.length}</b>${bk.length ? ` <small>(منها ${bk.length} لم تُعتمد)</small>` : ''}</summary><div class="pchips" style="max-height:20vh;overflow:auto">${pl.map(i => qchip(emojiOf(i) + ' ' + esc(i.text), numQ(i.qty), 'data-li="' + i.id + '"', 'data-rl="' + i.id + '"', true)).join('')}</div>
+        ${bk.length ? `<div class="lbl">🧺 لم تُعتمد بعد (＋ و − لتحديد العدد، و✕ للحذف)</div><div class="pchips">${bk.map((b, k) => qchip((b.k === 'e' ? ((entryOf(b.n) || {}).e || '') + ' ' + esc(b.n) + (b.size ? ' مقاس ' + esc(b.size) : '') : '✍️ ' + esc(b.t.split('\n').filter(Boolean).slice(0, 2).join('، '))) + (b.due ? ' 📅 ' + esc(shortDate(b.due)) : ''), b.qty || 1, 'data-bi="' + k + '"', 'data-rm="' + k + '"', false)).join('')}</div>` : ''}</details>` : '';
       const dt = $('#ad_bk details', sh); if (dt) dt.ontoggle = () => { selOpen = dt.open; };
       $('#ad_ok', sh).textContent = bk.length ? `اعتماد (${bk.length})` : 'اعتماد';
       $('#ad_ok', sh).style.opacity = bk.length ? 1 : .5;
@@ -1550,6 +1558,12 @@ async function openAdd(startCat) {
       if (t.dataset.defs) { const n = addDefaults(); toast(n ? `أُضيف ${n} من الأساسيات` : 'الأساسيات موجودة كلها في القائمة'); redraw(); return; }
       if (t.dataset.due) { const r = await pickDue(addDue); if (r !== null) { addDue = r; drawDue(); } return; }
       if (t.dataset.by !== undefined) { addBy = t.dataset.by; drawBy(); return; }
+      if (t.dataset.qm || t.dataset.qp) {
+        const qc = t.closest('.qchip'), d = t.dataset.qp ? 1 : -1;
+        if (qc.dataset.bi !== undefined) { const b = C.basket[+qc.dataset.bi]; b.qty = Math.max(1, (b.qty || 1) + d); snd('tick'); redraw(); }
+        else { const it = S.items.find(x => x.id === qc.dataset.li); if (it) { const n = Math.max(1, numQ(it.qty) + d); it.qty = n > 1 ? String(n) : ''; touch(it); commit(); snd('tick'); redraw(); } }
+        return;
+      }
       if (t.dataset.rl) { const it = S.items.find(x => x.id === t.dataset.rl); if (it) { it.deleted = true; touch(it); commit(); snd('remove'); redraw(); } return; }
       if (t.dataset.rm !== undefined) { C.basket.splice(+t.dataset.rm, 1); snd('remove'); redraw(); return; }
       if (t.dataset.cat) { mode = 'cat'; cat = t.dataset.cat; redraw(); sh.scrollTop = 0; return; }
