@@ -725,14 +725,14 @@ const myName = () => C.name || 'أحدهم';
 async function ntfySend(title, message, tags) {
   if (!C.ntfy) return false;
   try {
-    const r = await fetch('https://ntfy.sh/', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ topic: C.ntfy, title, message, tags: tags || ['shopping_cart'], priority: 4 }) });
+    const r = await fetch('https://ntfy.sh/', { method: 'POST', headers: { 'Content-Type': 'application/json' }, keepalive: true, body: JSON.stringify({ topic: C.ntfy, title, message, tags: tags || ['shopping_cart'], priority: 4 }) });
     return r.ok;
   } catch { return false; }
 }
 let ntfyQ = [], ntfyT = null;
 function notifyAdded(names) {
   if (!C.ntfy || C.ntfyOn === false || !names.length) return;
-  ntfyQ.push(...names); clearTimeout(ntfyT); ntfyT = setTimeout(flushNotify, 20000);
+  ntfyQ.push(...names); clearTimeout(ntfyT); ntfyT = setTimeout(flushNotify, 3000);
 }
 function flushNotify() {
   clearTimeout(ntfyT); if (!ntfyQ.length) return;
@@ -741,6 +741,7 @@ function flushNotify() {
   ntfySend(`🛒 ${myName()}: أُضيف ${q.length === 1 ? 'صنف' : q.length + ' أصناف'}`, shown);
 }
 window.addEventListener('pagehide', flushNotify);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flushNotify(); });
 const itemIds = () => new Set(S.items.map(i => i.id));
 const newNames = before => S.items.filter(i => !before.has(i.id) && !i.deleted).map(i => i.text);
 function addFromText(txt) { const b4 = itemIds(); const n = addRows(parseText(txt)); commit(); if (n) { snd('add'); notifyAdded(newNames(b4)); } return n; }
