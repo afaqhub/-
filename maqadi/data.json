@@ -5,43 +5,43 @@
    "id": "sec:البان_وعصائر",
    "name": "ألبان وعصائر",
    "order": 2,
-   "updated": 1797081261370
+   "updated": 1797172177895
   },
   {
    "id": "sec:افطار_وحبوب",
    "name": "إفطار وحبوب",
    "order": 8,
-   "updated": 1797081261371
+   "updated": 1797172177896
   },
   {
    "id": "sec:مخبوزات_وخبز",
    "name": "مخبوزات وخبز",
    "order": 7,
-   "updated": 1797081261371
+   "updated": 1797172177896
   },
   {
    "id": "sec:معلبات",
    "name": "معلبات",
    "order": 9,
-   "updated": 1797081261371
+   "updated": 1797172177897
   },
   {
    "id": "sec:مشروبات",
    "name": "مشروبات",
    "order": 15,
-   "updated": 1797081261371
+   "updated": 1797172177897
   },
   {
    "id": "sec:بهارات_وتوابل",
    "name": "بهارات وتوابل",
    "order": 12,
-   "updated": 1797081261372
+   "updated": 1797172177897
   },
   {
    "id": "sec:خضار_وفواكه",
    "name": "خضار وفواكه",
    "order": 1,
-   "updated": 1797081261372
+   "updated": 1797172177897
   },
   {
    "id": "sec:ارز_ومواد_جافه",
@@ -88,11 +88,12 @@
    "note": "",
    "sec": "sec:البان_وعصائر",
    "tags": [],
-   "status": "done",
-   "created": 1797081261370,
-   "updated": 1797082235299,
+   "status": "pending",
+   "created": 1797172177895,
+   "updated": 1797172177895,
    "from": "",
-   "deleted": true
+   "by": "",
+   "due": ""
   },
   {
    "id": "seed:today-2026-12-12:زبادي",
@@ -101,11 +102,12 @@
    "note": "",
    "sec": "sec:البان_وعصائر",
    "tags": [],
-   "status": "done",
-   "created": 1797081261370,
-   "updated": 1797082235299,
+   "status": "pending",
+   "created": 1797172177895,
+   "updated": 1797172177895,
    "from": "",
-   "deleted": true
+   "by": "",
+   "due": ""
   },
   {
    "id": "seed:today-2026-12-12:زبده",
@@ -114,11 +116,12 @@
    "note": "",
    "sec": "sec:البان_وعصائر",
    "tags": [],
-   "status": "done",
-   "created": 1797081261370,
-   "updated": 1797082235299,
+   "status": "pending",
+   "created": 1797172177895,
+   "updated": 1797172177895,
    "from": "",
-   "deleted": true
+   "by": "",
+   "due": ""
   },
   {
    "id": "seed:today-2026-12-12:كريمه_طبخ",
@@ -127,11 +130,12 @@
    "note": "",
    "sec": "sec:البان_وعصائر",
    "tags": [],
-   "status": "done",
-   "created": 1797081261370,
-   "updated": 1797082235299,
+   "status": "pending",
+   "created": 1797172177895,
+   "updated": 1797172177895,
    "from": "",
-   "deleted": true
+   "by": "",
+   "due": ""
   },
   {
    "id": "seed:today-2026-12-12:عسل",
@@ -140,11 +144,12 @@
    "note": "يُفضل أصلي",
    "sec": "sec:افطار_وحبوب",
    "tags": [],
-   "status": "done",
-   "created": 1797081261371,
-   "updated": 1797082235299,
+   "status": "pending",
+   "created": 1797172177896,
+   "updated": 1797172177896,
    "from": "",
-   "deleted": true
+   "by": "",
+   "due": ""
   },
   {
    "id": "seed:today-2026-12-12:خبز_صامولي_ابيض_صغير",
@@ -153,11 +158,12 @@
    "note": "",
    "sec": "sec:مخبوزات_وخبز",
    "tags": [],
-   "status": "done",
-   "created": 1797081261371,
-   "updated": 1797082235299,
+   "status": "pending",
+   "created": 1797172177896,
+   "updated": 1797172177896,
    "from": "",
-   "deleted": true
+   "by": "",
+   "due": ""
   },
   {
    "id": "seed:today-2026-12-12:علب_حليب_سعوديه_ساده",
@@ -166,25 +172,26 @@
    "note": "",
    "sec": "sec:البان_وعصائر",
    "tags": [],
-   "status": "done",
-   "created": 1797081261371,
-   "updated": 1797082235299,
+   "status": "pending",
+   "created": 1797172177896,
+   "updated": 1797172177896,
    "from": "",
-   "deleted": true
+   "by": "",
+   "due": ""
   },
   {
    "id": "seed:today-2026-12-12:كورنفلكس_بالاوريو",
    "text": "كورنفلكس بالأوريو",
    "qty": "",
-   "note": "لا يوجد في المزرعة",
+   "note": "",
    "sec": "sec:افطار_وحبوب",
    "tags": [],
    "status": "pending",
-   "created": 1797081261371,
-   "updated": 1797103699074,
-   "from": "2026-12-12",
-   "due": "",
-   "by": ""
+   "created": 1797172177897,
+   "updated": 1797172177897,
+   "from": "",
+   "by": "",
+   "due": ""
   },
   {
    "id": "seed:today-2026-12-12:تونه",
@@ -193,11 +200,12 @@
    "note": "",
    "sec": "sec:معلبات",
    "tags": [],
-   "status": "done",
-   "created": 1797081261371,
-   "updated": 1797082235299,
+   "status": "pending",
+   "created": 1797172177897,
+   "updated": 1797172177897,
    "from": "",
-   "deleted": true
+   "by": "",
+   "due": ""
   },
   {
    "id": "seed:today-2026-12-12:كولا",
@@ -206,11 +214,12 @@
    "note": "",
    "sec": "sec:مشروبات",
    "tags": [],
-   "status": "done",
-   "created": 1797081261371,
-   "updated": 1797082235299,
+   "status": "pending",
+   "created": 1797172177897,
+   "updated": 1797172177897,
    "from": "",
-   "deleted": true
+   "by": "",
+   "due": ""
   },
   {
    "id": "seed:today-2026-12-12:ماجي",
@@ -219,11 +228,12 @@
    "note": "",
    "sec": "sec:بهارات_وتوابل",
    "tags": [],
-   "status": "done",
-   "created": 1797081261372,
-   "updated": 1797082235299,
+   "status": "pending",
+   "created": 1797172177897,
+   "updated": 1797172177897,
    "from": "",
-   "deleted": true
+   "by": "",
+   "due": ""
   },
   {
    "id": "seed:today-2026-12-12:خيار",
@@ -232,11 +242,12 @@
    "note": "",
    "sec": "sec:خضار_وفواكه",
    "tags": [],
-   "status": "done",
-   "created": 1797081261372,
-   "updated": 1797082235299,
+   "status": "pending",
+   "created": 1797172177897,
+   "updated": 1797172177897,
    "from": "",
-   "deleted": true
+   "by": "",
+   "due": ""
   },
   {
    "id": "seed:today-2026-12-12:طماطم",
@@ -245,11 +256,12 @@
    "note": "",
    "sec": "sec:خضار_وفواكه",
    "tags": [],
-   "status": "done",
-   "created": 1797081261372,
-   "updated": 1797082235299,
+   "status": "pending",
+   "created": 1797172177897,
+   "updated": 1797172177897,
    "from": "",
-   "deleted": true
+   "by": "",
+   "due": ""
   },
   {
    "id": "seed:today-2026-12-12:باذنجان",
@@ -258,11 +270,12 @@
    "note": "",
    "sec": "sec:خضار_وفواكه",
    "tags": [],
-   "status": "done",
-   "created": 1797081261372,
-   "updated": 1797082235299,
+   "status": "pending",
+   "created": 1797172177897,
+   "updated": 1797172177897,
    "from": "",
-   "deleted": true
+   "by": "",
+   "due": ""
   },
   {
    "id": "seed:today-2026-12-12:كوسا",
@@ -271,11 +284,12 @@
    "note": "",
    "sec": "sec:خضار_وفواكه",
    "tags": [],
-   "status": "done",
-   "created": 1797081261372,
-   "updated": 1797082235299,
+   "status": "pending",
+   "created": 1797172177897,
+   "updated": 1797172177897,
    "from": "",
-   "deleted": true
+   "by": "",
+   "due": ""
   },
   {
    "id": "seed:today-2026-12-12:كزبره",
@@ -284,11 +298,12 @@
    "note": "",
    "sec": "sec:خضار_وفواكه",
    "tags": [],
-   "status": "done",
-   "created": 1797081261372,
-   "updated": 1797082235299,
+   "status": "pending",
+   "created": 1797172177897,
+   "updated": 1797172177897,
    "from": "",
-   "deleted": true
+   "by": "",
+   "due": ""
   },
   {
    "id": "seed:today-2026-12-12:بقدونس",
@@ -297,11 +312,12 @@
    "note": "",
    "sec": "sec:خضار_وفواكه",
    "tags": [],
-   "status": "done",
-   "created": 1797081261372,
-   "updated": 1797082235299,
+   "status": "pending",
+   "created": 1797172177897,
+   "updated": 1797172177897,
    "from": "",
-   "deleted": true
+   "by": "",
+   "due": ""
   },
   {
    "id": "seed:today-2026-12-12:بصل",
@@ -310,11 +326,12 @@
    "note": "",
    "sec": "sec:خضار_وفواكه",
    "tags": [],
-   "status": "done",
-   "created": 1797081261372,
-   "updated": 1797082235299,
+   "status": "pending",
+   "created": 1797172177897,
+   "updated": 1797172177897,
    "from": "",
-   "deleted": true
+   "by": "",
+   "due": ""
   },
   {
    "id": "seed:today-2026-12-12:تفاح",
@@ -323,11 +340,12 @@
    "note": "",
    "sec": "sec:خضار_وفواكه",
    "tags": [],
-   "status": "done",
-   "created": 1797081261372,
-   "updated": 1797082235299,
+   "status": "pending",
+   "created": 1797172177897,
+   "updated": 1797172177897,
    "from": "",
-   "deleted": true
+   "by": "",
+   "due": ""
   },
   {
    "id": "seed:today-2026-12-12:موز",
@@ -336,11 +354,12 @@
    "note": "",
    "sec": "sec:خضار_وفواكه",
    "tags": [],
-   "status": "done",
-   "created": 1797081261372,
-   "updated": 1797082235299,
+   "status": "pending",
+   "created": 1797172177897,
+   "updated": 1797172177897,
    "from": "",
-   "deleted": true
+   "by": "",
+   "due": ""
   },
   {
    "id": "seed:today-2026-12-12:فلفل_رومي",
@@ -349,11 +368,12 @@
    "note": "",
    "sec": "sec:خضار_وفواكه",
    "tags": [],
-   "status": "done",
-   "created": 1797081261372,
-   "updated": 1797082235299,
+   "status": "pending",
+   "created": 1797172177897,
+   "updated": 1797172177897,
    "from": "",
-   "deleted": true
+   "by": "",
+   "due": ""
   },
   {
    "id": "seed:today-2026-12-12:ليمون",
@@ -362,11 +382,12 @@
    "note": "",
    "sec": "sec:خضار_وفواكه",
    "tags": [],
-   "status": "done",
-   "created": 1797081261372,
-   "updated": 1797082235299,
+   "status": "pending",
+   "created": 1797172177897,
+   "updated": 1797172177897,
    "from": "",
-   "deleted": true
+   "by": "",
+   "due": ""
   },
   {
    "id": "seed:today-2026-12-12:جزر",
@@ -375,11 +396,54 @@
    "note": "",
    "sec": "sec:خضار_وفواكه",
    "tags": [],
-   "status": "done",
-   "created": 1797081261372,
-   "updated": 1797082235299,
+   "status": "pending",
+   "created": 1797172177897,
+   "updated": 1797172177897,
    "from": "",
-   "deleted": true
+   "by": "",
+   "due": ""
+  },
+  {
+   "id": "mxm09yqhppcu4k",
+   "text": "حليب",
+   "qty": "",
+   "note": "",
+   "sec": "sec:البان_وعصائر",
+   "tags": [],
+   "status": "pending",
+   "created": 1797176147993,
+   "updated": 1797176147993,
+   "from": "",
+   "by": "",
+   "due": ""
+  },
+  {
+   "id": "mxm09yqiqksxx1",
+   "text": "لبن",
+   "qty": "",
+   "note": "",
+   "sec": "sec:البان_وعصائر",
+   "tags": [],
+   "status": "pending",
+   "created": 1797176147994,
+   "updated": 1797176147994,
+   "from": "",
+   "by": "",
+   "due": ""
+  },
+  {
+   "id": "mxm0arlkz59wql",
+   "text": "لبنة",
+   "qty": "",
+   "note": "",
+   "sec": "sec:البان_وعصائر",
+   "tags": [],
+   "status": "pending",
+   "created": 1797176185400,
+   "updated": 1797176185400,
+   "from": "",
+   "by": "",
+   "due": ""
   },
   {
    "id": "mxkfru84dtvfkz",
@@ -1219,47 +1283,47 @@
   {
    "id": "def:خيار",
    "n": "خيار",
-   "updated": 1797157195428
+   "updated": 1797172177898
   },
   {
    "id": "def:طماطم",
    "n": "طماطم",
-   "updated": 1797157195428
+   "updated": 1797172177898
   },
   {
    "id": "def:جزر",
    "n": "جزر",
-   "updated": 1797157195428
+   "updated": 1797172177898
   },
   {
    "id": "def:بصل",
    "n": "بصل",
-   "updated": 1797157195428
+   "updated": 1797172177898
   },
   {
    "id": "def:حليب",
    "n": "حليب",
-   "updated": 1797157195428
+   "updated": 1797172177898
   },
   {
    "id": "def:لبن",
    "n": "لبن",
-   "updated": 1797157195428
+   "updated": 1797172177898
   },
   {
    "id": "def:زبادي",
    "n": "زبادي",
-   "updated": 1797157195428
+   "updated": 1797172177898
   },
   {
    "id": "def:تفاح",
    "n": "تفاح",
-   "updated": 1797157195428
+   "updated": 1797172177898
   },
   {
    "id": "def:موز",
    "n": "موز",
-   "updated": 1797157195428
+   "updated": 1797172177898
   },
   {
    "id": "def:خبز_صامولي",
@@ -1272,6 +1336,7 @@
  "seeds": [
   "today-2026-12-12",
   "defaults-v1",
+  "defadd:first",
   "defadd:mxkgd38i7v0vmg"
  ],
  "users": [
