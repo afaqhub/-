@@ -1817,6 +1817,7 @@ async function openSettings() {
       <div class="two"><div><label>مسار الملف</label><input class="ltr" id="s_p" value="${esc(C.path)}" autocapitalize="off"></div>
         <div><label>الفرع (اختياري)</label><input class="ltr" id="s_b" value="${esc(C.branch)}" placeholder="main" autocapitalize="off"></div></div>
       <label>الرمز</label><input class="ltr" type="password" id="s_t" value="${esc(C.token)}" placeholder="github_pat_…" autocomplete="off">
+      <div class="row" style="margin-top:6px"><button class="btn small" id="s_eye">👁 إظهار الرمز</button><button class="btn small" id="s_cpt">📋 نسخ الرمز</button></div>
       <div id="s_m"></div>
       <div class="row"><button class="btn pri" id="s_save">حفظ ومزامنة</button></div>
       <button class="btn block" id="s_link">${ic('link')} نسخ رابط إعداد لجهاز آخر</button>
@@ -1846,6 +1847,8 @@ async function openSettings() {
       if (!C.ntfy) return toast('أنشئ قناة أولًا أو ألصق اسمها');
       toast((await ntfySend('🔔 تجربة من مقاضي', `تنبيه تجريبي من ${myName()}`)) ? 'أُرسل التنبيه، انظر جوالك' : 'تعذّر الإرسال، تحقق من الاتصال');
     };
+    $('#s_eye', sh).onclick = e => { const i = $('#s_t', sh); const show = i.type === 'password'; i.type = show ? 'text' : 'password'; e.target.textContent = show ? '🙈 إخفاء الرمز' : '👁 إظهار الرمز'; };
+    $('#s_cpt', sh).onclick = async () => { const v = $('#s_t', sh).value.trim(); if (!v) return toast('لا رمز محفوظ على هذا الجهاز'); toast((await copyText(v)) ? 'نُسخ الرمز. أرسله لزوجتك وحدها' : 'تعذّر النسخ'); };
     $('#s_snd', sh).onchange = e => { C.sound = e.target.checked; saveCfg(); if (C.sound) snd('check'); };
     $('#s_t1', sh).onclick = () => snd('check');
     $('#s_t2', sh).onclick = () => snd('fanfare');
