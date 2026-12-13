@@ -174,10 +174,11 @@
    "tags": [],
    "status": "pending",
    "created": 1797172177896,
-   "updated": 1797172177896,
+   "updated": 1797179327886,
    "from": "",
    "by": "",
-   "due": ""
+   "due": "",
+   "deleted": true
   },
   {
    "id": "seed:today-2026-12-12:كورنفلكس_بالاوريو",
