@@ -799,6 +799,20 @@
    "from": "",
    "by": "ام خالد",
    "due": ""
+  },
+  {
+   "id": "mxlqhwv7hvae2k",
+   "text": "بطاطس",
+   "qty": "",
+   "note": "",
+   "sec": "sec:خضار_وفواكه",
+   "tags": [],
+   "status": "pending",
+   "created": 1797159722659,
+   "updated": 1797159722659,
+   "from": "",
+   "by": "ام خالد",
+   "due": ""
   }
  ],
  "trips": [
