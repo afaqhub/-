@@ -879,10 +879,11 @@
    "tags": [],
    "status": "pending",
    "created": 1797160754842,
-   "updated": 1797160754842,
+   "updated": 1797160807324,
    "from": "",
    "by": "أبو خالد",
-   "due": ""
+   "due": "",
+   "deleted": true
   },
   {
    "id": "mxlr41ayzubko1",
@@ -893,10 +894,11 @@
    "tags": [],
    "status": "pending",
    "created": 1797160754842,
-   "updated": 1797160754842,
+   "updated": 1797160807324,
    "from": "",
    "by": "أبو خالد",
-   "due": ""
+   "due": "",
+   "deleted": true
   },
   {
    "id": "mxlr41aymxawia",
@@ -907,10 +909,11 @@
    "tags": [],
    "status": "pending",
    "created": 1797160754842,
-   "updated": 1797160754842,
+   "updated": 1797160807324,
    "from": "",
    "by": "أبو خالد",
-   "due": ""
+   "due": "",
+   "deleted": true
   }
  ],
  "trips": [
