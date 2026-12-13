@@ -405,6 +405,48 @@
    "due": ""
   },
   {
+   "id": "mxm09yqhppcu4k",
+   "text": "حليب",
+   "qty": "",
+   "note": "",
+   "sec": "sec:البان_وعصائر",
+   "tags": [],
+   "status": "pending",
+   "created": 1797176147993,
+   "updated": 1797176147993,
+   "from": "",
+   "by": "",
+   "due": ""
+  },
+  {
+   "id": "mxm09yqiqksxx1",
+   "text": "لبن",
+   "qty": "",
+   "note": "",
+   "sec": "sec:البان_وعصائر",
+   "tags": [],
+   "status": "pending",
+   "created": 1797176147994,
+   "updated": 1797176147994,
+   "from": "",
+   "by": "",
+   "due": ""
+  },
+  {
+   "id": "mxm0arlkz59wql",
+   "text": "لبنة",
+   "qty": "",
+   "note": "",
+   "sec": "sec:البان_وعصائر",
+   "tags": [],
+   "status": "pending",
+   "created": 1797176185400,
+   "updated": 1797176185400,
+   "from": "",
+   "by": "",
+   "due": ""
+  },
+  {
    "id": "mxkfru84dtvfkz",
    "text": "عصير",
    "qty": "",
@@ -973,48 +1015,6 @@
    "from": "",
    "by": "ام خالد",
    "due": ""
-  },
-  {
-   "id": "mxm09yqhppcu4k",
-   "text": "حليب",
-   "qty": "",
-   "note": "",
-   "sec": "sec:البان_وعصائر",
-   "tags": [],
-   "status": "pending",
-   "created": 1797176147993,
-   "updated": 1797176147993,
-   "from": "",
-   "by": "",
-   "due": ""
-  },
-  {
-   "id": "mxm09yqiqksxx1",
-   "text": "لبن",
-   "qty": "",
-   "note": "",
-   "sec": "sec:البان_وعصائر",
-   "tags": [],
-   "status": "pending",
-   "created": 1797176147994,
-   "updated": 1797176147994,
-   "from": "",
-   "by": "",
-   "due": ""
-  },
-  {
-   "id": "mxm0arlkz59wql",
-   "text": "لبنة",
-   "qty": "",
-   "note": "",
-   "sec": "sec:البان_وعصائر",
-   "tags": [],
-   "status": "pending",
-   "created": 1797176185400,
-   "updated": 1797176185400,
-   "from": "",
-   "by": "",
-   "due": ""
   }
  ],
  "trips": [
@@ -1374,8 +1374,8 @@
    "id": "pn:زبده",
    "n": "زبدة",
    "st": "ok",
-   "qt": "",
-   "updated": 1
+   "qt": "ربع قالب",
+   "updated": 1797186390208
   },
   {
    "id": "pn:خبز",
@@ -1565,8 +1565,8 @@
  "seeds": [
   "today-2026-12-12",
   "defaults-v1",
-  "defadd:mxkgd38i7v0vmg",
   "defadd:first",
+  "defadd:mxkgd38i7v0vmg",
   "pantry-v1"
  ],
  "users": [
