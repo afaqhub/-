@@ -425,6 +425,51 @@
    "deleted": true
   },
   {
+   "id": "mxm09yqhppcu4k",
+   "text": "حليب",
+   "qty": "",
+   "note": "",
+   "sec": "sec:البان_وعصائر",
+   "tags": [],
+   "status": "pending",
+   "created": 1797176147993,
+   "updated": 1797262253202,
+   "from": "",
+   "by": "",
+   "due": "",
+   "deleted": true
+  },
+  {
+   "id": "mxm09yqiqksxx1",
+   "text": "لبن",
+   "qty": "",
+   "note": "",
+   "sec": "sec:البان_وعصائر",
+   "tags": [],
+   "status": "pending",
+   "created": 1797176147994,
+   "updated": 1797262253202,
+   "from": "",
+   "by": "",
+   "due": "",
+   "deleted": true
+  },
+  {
+   "id": "mxm0arlkz59wql",
+   "text": "لبنة",
+   "qty": "",
+   "note": "",
+   "sec": "sec:البان_وعصائر",
+   "tags": [],
+   "status": "pending",
+   "created": 1797176185400,
+   "updated": 1797262253202,
+   "from": "",
+   "by": "",
+   "due": "",
+   "deleted": true
+  },
+  {
    "id": "mxkfru84dtvfkz",
    "text": "عصير",
    "qty": "",
@@ -996,49 +1041,18 @@
    "due": ""
   },
   {
-   "id": "mxm09yqhppcu4k",
-   "text": "حليب",
+   "id": "mxnfz8dqrbts1b",
+   "text": "حليب طازج",
    "qty": "",
    "note": "",
    "sec": "sec:البان_وعصائر",
    "tags": [],
    "status": "pending",
-   "created": 1797176147993,
-   "updated": 1797262253202,
+   "created": 1797262987310,
+   "updated": 1797262987310,
    "from": "",
    "by": "",
-   "due": "",
-   "deleted": true
-  },
-  {
-   "id": "mxm09yqiqksxx1",
-   "text": "لبن",
-   "qty": "",
-   "note": "",
-   "sec": "sec:البان_وعصائر",
-   "tags": [],
-   "status": "pending",
-   "created": 1797176147994,
-   "updated": 1797262253202,
-   "from": "",
-   "by": "",
-   "due": "",
-   "deleted": true
-  },
-  {
-   "id": "mxm0arlkz59wql",
-   "text": "لبنة",
-   "qty": "",
-   "note": "",
-   "sec": "sec:البان_وعصائر",
-   "tags": [],
-   "status": "pending",
-   "created": 1797176185400,
-   "updated": 1797262253202,
-   "from": "",
-   "by": "",
-   "due": "",
-   "deleted": true
+   "due": ""
   }
  ],
  "trips": [
@@ -1589,8 +1603,8 @@
  "seeds": [
   "today-2026-12-12",
   "defaults-v1",
-  "defadd:mxkgd38i7v0vmg",
   "defadd:first",
+  "defadd:mxkgd38i7v0vmg",
   "pantry-v1"
  ],
  "users": [
