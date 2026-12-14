@@ -1073,9 +1073,9 @@
    "note": "",
    "sec": "sec:مجمدات",
    "tags": [],
-   "status": "pending",
+   "status": "done",
    "created": 1797263000813,
-   "updated": 1797263000813,
+   "updated": 1797267440705,
    "from": "",
    "by": "",
    "due": ""
@@ -1643,7 +1643,7 @@
    "n": "دجاج",
    "st": "ok",
    "qt": "",
-   "updated": 1
+   "updated": 1797267440708
   },
   {
    "id": "pn:لحم",
