@@ -65,7 +65,7 @@ async function newPage(browser, vp, base, opts = {}) {
       Object.defineProperty(window, 'localStorage', { get() { throw new Error('storage blocked'); } });
     });
   }
-  if (opts.init) await ctx.addInitScript(opts.init);
+  if (opts.init) await ctx.addInitScript(opts.init, opts.initArg);
   const page = await ctx.newPage();
   const log = { errors: [], external: [], requests: 0 };
   page.on('console', (m) => { if (m.type() === 'error') log.errors.push(m.text()); });
@@ -329,7 +329,7 @@ async function seeDemoThrough(page) {
       dir: document.documentElement.dir, lang: document.documentElement.lang,
       digits: !/[0-9]/.test(document.body.innerText)
     }));
-    ok(info.zones === 3 && info.tiles === 32 && !!(await page.$('.gd-banner')), `${name}: ثلاث مناطق و٣٢ نشاطاً وبطاقة «بستاني» مستقلة`);
+    ok(info.zones === 3 && info.tiles === 44 && !!(await page.$('.gd-banner')), `${name}: ثلاث مناطق و٤٤ نشاطاً وبطاقة «بستاني» مستقلة`);
     ok(info.sleeping === 0, `${name}: كل الألعاب متاحة (لا أيقونات نائمة)`);
     const fontOk = await page.evaluate(async () => {
       const r = await Promise.all(['400', '700', '800'].map((w) => document.fonts.load(w + ' 20px Tajawal', 'بستان')));
@@ -521,9 +521,10 @@ async function seeDemoThrough(page) {
 
   /* ───── الألعاب الأربع الجديدة: جلسة كاملة آلياً ───── */
   if (!QUICK) {
-    const NAMES = { feed: 'أطعم الحيوان', hide: 'أين يختبئ؟', vanish: 'من اختفى؟', order: 'رتّب الأحجام', habitat: 'من يعيش هنا؟', tracing: 'ارسم الطريق', shadows: 'لعبة الظلال', more: 'أين الأكثر؟', odd: 'أين المختلف؟', memory: 'بطاقات الذاكرة', fruits: 'سلة الفواكه', letters: 'صيد الحروف', mirror: 'مرآة الأشكال', pattern: 'صانعة الأنماط', firstsound: 'أول صوت', bridge: 'جسر الروابط', missing: 'ماذا ينقص الصورة؟', water: 'اسقِ الزهرة', maze: 'ساعد الأرنب', treasure: 'الكنز الدافئ', mimic: 'قلّد حركتي', kitchen: 'مطبخ الصغار', pizza: 'صانع البيتزا', cake: 'مخبز الكعك', juice: 'محل العصير', carwash: 'مغسلة السيارات' };
+    const NAMES = { feed: 'أطعم الحيوان', hide: 'أين يختبئ؟', vanish: 'من اختفى؟', order: 'رتّب الأحجام', habitat: 'من يعيش هنا؟', tracing: 'ارسم الطريق', shadows: 'لعبة الظلال', more: 'أين الأكثر؟', odd: 'أين المختلف؟', memory: 'بطاقات الذاكرة', fruits: 'سلة الفواكه', letters: 'صيد الحروف', mirror: 'مرآة الأشكال', pattern: 'صانعة الأنماط', firstsound: 'أول صوت', bridge: 'جسر الروابط', missing: 'ماذا ينقص الصورة؟', water: 'اسقِ الزهرة', maze: 'ساعد الأرنب', treasure: 'الكنز الدافئ', mimic: 'قلّد حركتي', kitchen: 'مطبخ الصغار', pizza: 'صانع البيتزا', cake: 'مخبز الكعك', juice: 'محل العصير', carwash: 'مغسلة السيارات', clean: 'نظيف ولامع', dig: 'الحفّارة والشاحنة', room: 'رتّب غرفتي', dress: 'ألبس حسب الطقس', blocks: 'برج المكعبات', belt: 'مصنع الألوان', steps: 'خطوة خطوة', words: 'مصنع الكلمات', paint: 'مزج الألوان', bus: 'حافلة الأعداد', lab: 'يطفو أم يغوص؟', clock: 'ساعة اليوم' };
+    const EXPECT_ROUNDS = { firstsound: 8, bridge: 8, mimic: 8, kitchen: 3, pizza: 3, cake: 3, juice: 3, carwash: 3, clean: 3, dig: 3, room: 3, dress: 5, blocks: 3, belt: 4, steps: 6, words: 6, paint: 4, bus: 6, lab: 6, clock: 6 };
     for (const vpName of (process.env.FAST ? ['جوال-عمودي', 'آيباد-أفقي'] : ['جوال-عمودي', 'آيباد-أفقي', 'جوال-أفقي', 'آيباد-عمودي'])) {
-      for (const g of Object.keys(NAMES)) {
+      for (const g of Object.keys(NAMES).filter((k) => !process.env.GAMES || process.env.GAMES.split(',').includes(k))) {
         section(`جلسة كاملة آلياً — ${NAMES[g]} — ${vpName}`);
         const vp = VIEWPORTS[vpName];
         const page = await newPage(browser, vp, base);
@@ -531,7 +532,7 @@ async function seeDemoThrough(page) {
         await page.evaluate((g) => Bustan.session.start(g, { x: 200, y: 200 }), g);
         await page.waitForSelector('.game-screen');
         const total = await page.evaluate(() => document.querySelectorAll('.bulb').length);
-        ok(total === (g === 'firstsound' || g === 'bridge' || g === 'mimic' ? 8 : (g === 'kitchen' || g === 'pizza' || g === 'cake' || g === 'juice' || g === 'carwash') ? 3 : 10), 'عدد المصابيح ' + total);
+        ok(total === (EXPECT_ROUNDS[g] || 10), 'عدد المصابيح ' + total);
         const gBefore = await page.evaluate(() => Bustan.storage.data().garden.length);
         let checked = false, sawHand = false; const t0 = Date.now();
         while (Date.now() - t0 < 240000) {
@@ -816,7 +817,7 @@ async function seeDemoThrough(page) {
     const vp = VIEWPORTS['جوال-عمودي'];
     const page = await newPage(browser, vp, base, { init: () => localStorage.setItem('bustan.progress', JSON.stringify({ schemaVersion: 3, welcomed: true, games: {}, settings: { soundOn: true }, days: {}, lock: { soloOpenDate: '' }, demoSeen: { kitchen: 1, pizza: 1, cake: 1, juice: 1, carwash: 1 }, garden: [], gallery: [] })) });
     await open(page, base, '?ts=3');
-    const bad = await page.evaluate(() => { const K = Bustan.kart, bad = [], args = { pepper: ['r', 'y', 'g'], slicePepper: ['r', 'y'], egg: [0, 1], knob: [0, 1] }; Object.keys(K.raw).forEach((n) => (args[n] || [undefined]).forEach((a) => { try { const d = new DOMParser().parseFromString(K.art(n, a), 'image/svg+xml'); if (d.querySelector('parsererror')) bad.push(n); } catch (e) { bad.push(n + ' ' + e.message); } })); return bad; });
+    const bad = await page.evaluate(() => { const K = Bustan.kart, bad = [], args = { pepper: ['r', 'y', 'g'], slicePepper: ['r', 'y'], egg: [0, 1], knob: [0, 1], fcBall: ['#E8434F', '#3D8BFD'], fcCube: ['#E8434F', '#3D8BFD'], fcCone: ['#E8434F', '#3D8BFD'], fcBin: ['#E8434F', '#3D8BFD'], pnDrop: ['r', 'y', 'b', 'w'], pnCard: ['#8E44AD'], pnBrush: ['#8E44AD'], lbIc: ['ball', 'stone', 'boat', 'key'] }; Object.keys(K.raw).forEach((n) => (args[n] || [undefined]).forEach((a) => { try { const d = new DOMParser().parseFromString(K.art(n, a), 'image/svg+xml'); if (d.querySelector('parsererror')) bad.push(n); } catch (e) { bad.push(n + ' ' + e.message); } })); return bad; });
     ok(bad.length === 0, 'كل رسوم المطبخ SVG سليمة' + (bad.length ? ' — ' + bad.join(',') : ''));
     for (const g of ['kitchen', 'pizza', 'cake', 'juice', 'carwash']) {
       await page.evaluate((g) => Bustan.session.start(g, { x: 200, y: 200 }), g);
@@ -830,6 +831,36 @@ async function seeDemoThrough(page) {
     }
     ok(page.__log.errors.length === 0, 'لا أخطاء console في ألعاب الطبخ' + (page.__log.errors.length ? ' — ' + page.__log.errors[0] : ''));
     await page.close();
+  }
+
+  /* ───── الألعاب الاثنتا عشرة الجديدة (حياتي اليومية + تفكير): البدء، الرسوم، الأزرار، الأخطاء ───── */
+  section('الألعاب الجديدة: البدء وسلامة الرسوم وحجم المقابض');
+  {
+    const NEW = { clean: 3, dig: 3, room: 3, dress: 5, blocks: 3, belt: 4, steps: 6, words: 6, paint: 4, bus: 6, lab: 6, clock: 6 };
+    for (const vpName of ['جوال-عمودي', 'آيباد-أفقي']) {
+      const vp = VIEWPORTS[vpName];
+      const seen = {}; Object.keys(NEW).forEach((g) => { seen[g] = 1; });
+      const page = await newPage(browser, vp, base, { init: (seen) => localStorage.setItem('bustan.progress', JSON.stringify({ schemaVersion: 3, welcomed: true, games: {}, settings: { soundOn: true }, days: {}, lock: { soloOpenDate: '' }, demoSeen: seen, garden: [], gallery: [] })), initArg: seen });
+      await open(page, base, '?ts=3');
+      for (const g of Object.keys(NEW)) {
+        await page.evaluate((g) => Bustan.session.start(g, { x: 200, y: 200 }), g);
+        await page.waitForSelector('.kt-stage .kt-canvas', { timeout: 12000 });
+        await page.waitForTimeout(2600);
+        const info = await page.evaluate(() => {
+          const chips = [...document.querySelectorAll('.kt-chip')].filter((e) => { const r = e.getBoundingClientRect(); return r.width > 0 && getComputedStyle(e).visibility !== 'hidden'; });
+          const small = chips.filter((e) => { const r = e.getBoundingClientRect(); return Math.min(r.width, r.height) < 60; }).length;
+          const svgs = [...document.querySelectorAll('.kt-stage svg')];
+          return { bulbs: document.querySelectorAll('.bulb').length, steps: document.querySelectorAll('.kt-sd').length, canvas: !!document.querySelector('.kt-canvas'), person: !!document.querySelector('.kt-person'), chips: chips.length, small, svgs: svgs.length };
+        });
+        ok(info.bulbs === NEW[g] && info.canvas && !info.person && info.steps >= 1 && info.svgs >= 1, `${g} (${vpName}): ${NEW[g]} جولات ولوحة عمل وشريط خطوات ورسوم SVG`);
+        ok(info.small === 0, `${g} (${vpName}): مقابض الصور في الصينية ≥ ٦٠px (${info.chips} قطعة)`);
+        await checkScreen(page, vp, g + ' / ' + vpName);
+        await page.evaluate(() => { const c = document.querySelector('.home-btn'); if (c) c.click(); });
+        await page.waitForTimeout(500);
+      }
+      ok(page.__log.errors.length === 0, `لا أخطاء console في الألعاب الجديدة (${vpName})` + (page.__log.errors.length ? ' — ' + page.__log.errors[0] : ''));
+      await page.close();
+    }
   }
 
   /* ───── ١٦) PWA دون إنترنت ───── */

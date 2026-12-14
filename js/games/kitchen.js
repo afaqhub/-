@@ -31,7 +31,7 @@
   K.scene = function (ctx, cls) {
     KA.ensureDefs();
     var stage = ctx.stage;
-    stage.classList.add('g-stage', 'kt-stage', cls);
+    stage.classList.add.apply(stage.classList, ['g-stage', 'kt-stage'].concat(String(cls || '').split(/\s+/).filter(Boolean)));
     var S = { ctx: ctx, stage: stage, errors: 0, cur: null, state: {}, demo: false, tasks: 0, loops: [] };
     S.strip = h('div', { class: 'kt-strip' });
     S.cust = h('div', { class: 'kt-cust' });

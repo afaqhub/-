@@ -35,7 +35,7 @@
   var T0 = { p: 1, b: 1, w: null };
   var THEMES = [T0, { p: 0.8, b: 0.8, w: null }, { p: 1.25, b: 1.2, w: null }, { p: 1, b: 0.7, w: 'triangle' }, { p: 1.12, b: 1.4, w: 'triangle' }, { p: 0.9, b: 1.1, w: 'sine' }, { p: 1.4, b: 0.9, w: 'sine' }, { p: 0.72, b: 1.3, w: 'square' }, { p: 1.18, b: 0.6, w: null }, { p: 0.95, b: 1.6, w: 'triangle' }];
   var th = T0;
-  var ORDER = ['train', 'mirror', 'pattern', 'firstsound', 'bridge', 'fruits', 'letters', 'memory', 'shadows', 'more', 'odd', 'tracing', 'feed', 'hide', 'vanish', 'order', 'habitat', 'missing', 'water', 'maze', 'workshop', 'coloring', 'drawing', 'garden', 'gallery', 'kitchen', 'pizza', 'cake', 'carwash', 'juice'];
+  var ORDER = ['train', 'mirror', 'pattern', 'firstsound', 'bridge', 'fruits', 'letters', 'memory', 'shadows', 'more', 'odd', 'tracing', 'feed', 'hide', 'vanish', 'order', 'habitat', 'missing', 'water', 'maze', 'workshop', 'coloring', 'drawing', 'garden', 'gallery', 'kitchen', 'pizza', 'cake', 'carwash', 'juice', 'clean', 'dig', 'room', 'dress', 'blocks', 'belt', 'steps', 'words', 'paint', 'bus', 'lab', 'clock'];
 
   // نغمة: تردد، بداية، مدة، شدة، نوع الموجة، تردد نهائي اختياري (انزلاق)
   function tone(c, f, at, dur, vol, type, f2) {
@@ -170,6 +170,15 @@
     beep: function (c, t) { tone(c, 660, t, 0.12, 0.04, 'triangle'); tone(c, 660, t + 0.18, 0.12, 0.04, 'triangle'); },
     brush: function (c, t) { noise(c, t, 0.12, 0.03, 3800, 2200, 0.9); },
     scrub: function (c, t) { noise(c, t, 0.14, 0.03, 2200, 3400, 0.8); },
+    /* ألعاب الحياة والتفكير: نقرات وسقطات وصرير ناعمة، بلا أي لحن */
+    tick: [function (c, t) { click(c, t, 980, 0.04); }, function (c, t) { click(c, t, 840, 0.04); }],
+    thud: [function (c, t) { tone(c, jit(150), t, 0.12, 0.09, 'sine', 70); noise(c, t, 0.05, 0.04, 600, 300, 1); }, function (c, t) { tone(c, jit(180), t, 0.11, 0.09, 'sine', 80); }],
+    bump: function (c, t) { tone(c, jit(170), t, 0.14, 0.07, 'sine', 95); noise(c, t, 0.05, 0.025, 800, 400, 1); },
+    scoop: [function (c, t) { noise(c, t, 0.5, 0.05, 1800, 500, 0.6); }, function (c, t) { noise(c, t, 0.45, 0.05, 1400, 420, 0.6); noise(c, t + 0.1, 0.3, 0.03, 2600, 900, 0.8); }],
+    dump: [function (c, t) { noise(c, t, 0.7, 0.055, 1300, 600, 0.5); noise(c, t + 0.1, 0.5, 0.03, 2400, 1000, 0.7); }, function (c, t) { noise(c, t, 0.6, 0.055, 1700, 700, 0.5); }],
+    ratchet: function (c, t) { for (var i = 0; i < 5; i++) click(c, t + i * 0.05, 1500 + i * 60, 0.03); },
+    zip: [function (c, t) { noise(c, t, 0.22, 0.04, 800, 3200, 0.7); }, function (c, t) { noise(c, t, 0.2, 0.04, 3000, 900, 0.7); }],
+    gulp: function (c, t) { bloop(c, t, 260, 140, 0.07, 0.13); bloop(c, t + 0.16, 230, 120, 0.06, 0.12); },
     lullaby: [function (c, t) { noise(c, t, 1.4, 0.03, 600, 300, 0.6); }, function (c, t) { noise(c, t, 1.6, 0.028, 500, 250, 0.5); }]
   };
   var lastVar = {};
@@ -213,7 +222,7 @@
       var none = { stop: function () { }, set: function () { } };
       if (!enabled()) return none;
       var c = ensure(); if (!c) return none;
-      var P = { pour: [1500, 0.8, 0.034, 7, 0.5], boil: [420, 0.7, 0.03, 5, 0.9], stir: [900, 0.6, 0.026, 2.6, 0.7], whisk: [2400, 1.2, 0.026, 13, 0.85], sizzle: [6200, 1.4, 0.018, 18, 0.9], fire: [260, 0.6, 0.03, 3, 0.5], spray: [3200, 0.6, 0.04, 22, 0.35], engine: [140, 1.4, 0.05, 9, 0.7], blend: [700, 1.1, 0.045, 31, 0.6], wind: [450, 0.5, 0.035, 0.7, 0.8], dryer: [1900, 0.5, 0.03, 40, 0.25] }[name];
+      var P = { pour: [1500, 0.8, 0.034, 7, 0.5], boil: [420, 0.7, 0.03, 5, 0.9], stir: [900, 0.6, 0.026, 2.6, 0.7], whisk: [2400, 1.2, 0.026, 13, 0.85], sizzle: [6200, 1.4, 0.018, 18, 0.9], fire: [260, 0.6, 0.03, 3, 0.5], spray: [3200, 0.6, 0.04, 22, 0.35], engine: [140, 1.4, 0.05, 9, 0.7], blend: [700, 1.1, 0.045, 31, 0.6], wind: [450, 0.5, 0.035, 0.7, 0.8], dryer: [1900, 0.5, 0.03, 40, 0.25], rain: [3600, 0.5, 0.022, 11, 0.5], belt: [170, 0.9, 0.03, 6, 0.6], sand: [1700, 0.7, 0.032, 4, 0.7], bath: [1100, 0.7, 0.03, 3, 0.5] }[name];
       if (!P) return none;
       try {
         var s = c.createBufferSource(), flt = c.createBiquadFilter(), g = c.createGain(), lfo = c.createOscillator(), lg = c.createGain();
