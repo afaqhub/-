@@ -90,10 +90,11 @@
    "tags": [],
    "status": "pending",
    "created": 1797172177895,
-   "updated": 1797172177895,
+   "updated": 1797262253202,
    "from": "",
    "by": "",
-   "due": ""
+   "due": "",
+   "deleted": true
   },
   {
    "id": "seed:today-2026-12-12:زبادي",
@@ -104,10 +105,11 @@
    "tags": [],
    "status": "pending",
    "created": 1797172177895,
-   "updated": 1797172177895,
+   "updated": 1797262253202,
    "from": "",
    "by": "",
-   "due": ""
+   "due": "",
+   "deleted": true
   },
   {
    "id": "seed:today-2026-12-12:زبده",
@@ -118,10 +120,11 @@
    "tags": [],
    "status": "pending",
    "created": 1797172177895,
-   "updated": 1797172177895,
+   "updated": 1797262253202,
    "from": "",
    "by": "",
-   "due": ""
+   "due": "",
+   "deleted": true
   },
   {
    "id": "seed:today-2026-12-12:كريمه_طبخ",
@@ -132,10 +135,11 @@
    "tags": [],
    "status": "pending",
    "created": 1797172177895,
-   "updated": 1797172177895,
+   "updated": 1797262253202,
    "from": "",
    "by": "",
-   "due": ""
+   "due": "",
+   "deleted": true
   },
   {
    "id": "seed:today-2026-12-12:عسل",
@@ -160,10 +164,11 @@
    "tags": [],
    "status": "pending",
    "created": 1797172177896,
-   "updated": 1797172177896,
+   "updated": 1797262253202,
    "from": "",
    "by": "",
-   "due": ""
+   "due": "",
+   "deleted": true
   },
   {
    "id": "seed:today-2026-12-12:علب_حليب_سعوديه_ساده",
@@ -203,10 +208,11 @@
    "tags": [],
    "status": "pending",
    "created": 1797172177897,
-   "updated": 1797172177897,
+   "updated": 1797262253202,
    "from": "",
    "by": "",
-   "due": ""
+   "due": "",
+   "deleted": true
   },
   {
    "id": "seed:today-2026-12-12:كولا",
@@ -217,10 +223,11 @@
    "tags": [],
    "status": "pending",
    "created": 1797172177897,
-   "updated": 1797172177897,
+   "updated": 1797262253202,
    "from": "",
    "by": "",
-   "due": ""
+   "due": "",
+   "deleted": true
   },
   {
    "id": "seed:today-2026-12-12:ماجي",
@@ -231,10 +238,11 @@
    "tags": [],
    "status": "pending",
    "created": 1797172177897,
-   "updated": 1797172177897,
+   "updated": 1797262253202,
    "from": "",
    "by": "",
-   "due": ""
+   "due": "",
+   "deleted": true
   },
   {
    "id": "seed:today-2026-12-12:خيار",
@@ -245,10 +253,11 @@
    "tags": [],
    "status": "pending",
    "created": 1797172177897,
-   "updated": 1797186240899,
+   "updated": 1797262253202,
    "from": "",
    "by": "",
-   "due": ""
+   "due": "",
+   "deleted": true
   },
   {
    "id": "seed:today-2026-12-12:طماطم",
@@ -259,10 +268,11 @@
    "tags": [],
    "status": "pending",
    "created": 1797172177897,
-   "updated": 1797186241441,
+   "updated": 1797262253202,
    "from": "",
    "by": "",
-   "due": ""
+   "due": "",
+   "deleted": true
   },
   {
    "id": "seed:today-2026-12-12:باذنجان",
@@ -273,10 +283,11 @@
    "tags": [],
    "status": "pending",
    "created": 1797172177897,
-   "updated": 1797186240431,
+   "updated": 1797262253202,
    "from": "",
    "by": "",
-   "due": ""
+   "due": "",
+   "deleted": true
   },
   {
    "id": "seed:today-2026-12-12:كوسا",
@@ -287,10 +298,11 @@
    "tags": [],
    "status": "pending",
    "created": 1797172177897,
-   "updated": 1797172177897,
+   "updated": 1797262253202,
    "from": "",
    "by": "",
-   "due": ""
+   "due": "",
+   "deleted": true
   },
   {
    "id": "seed:today-2026-12-12:كزبره",
@@ -301,10 +313,11 @@
    "tags": [],
    "status": "pending",
    "created": 1797172177897,
-   "updated": 1797172177897,
+   "updated": 1797262253202,
    "from": "",
    "by": "",
-   "due": ""
+   "due": "",
+   "deleted": true
   },
   {
    "id": "seed:today-2026-12-12:بقدونس",
@@ -315,10 +328,11 @@
    "tags": [],
    "status": "pending",
    "created": 1797172177897,
-   "updated": 1797172177897,
+   "updated": 1797262253202,
    "from": "",
    "by": "",
-   "due": ""
+   "due": "",
+   "deleted": true
   },
   {
    "id": "seed:today-2026-12-12:بصل",
@@ -329,10 +343,11 @@
    "tags": [],
    "status": "pending",
    "created": 1797172177897,
-   "updated": 1797172177897,
+   "updated": 1797262253202,
    "from": "",
    "by": "",
-   "due": ""
+   "due": "",
+   "deleted": true
   },
   {
    "id": "seed:today-2026-12-12:تفاح",
@@ -343,10 +358,11 @@
    "tags": [],
    "status": "pending",
    "created": 1797172177897,
-   "updated": 1797172177897,
+   "updated": 1797262253202,
    "from": "",
    "by": "",
-   "due": ""
+   "due": "",
+   "deleted": true
   },
   {
    "id": "seed:today-2026-12-12:موز",
@@ -357,10 +373,11 @@
    "tags": [],
    "status": "pending",
    "created": 1797172177897,
-   "updated": 1797172177897,
+   "updated": 1797262253202,
    "from": "",
    "by": "",
-   "due": ""
+   "due": "",
+   "deleted": true
   },
   {
    "id": "seed:today-2026-12-12:فلفل_رومي",
@@ -371,10 +388,11 @@
    "tags": [],
    "status": "pending",
    "created": 1797172177897,
-   "updated": 1797172177897,
+   "updated": 1797262253202,
    "from": "",
    "by": "",
-   "due": ""
+   "due": "",
+   "deleted": true
   },
   {
    "id": "seed:today-2026-12-12:ليمون",
@@ -385,10 +403,11 @@
    "tags": [],
    "status": "pending",
    "created": 1797172177897,
-   "updated": 1797172177897,
+   "updated": 1797262253202,
    "from": "",
    "by": "",
-   "due": ""
+   "due": "",
+   "deleted": true
   },
   {
    "id": "seed:today-2026-12-12:جزر",
@@ -399,52 +418,11 @@
    "tags": [],
    "status": "pending",
    "created": 1797172177897,
-   "updated": 1797172177897,
+   "updated": 1797262253202,
    "from": "",
    "by": "",
-   "due": ""
-  },
-  {
-   "id": "mxm09yqhppcu4k",
-   "text": "حليب",
-   "qty": "",
-   "note": "",
-   "sec": "sec:البان_وعصائر",
-   "tags": [],
-   "status": "pending",
-   "created": 1797176147993,
-   "updated": 1797176147993,
-   "from": "",
-   "by": "",
-   "due": ""
-  },
-  {
-   "id": "mxm09yqiqksxx1",
-   "text": "لبن",
-   "qty": "",
-   "note": "",
-   "sec": "sec:البان_وعصائر",
-   "tags": [],
-   "status": "pending",
-   "created": 1797176147994,
-   "updated": 1797186536453,
-   "from": "",
-   "by": "",
-   "due": ""
-  },
-  {
-   "id": "mxm0arlkz59wql",
-   "text": "لبنة",
-   "qty": "",
-   "note": "",
-   "sec": "sec:البان_وعصائر",
-   "tags": [],
-   "status": "pending",
-   "created": 1797176185400,
-   "updated": 1797176185400,
-   "from": "",
-   "by": "",
-   "due": ""
+   "due": "",
+   "deleted": true
   },
   {
    "id": "mxkfru84dtvfkz",
@@ -878,10 +856,11 @@
    "tags": [],
    "status": "pending",
    "created": 1797157212613,
-   "updated": 1797179314963,
+   "updated": 1797262253202,
    "from": "",
    "by": "ام خالد",
-   "due": ""
+   "due": "",
+   "deleted": true
   },
   {
    "id": "mxlqhwv7hvae2k",
@@ -1015,6 +994,51 @@
    "from": "",
    "by": "ام خالد",
    "due": ""
+  },
+  {
+   "id": "mxm09yqhppcu4k",
+   "text": "حليب",
+   "qty": "",
+   "note": "",
+   "sec": "sec:البان_وعصائر",
+   "tags": [],
+   "status": "pending",
+   "created": 1797176147993,
+   "updated": 1797262253202,
+   "from": "",
+   "by": "",
+   "due": "",
+   "deleted": true
+  },
+  {
+   "id": "mxm09yqiqksxx1",
+   "text": "لبن",
+   "qty": "",
+   "note": "",
+   "sec": "sec:البان_وعصائر",
+   "tags": [],
+   "status": "pending",
+   "created": 1797176147994,
+   "updated": 1797262253202,
+   "from": "",
+   "by": "",
+   "due": "",
+   "deleted": true
+  },
+  {
+   "id": "mxm0arlkz59wql",
+   "text": "لبنة",
+   "qty": "",
+   "note": "",
+   "sec": "sec:البان_وعصائر",
+   "tags": [],
+   "status": "pending",
+   "created": 1797176185400,
+   "updated": 1797262253202,
+   "from": "",
+   "by": "",
+   "due": "",
+   "deleted": true
   }
  ],
  "trips": [
@@ -1565,8 +1589,8 @@
  "seeds": [
   "today-2026-12-12",
   "defaults-v1",
-  "defadd:first",
   "defadd:mxkgd38i7v0vmg",
+  "defadd:first",
   "pantry-v1"
  ],
  "users": [
