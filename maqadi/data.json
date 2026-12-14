@@ -1087,9 +1087,9 @@
    "note": "",
    "sec": "sec:مخبوزات_وخبز",
    "tags": [],
-   "status": "pending",
+   "status": "done",
    "created": 1797263013989,
-   "updated": 1797263013989,
+   "updated": 1797266668010,
    "from": "",
    "by": "",
    "due": ""
@@ -1538,7 +1538,7 @@
    "n": "خبز",
    "st": "ok",
    "qt": "",
-   "updated": 1
+   "updated": 1797266668012
   },
   {
    "id": "pn:رز",
