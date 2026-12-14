@@ -84,6 +84,12 @@
    "name": "سناك وحلويات",
    "order": 16,
    "updated": 1797263076955
+  },
+  {
+   "id": "sec:زيوت_وصلصات",
+   "name": "زيوت وصلصات",
+   "order": 11,
+   "updated": 1797263160958
   }
  ],
  "items": [
@@ -1126,6 +1132,34 @@
    "status": "pending",
    "created": 1797263076955,
    "updated": 1797263076955,
+   "from": "",
+   "by": "",
+   "due": ""
+  },
+  {
+   "id": "mxng2ydah69fd7",
+   "text": "صلصة بيتزا",
+   "qty": "",
+   "note": "",
+   "sec": "sec:زيوت_وصلصات",
+   "tags": [],
+   "status": "pending",
+   "created": 1797263160958,
+   "updated": 1797263160958,
+   "from": "",
+   "by": "",
+   "due": ""
+  },
+  {
+   "id": "mxng2ydbicbudl",
+   "text": "زيتون اسود شرائح",
+   "qty": "",
+   "note": "",
+   "sec": "sec:زيوت_وصلصات",
+   "tags": [],
+   "status": "pending",
+   "created": 1797263160959,
+   "updated": 1797263160959,
    "from": "",
    "by": "",
    "due": ""
