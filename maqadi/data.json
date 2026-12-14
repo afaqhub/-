@@ -1053,6 +1053,20 @@
    "from": "",
    "by": "",
    "due": ""
+  },
+  {
+   "id": "mxnfzistvia5um",
+   "text": "صدور دجاج مجمدة",
+   "qty": "",
+   "note": "",
+   "sec": "sec:مجمدات",
+   "tags": [],
+   "status": "pending",
+   "created": 1797263000813,
+   "updated": 1797263000813,
+   "from": "",
+   "by": "",
+   "due": ""
   }
  ],
  "trips": [
