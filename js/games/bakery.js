@@ -81,19 +81,23 @@
     var pin = follow(S, st, art('rollingPin'), 36, 0, 0); pin.move(st.getBoundingClientRect().left + st.getBoundingClientRect().width * .5, st.getBoundingClientRect().top + st.getBoundingClientRect().height * .22);
     P.el.style.left = '50%'; P.el.style.top = (40 / 0.75) + '%'; P.el.style.width = '56%'; P.el.style.opacity = '0'; st.appendChild(P.el);
     K.popIn(dough); K.popIn(pin.el);
-    var rub, loop;
+    var rub, zoneEl = h('div', { class: 'kt-rollzone', style: { position: 'absolute', inset: 0, zIndex: 12, touchAction: 'none' } });
+    st.appendChild(zoneEl); pin.el.style.zIndex = 31;
     await S.task({ name: 'roll',
       hint: function (t) { return S.hint.rub(t, dough); },
       solve: async function (finish) { for (var i = 1; i <= 8; i++) { prog(i / 8); await S.sleep(120); } rub.finish(); },
       setup: function (t) {
-        rub = K.bindRub(S, dough, {
-          need: 2.8, sound: 'scrub',
+        rub = K.bindRub(S, zoneEl, {
+          need: 2.8, sound: 'scrub', zone: function () { return dough.getBoundingClientRect(); },
           onStart: function (e) { pin.move(e.clientX, e.clientY); },
           onMove: function (x, y, f, d, auto) { if (!auto) pin.move(x, y); prog(f); },
           onDone: function () { prog(1); if (B.audio) B.audio.play('sparkle'); S.sleep(500).then(t.finish); }
         });
+        // الفرّادة تتبع الإصبع أينما لمس الطاولة حتى لو خرج عن العجين
+        zoneEl.addEventListener('pointermove', function (e) { if (e.buttons || e.pressure > 0) pin.move(e.clientX, e.clientY); });
       }
     });
+    zoneEl.remove();
     function prog(f) {
       dough.style.transform = 'scale(' + (1 + f * 0.35) + ',' + (1 + f * 0.12) + ')'; dough.style.opacity = String(1 - smooth(f, 0.45, 0.85));
       P.el.style.opacity = String(smooth(f, 0.4, 0.9)); P.el.style.transform = 'scale(' + (0.62 + 0.38 * f) + ')';
@@ -139,6 +143,7 @@
     function put(k, x, y) {
       if (!(need[k] > 0)) return false;
       need[k]--; placed++; P.addTopping(k, x, y); if (B.audio) B.audio.play('plop');
+      if (need[k] <= 0) chips.forEach(function (c) { if (c._k === k) { c.style.pointerEvents = 'none'; UI.anim(c, [{ opacity: 1, transform: 'scale(1)' }, { opacity: 0, transform: 'scale(.6)' }], { dur: 420, delay: 250, fill: 'forwards' }); } });   // اكتمل هذا المكوّن: يختفي من الصينية فلا يلتبس على الطفل
       var nd = nds[k].shift(); if (nd) { nd.classList.add('got'); UI.anim(nd, [{ transform: 'scale(1)' }, { transform: 'scale(1.3)' }, { transform: 'scale(1)' }], { dur: 420, easing: UI.SPRING, fill: 'none' }); }
       if (placed >= total && S.cur) { var t = S.cur; S.sleep(600).then(function () { t.finish(); }); }
       return true;
@@ -200,6 +205,7 @@
       setup: function (t) {
         K.bindDrag(S, item, { drop: function (el, x, y) { if (!K.hit(win, x, y, 30)) return false; el.style.transform = ''; enter(); return true; }, tap: function () { enter(); } });
         win.addEventListener('pointerdown', function () { t.touch(); if (phase === 2) take(); });
+        st.addEventListener('pointerdown', function () { if (phase === 2) { t.touch(); take(); } });   // بعد النضج تكفي لمسة في أي مكان من الفرن
       }
     });
     item.style.transition = '';
@@ -267,7 +273,7 @@
     st2.appendChild(K.it(null, art('board'), 50, 47, 86, 'bare'));
     P.el.style.left = '50%'; P.el.style.top = (42 / 0.75) + '%'; P.el.style.width = '56%'; P.el.style.transition = ''; P.el.style.zIndex = ''; st2.appendChild(P.el);
     await go(function () { return ST.slice(S, { st: st2, P: P, n: [1, 2, 2, 3, 3][L - 1] }); });
-    await go(function () { return ST.deliver(S, { el: P.el }); });
+    await go(function () { return ST.deliver(S, { el: P.el, bite: '#E8543A' }); });
     S.allDone(); await C.leave();
   }
   K.make('pizza', { cls: 'kt-pizza', sleeper: 'rabbit', demoSteps: 3, round: async function (S, L, i, demo) { await pizzaRound(S, demo ? 1 : L); } });
@@ -278,10 +284,10 @@
     var id = 'ckc' + (++cakeId), C = {};
     var svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 200" class="ck-svg" aria-hidden="true"><defs><clipPath id="' + id + '"><ellipse cx="120" cy="90" rx="90" ry="26"/></clipPath></defs>' + KA.sh(120, 190, 100, 9, 0.2) +
       KA.E(120, 152, 102, 28, '#F2F4FA', KA.S('#C9D2E6', 1.6)) +
-      KA.P('M30 90V146C30 166 76 176 120 176C164 176 210 166 210 146V90Z', KA.U('sponge'), KA.S('#C98F3E', 1.6)) +
+      '<g class="food">' + KA.P('M30 90V146C30 166 76 176 120 176C164 176 210 166 210 146V90Z', KA.U('sponge'), KA.S('#C98F3E', 1.6)) +
       KA.P('M30 118C30 138 76 148 120 148C164 148 210 138 210 118', '', KA.S('#FFFFFF', 12, ' opacity=".75"')) +
       KA.E(120, 90, 90, 26, '#F4D58E', KA.S('#C98F3E', 1.4)) + KA.E(120, 88, 80, 20, '#F8E3A8', ' opacity=".6"') +
-      '<g clip-path="url(#' + id + ')"><g class="ck-frost"></g></g><ellipse class="ck-ff" cx="120" cy="90" rx="90" ry="26" fill="#F59AC0" opacity="0"/><path class="ck-drip" d="M30 90C30 104 40 104 44 94C48 108 62 110 66 96C72 112 86 114 90 98C96 114 112 116 116 100C122 116 136 116 142 100C148 114 162 112 166 98C172 110 184 108 188 94C192 104 210 104 210 90" fill="#F59AC0" opacity="0"/><g class="ck-top"></g></svg>';
+      '<g clip-path="url(#' + id + ')"><g class="ck-frost"></g></g><ellipse class="ck-ff" cx="120" cy="90" rx="90" ry="26" fill="#F59AC0" opacity="0"/><path class="ck-drip" d="M30 90C30 104 40 104 44 94C48 108 62 110 66 96C72 112 86 114 90 98C96 114 112 116 116 100C122 116 136 116 142 100C148 114 162 112 166 98C172 110 184 108 188 94C192 104 210 104 210 90" fill="#F59AC0" opacity="0"/><g class="ck-top"></g></g></svg>';
     C.el = h('div', { class: 'kt-pz', html: svg });
     var q = function (c) { return C.el.querySelector(c); };
     C.color = '#F59AC0';
@@ -390,7 +396,7 @@
     });
     var extras = kit.shuffle(CAKETOP.filter(function (k) { return k !== top; })).slice(0, [0, 0, 1, 1, 2][L - 1]);
     await go(function () { return ST.decorate(S, { st: st2, C: cake, kind: top, n: n, extra: extras }); });
-    await go(function () { return ST.deliver(S, { el: cake.el }); });
+    await go(function () { return ST.deliver(S, { el: cake.el, bite: color }); });
     S.allDone(); await C0.leave();
   }
   K.make('cake', { cls: 'kt-cake', sleeper: 'cat', demoSteps: 3, round: async function (S, L, i, demo) { await cakeRound(S, demo ? 1 : L); } });

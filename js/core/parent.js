@@ -389,19 +389,19 @@
   /* ═════════ كلمة مرور الوالدين + لوحة أرقام ═════════ */
   function hashPin(code) { return sha('bustan-parent:' + code); }
   /* لوحة أرقام كبيرة: check(code) تُرجع وعداً بـ true/false؛ عند الصحة onOk(code) */
-  function askPin(title, check, onOk) {
+  function askPin(title, check, onOk, onCancel) {
     var P = B.S.pin, code = '';
     var dots = h('div', { class: 'pin-dots' }, [0, 1, 2, 3].map(function () { return h('i'); }));
     var note = h('div', { class: 'pin-note', text: '' });
     var lay = h('div', { class: 'pin-overlay', role: 'dialog' });
     function paint() { dots.childNodes.forEach(function (d, i) { d.className = i < code.length ? 'on' : ''; }); }
-    function shut() { lay.remove(); }
+    function shut(ok) { lay.remove(); if (ok !== true && onCancel) onCancel(); }
     function press(d) {
       if (code.length >= 4) return;
       code += d; paint(); if (B.audio) B.audio.play('pick');
       if (code.length === 4) {
         Promise.resolve(check(code)).then(function (ok) {
-          if (ok) { var c = code; shut(); onOk(c); }
+          if (ok) { var c = code; shut(true); onOk(c); }
           else { note.textContent = P.bad; UI.anim(dots, [{ transform: 'translateX(0)' }, { transform: 'translateX(-12px)' }, { transform: 'translateX(12px)' }, { transform: 'translateX(0)' }], { dur: 350 }); code = ''; setTimeout(paint, 250); }
         });
       }
@@ -410,7 +410,7 @@
     [1, 2, 3, 4, 5, 6, 7, 8, 9].forEach(function (n) { var b = h('button', { class: 'pin-key', type: 'button', text: UI.num(n) }); b.addEventListener('click', function () { press(String(n)); }); keys.appendChild(b); });
     var del = h('button', { class: 'pin-key alt', type: 'button', text: '⌫', 'aria-label': 'حذف' }); del.addEventListener('click', function () { code = code.slice(0, -1); paint(); });
     var zero = h('button', { class: 'pin-key', type: 'button', text: UI.num(0) }); zero.addEventListener('click', function () { press('0'); });
-    var x = h('button', { class: 'pin-key alt', type: 'button', text: '✕', 'aria-label': B.S.buttons.close }); x.addEventListener('click', shut);
+    var x = h('button', { class: 'pin-key alt', type: 'button', text: '✕', 'aria-label': B.S.buttons.close }); x.addEventListener('click', function () { shut(false); });
     keys.appendChild(x); keys.appendChild(zero); keys.appendChild(del);
     lay.appendChild(h('div', { class: 'pin-card' }, h('h2', { text: title }), dots, note, keys));
     document.body.appendChild(lay);
@@ -460,7 +460,6 @@
     restLay = h('div', { class: 'rest-overlay', role: 'dialog' }, h('div', { class: 'rest-card' }, bearSleep, h('h2', { text: Tm.restTitle }), h('p', { text: Tm.restText }), zone));
     document.body.appendChild(restLay);
     function parentFlow() {
-      zone.innerHTML = '';
       var pin = B.storage.data().settings.pin;
       function choices() {
         zone.innerHTML = '';
@@ -469,8 +468,9 @@
         });
         var f = h('button', { class: 'rest-btn alt', type: 'button', text: Tm.fresh2 }); f.addEventListener('click', function () { fresh(); }); zone.appendChild(f);
       }
-      if (pin) { askPin(B.S.pin.enter, function (c) { return hashPin(c).then(function (x) { return x === pin; }); }, choices); return; }
+      if (pin) { askPin(B.S.pin.enter, function (c) { return hashPin(c).then(function (x) { return x === pin; }); }, choices, home); return; }   // الإغلاق بـ ✕ يُبقي زر «للوالدين» ليُفتح لوحة الرمز ثانيةً
       // بلا كلمة مرور: ضغط مطوّل ٣ ثوانٍ
+      zone.innerHTML = '';
       var hold = h('button', { class: 'rest-btn hold', type: 'button' }, h('b', { text: Tm.holdNote }), h('i', { class: 'pb-fill' }));
       var tm = null;
       // بوّابة الكبار: ضغط مطوّل ثم مسألة ضرب عشوائية (لا يحلّها طفل دون الثامنة غالبًا)؛ الخطأ يعيد من البداية بهدوء
@@ -492,7 +492,9 @@
       ['pointerup', 'pointerleave', 'pointercancel'].forEach(function (ev) { hold.addEventListener(ev, function () { clearTimeout(tm); hold.classList.remove('holding'); }); });
       zone.innerHTML = ''; zone.appendChild(hold);
     }
-    var pb = h('button', { class: 'rest-btn', type: 'button', text: Tm.parentBtn }); pb.addEventListener('click', parentFlow); zone.appendChild(pb);
+    var pb = h('button', { class: 'rest-btn', type: 'button', text: Tm.parentBtn }); pb.addEventListener('click', parentFlow);
+    function home() { zone.innerHTML = ''; zone.appendChild(pb); }
+    home();
   }
   function hideRest() { if (restLay) { restLay.remove(); restLay = null; } if (B.session && B.session.resume) { try { B.session.resume(); } catch (e) {} } }
   function extend(min) { var T = tdata(); T.extraMs += min * 60000; T.locked = false; warned = false; B.storage.save(); hideRest(); }

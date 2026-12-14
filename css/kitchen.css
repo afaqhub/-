@@ -202,3 +202,4 @@
 }
 @media (min-width: 900px) and (orientation: portrait) { .kt-cust { height: clamp(170px, 22vh, 300px); } }
 @media (prefers-reduced-motion: reduce) { .kt-ves *, .kt-flames *, .kt-steam *, .kt-pour::after, .kt-stream::after { animation: none !important; } }
+.kt-crumb { position: absolute; z-index: 9; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; pointer-events: none; box-shadow: 0 2px 2px rgba(0, 0, 0, .2); }

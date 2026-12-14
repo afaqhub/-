@@ -66,7 +66,7 @@
     bowl.el.style.left = '82%'; bowl.el.style.top = (57 / 0.75) + '%'; bowl.el.style.width = '34%'; sv.st.appendChild(bowl.el); K.popIn(bowl.el);
     await go(function () { return ST.ladle(S, { st: sv.st, pot: V, bowl: bowl, lx: 88, ly: 28, scoops: 2, color: '#EE9A2C' }); });
     pcs.forEach(function (n, i) { if (i < 3) bowl.addPiece(n, { s: .18, drop: false, arg: n === 'slicePepper' ? 'r' : undefined }); });
-    await go(function () { return ST.deliver(S, { el: bowl.el }); });
+    await go(function () { return ST.deliver(S, { el: bowl.el, bite: '#EE9A2C' }); });
     S.allDone(); await C.leave();
   }
 
@@ -91,7 +91,7 @@
     await go(function () { return ST.addPile(S, { st: st, vessel: bowl, pieces: pieces, x: 20, y: 60 }); });
     if (long) await go(function () { return ST.season(S, { st: st, vessel: bowl, sx: 86, sy: 18, n: 3 }); });
     await go(function () { return ST.stir(S, { st: st, vessel: bowl, tool: 'spoon', need: 3.0, toolW: 10 }); });
-    await go(function () { return ST.deliver(S, { el: bowl.el }); });
+    await go(function () { return ST.deliver(S, { el: bowl.el, bite: '#7CCB62' }); });
     S.allDone(); await C.leave();
   }
 
@@ -127,7 +127,7 @@
     await go(function () { return ST.moveTo(S, { el: omel, target: plate, scale: .78, onLand: function (el) { el.style.zIndex = 5; } }); });
     var dish = K.it(sv.st, art('dishOmelette'), 22, 62, 36, 'kt-hot kt-dish2');
     omel.remove(); plate.remove(); dish.style.zIndex = 20;
-    await go(function () { return ST.deliver(S, { el: dish }); });
+    await go(function () { return ST.deliver(S, { el: dish, bite: '#FFD046' }); });
     S.allDone(); await C.leave();
   }
   async function flipStep(S, omel) {

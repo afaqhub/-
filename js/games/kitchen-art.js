@@ -511,9 +511,9 @@
     return svg('0 0 220 140', strip(A.bowl('#CFEFC0')) + o);
   };
   A.dishOmelette = function () {
-    return svg('0 0 240 100', strip(A.plate()) +
+    return svg('0 0 240 100', strip(A.plate()) + '<g class="food">' +
       P('M54 56C52 34 96 28 138 32C182 36 196 54 172 66C144 78 76 78 54 56Z', '#FFD046', S('#E8A71A', 2)) + P('M60 52C80 40 120 38 150 42', '', S('#fff', 4, ' opacity=".5"')) +
-      P('M120 48C130 56 156 58 170 62', '', S('#E8A71A', 2.4, ' opacity=".6"')) + C(86, 52, 2.4, '#4FB04A') + C(112, 60, 2.4, '#4FB04A') + C(140, 46, 2.4, '#4FB04A') + C(158, 58, 2.4, '#4FB04A'));
+      P('M120 48C130 56 156 58 170 62', '', S('#E8A71A', 2.4, ' opacity=".6"')) + C(86, 52, 2.4, '#4FB04A') + C(112, 60, 2.4, '#4FB04A') + C(140, 46, 2.4, '#4FB04A') + C(158, 58, 2.4, '#4FB04A') + '</g>');
   };
   A.dishCake = function (frost, top) {
     var o = '', f = top || 'strawberry', pos = [[78, 56], [112, 62], [146, 56], [96, 74], [130, 74]];

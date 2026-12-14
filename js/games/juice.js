@@ -80,6 +80,7 @@
   function makeGlass() {
     var Gl = { level: 0, G: { vb: '0 0 100 150' } };
     Gl.el = h('div', { class: 'kt-ves jb-glass', html: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 150" class="kt-vsvg" aria-hidden="true">' + glassInner('#FFF', 0, false, null, 'g' + Math.round(Math.random() * 1e6)) + '</svg>' });
+    Gl.el._G = Gl;
     var r = Gl.el.querySelector('.gl'), f = Gl.el.querySelector('.gf');
     Gl.fill = function (v) { Gl.level = clamp(v, 0, 1); var y = 140 - 120 * Gl.level; r.setAttribute('y', y); r.setAttribute('height', 160 - y); f.setAttribute('cy', y); f.setAttribute('opacity', Gl.level > .02 ? '.55' : '0'); };
     Gl.setColor = function (c) { r.style.fill = c; };

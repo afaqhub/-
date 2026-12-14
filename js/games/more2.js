@@ -79,7 +79,7 @@
     var res = await ask(ctx, st, btns, foods.indexOf(pair[1]), demo, alive, setCur);
     if (!res) return;
     // الطعام يطير إلى الحيوان، وهو يأكله بسعادة
-    var from = kit.center(btns[foods.indexOf(pair[1])], ctx.stage), to = kit.center(an, ctx.stage);
+    var from = kit.center(btns[foods.indexOf(pair[1])], ctx.stage), to = kit.center(an, ctx.stage); to.y += (to.h || 0) * .12;   // إلى الفم لا إلى منتصف الوجه
     var fly = h('div', { class: 'fd-fly', style: { left: from.x - 36 + 'px', top: from.y - 36 + 'px' }, html: pic(pair[1]) });
     ctx.stage.appendChild(fly);
     btns.forEach(function (b, i) { if (i !== foods.indexOf(pair[1])) b.classList.add('faded'); });

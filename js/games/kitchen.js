@@ -213,26 +213,98 @@
       B.rig.express(C.rg, 'think', 1800);
     };
     C.look = function (el, ms) { B.rig.lookAt(C.rg, el, ms || 2000); };
-    /* الطبق يُوضع على حافة الشباك أمام الزبون، فيأكل منه لقمات ثم يفرح */
-    C.eat = async function (dish, snd) {
+    /* الطبق يُوضع على الشباك أمام الزبون ويبقى بحجمه؛ والزبون يأخذ لقمات من الطعام وحده إلى فمه، فينقص الطعام لا الطبق */
+    C.mouth = function () {
+      var r = C.person.getBoundingClientRect(), cr = S.cust.getBoundingClientRect();
+      return { x: r.left + r.width * .5 - cr.left, y: r.top + r.height * .66 - cr.top };
+    };
+    function crumb(color, from, to) {
+      var d = h('div', { class: 'kt-crumb' }); d.style.background = 'radial-gradient(circle at 35% 30%, #fff8 0 14%, ' + color + ' 16%)';
+      d.style.left = from.x + 'px'; d.style.top = from.y + 'px'; S.cust.appendChild(d);
+      var dx = to.x - from.x, dy = to.y - from.y;
+      return UI.anim(d, [{ transform: 'translate(0,0) scale(1)', opacity: 1 }, { transform: 'translate(' + dx * .5 + 'px,' + (dy * .5 - 26) + 'px) scale(1.05)', opacity: 1, offset: .5 }, { transform: 'translate(' + dx + 'px,' + dy + 'px) scale(.3)', opacity: .9 }], { dur: 460, easing: 'ease-in-out', fill: 'forwards' }).then(function () { d.remove(); });
+    }
+    function tween(ms, fn) {
+      return new Promise(function (res) {
+        var t0 = performance.now(), D = ms / (UI.ts || 1);
+        (function f(t) { var k = Math.min(1, (t - t0) / D); fn(k * k * (3 - 2 * k)); if (k < 1 && !S.dead) requestAnimationFrame(f); else res(); })(t0);
+      });
+    }
+    var biteId = 0;
+    /* يعيد {n, crumb, take(i)}: كيف ينقص الطعام في هذا الطبق دون أن يمسّ الطبق نفسه */
+    function biter(dish) {
+      var V = dish._V, G = dish._G, wedges = [].slice.call(dish.querySelectorAll('.kt-wedge'));
+      if (V) {
+        var L0 = V.level, ps = V.pieces.slice();
+        return { n: 3, crumb: true, take: function (i, n) {
+          var lo = Math.floor(i * ps.length / n), hi = i === n - 1 ? ps.length : Math.floor((i + 1) * ps.length / n);
+          ps.slice(lo, hi).forEach(function (p) { p.g.style.transition = 'opacity .4s'; p.g.style.opacity = '0'; });
+          var from = V.level, to = i === n - 1 ? 0 : L0 * (1 - (i + 1) / n);
+          return tween(420, function (k) { V.setLevel(from + (to - from) * k); });
+        } };
+      }
+      if (G) {
+        var g0 = G.level;
+        return { n: 4, crumb: false, take: function (i, n) {
+          var from = G.level, to = i === n - 1 ? 0 : g0 * (1 - (i + 1) / n);
+          return tween(520, function (k) { G.fill(from + (to - from) * k); });
+        } };
+      }
+      if (wedges.length) {
+        var n = Math.min(4, wedges.length), left = wedges.slice();
+        return { n: n, crumb: true, take: function (i, nn) {
+          var k = Math.ceil(left.length / (nn - i)), gone = left.splice(0, k);
+          gone.forEach(function (w) { w.style.transition = 'opacity .45s, transform .45s'; w.style.opacity = '0'; w.style.transform = (w.style.transform || '') + ' scale(.6)'; });
+          return Promise.resolve();
+        } };
+      }
+      var svg = dish.querySelector('svg'), foods = svg ? [].slice.call(svg.querySelectorAll('.food')) : [];
+      if (foods.length) {
+        var NS = 'http://www.w3.org/2000/svg', id = 'kb' + (++biteId), defs = svg.querySelector('defs');
+        if (!defs) { defs = document.createElementNS(NS, 'defs'); svg.insertBefore(defs, svg.firstChild); }
+        var m = document.createElementNS(NS, 'mask'); m.setAttribute('id', id); m.setAttribute('maskUnits', 'userSpaceOnUse');
+        ['x', 'y'].forEach(function (a) { m.setAttribute(a, -200); }); ['width', 'height'].forEach(function (a) { m.setAttribute(a, 800); });
+        m.innerHTML = '<rect x="-200" y="-200" width="800" height="800" fill="#fff"/>'; defs.appendChild(m);
+        foods.forEach(function (f) { f.setAttribute('mask', 'url(#' + id + ')'); });
+        var x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+        foods.forEach(function (f) { var b = f.getBBox(); x0 = Math.min(x0, b.x); y0 = Math.min(y0, b.y); x1 = Math.max(x1, b.x + b.width); y1 = Math.max(y1, b.y + b.height); });
+        var W = x1 - x0, H = y1 - y0, R = Math.max(W, H);
+        var spots = [[.86, .38, .27], [.14, .5, .27], [.5, .55, .66]];
+        return { n: 3, crumb: true, take: function (i) {
+          var sp = spots[Math.min(i, 2)], c = document.createElementNS(NS, 'circle');
+          c.setAttribute('cx', x0 + W * sp[0]); c.setAttribute('cy', y0 + H * sp[1]); c.setAttribute('r', 0); c.setAttribute('fill', '#000'); m.appendChild(c);
+          return tween(300, function (k) { c.setAttribute('r', R * sp[2] * k); });
+        } };
+      }
+      return { n: 3, crumb: true, take: function (i) { dish.style.opacity = String(1 - (i + 1) / 3); return Promise.resolve(); } };
+    }
+    C.eat = async function (dish, snd, biteColor) {
       C.bubble.classList.add('is-hidden');
-      if (dish === false) { } else if (dish) {
+      if (dish === false) { for (var k = 0; k < 3; k++) { if (B.audio) B.audio.play('munch'); await S.sleep(600); } }
+      else if (dish) {
         dish.getAnimations().forEach(function (a) { a.cancel(); });
         var dr = dish.getBoundingClientRect(), ar = dr.width && dr.height ? dr.width / dr.height : 1;
         dish.classList.remove('kt-hot', 'kt-grab', 'kt-hint-glow', 'kt-drag'); dish.style.cssText = ''; dish.style.aspectRatio = String(ar);
         dish.classList.add('kt-served'); S.cust.appendChild(dish);
+        // أمام الزبون مباشرة (لا في منتصف الشباك)، وبحجمه الكامل
+        var pr0 = C.person.getBoundingClientRect(), cr0 = S.cust.getBoundingClientRect();
+        dish.style.setProperty('left', (pr0.left + pr0.width * .5 - cr0.left) + 'px', 'important');
+        if (ar < .85) dish.style.setProperty('width', (cr0.height * .34 * ar) + 'px', 'important');   // الكأس الطويل لا يغطي وجه الزبون
         UI.anim(dish, [{ opacity: 0, transform: 'translateY(-30px) scale(.6)' }, { opacity: 1, transform: 'translateY(0) scale(1.08)', offset: .7 }, { opacity: 1, transform: 'none' }], { dur: 480, easing: UI.SPRING, fill: 'backwards' });
         if (B.audio) B.audio.play('place');
         await S.sleep(600);
-        C.look(dish, 3500);
-        var sc = [0.74, 0.46, 0.14];
-        for (var i = 0; i < 3; i++) {
+        var bt = biter(dish), col = biteColor || dish.getAttribute('data-bite') || '#F2B63A';
+        for (var i = 0; i < bt.n; i++) {
+          var mo = C.mouth(), r = dish.getBoundingClientRect(), cr = S.cust.getBoundingClientRect();
+          C.look(dish, 900);
+          var fly = bt.crumb ? crumb(col, { x: r.left + r.width * (.35 + Math.random() * .3) - cr.left, y: r.top + r.height * .4 - cr.top }, mo) : Promise.resolve();
+          var take = bt.take(i, bt.n);
+          await Promise.all([fly, take]);
           if (B.audio) B.audio.play(snd || 'munch'); B.rig.act(C.rg, 'talk', 560);
-          UI.anim(dish, [{ transform: 'scale(' + (sc[i - 1] || 1) + ')' }, { transform: 'scale(' + sc[i] + ')' }], { dur: 420, delay: 160, fill: 'forwards' });
-          await S.sleep(720);
+          await S.sleep(520);
         }
-        dish.style.opacity = '0';
-      } else { for (var k = 0; k < 3; k++) { if (B.audio) B.audio.play('munch'); await S.sleep(600); } }
+        UI.anim(dish, [{ opacity: 1 }, { opacity: 0 }], { dur: 500, delay: 900, fill: 'forwards' });
+      } else { for (var k2 = 0; k2 < 3; k2++) { if (B.audio) B.audio.play('munch'); await S.sleep(600); } }
       B.rig.express(C.rg, 'joy', 3200); B.rig.act(C.rg, 'cheer', 2600);
       S.hearts(C.person, 7);
       var c = kit.center(C.person, S.stage); UI.burst(S.stage, c.x, c.y, { n: 18, spread: 130, dur: 1300 });
@@ -334,12 +406,13 @@
   K.bindRub = function (S, area, o) {
     var down = false, lx = 0, ly = 0, total = 0, done = false, lastSnd = 0;
     area.style.touchAction = 'none';
-    function need() { return rectOf(area).width * (o.need || 3); }
+    function zone() { return o.zone ? o.zone() : rectOf(area); }
+    function need() { return zone().width * (o.need || 3); }
     function move(e) {
       if (!down || done) return;
       var dx = e.clientX - lx, dy = e.clientY - ly, d = Math.hypot(dx, dy);
       if (d < 1) return; lx = e.clientX; ly = e.clientY;
-      var r = rectOf(area);
+      var r = zone();
       if (o.inside !== false && !(e.clientX >= r.left - 20 && e.clientX <= r.right + 20 && e.clientY >= r.top - 20 && e.clientY <= r.bottom + 20)) return;
       total += d; S.touch();
       var f = Math.min(1, total / need());
@@ -465,6 +538,7 @@
     var steam = h('div', { class: 'kt-steam' }, h('i'), h('i'), h('i'));
     el.appendChild(steam);
     var V = { el: el, type: type, level: 0, G: G, pieces: [] };
+    el._V = V;
     var liqEl = el.querySelector('.liq'), sheen = el.querySelector('.sheen'), pcs = el.querySelector('.pcs'), bbs = el.querySelector('.bbs');
     V.liqY = function () { return surf ? surf[2] - (surf[2] - surf[3]) * V.level : op[1]; };
     V.setLevel = function (f) {
