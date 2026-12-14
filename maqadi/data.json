@@ -1067,6 +1067,20 @@
    "from": "",
    "by": "",
    "due": ""
+  },
+  {
+   "id": "mxnfzsytco9qwr",
+   "text": "خبز صامولي",
+   "qty": "",
+   "note": "",
+   "sec": "sec:مخبوزات_وخبز",
+   "tags": [],
+   "status": "pending",
+   "created": 1797263013989,
+   "updated": 1797263013989,
+   "from": "",
+   "by": "",
+   "due": ""
   }
  ],
  "trips": [
