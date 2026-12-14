@@ -78,6 +78,12 @@
    "name": "الصيدلية",
    "order": 22,
    "updated": 1797172111421
+  },
+  {
+   "id": "sec:سناك_وحلويات",
+   "name": "سناك وحلويات",
+   "order": 16,
+   "updated": 1797263076955
   }
  ],
  "items": [
@@ -1106,6 +1112,20 @@
    "status": "pending",
    "created": 1797263055194,
    "updated": 1797263055194,
+   "from": "",
+   "by": "",
+   "due": ""
+  },
+  {
+   "id": "mxng15jvs6yjfu",
+   "text": "شوكولاتة",
+   "qty": "",
+   "note": "",
+   "sec": "sec:سناك_وحلويات",
+   "tags": [],
+   "status": "pending",
+   "created": 1797263076955,
+   "updated": 1797263076955,
    "from": "",
    "by": "",
    "due": ""
