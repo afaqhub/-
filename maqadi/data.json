@@ -437,6 +437,51 @@
    "deleted": true
   },
   {
+   "id": "mxm09yqhppcu4k",
+   "text": "حليب",
+   "qty": "",
+   "note": "",
+   "sec": "sec:البان_وعصائر",
+   "tags": [],
+   "status": "pending",
+   "created": 1797176147993,
+   "updated": 1797262253202,
+   "from": "",
+   "by": "",
+   "due": "",
+   "deleted": true
+  },
+  {
+   "id": "mxm09yqiqksxx1",
+   "text": "لبن",
+   "qty": "",
+   "note": "",
+   "sec": "sec:البان_وعصائر",
+   "tags": [],
+   "status": "pending",
+   "created": 1797176147994,
+   "updated": 1797262253202,
+   "from": "",
+   "by": "",
+   "due": "",
+   "deleted": true
+  },
+  {
+   "id": "mxm0arlkz59wql",
+   "text": "لبنة",
+   "qty": "",
+   "note": "",
+   "sec": "sec:البان_وعصائر",
+   "tags": [],
+   "status": "pending",
+   "created": 1797176185400,
+   "updated": 1797262253202,
+   "from": "",
+   "by": "",
+   "due": "",
+   "deleted": true
+  },
+  {
    "id": "mxkfru84dtvfkz",
    "text": "عصير",
    "qty": "",
@@ -1012,51 +1057,6 @@
    "deleted": true
   },
   {
-   "id": "mxm09yqhppcu4k",
-   "text": "حليب",
-   "qty": "",
-   "note": "",
-   "sec": "sec:البان_وعصائر",
-   "tags": [],
-   "status": "pending",
-   "created": 1797176147993,
-   "updated": 1797262253202,
-   "from": "",
-   "by": "",
-   "due": "",
-   "deleted": true
-  },
-  {
-   "id": "mxm09yqiqksxx1",
-   "text": "لبن",
-   "qty": "",
-   "note": "",
-   "sec": "sec:البان_وعصائر",
-   "tags": [],
-   "status": "pending",
-   "created": 1797176147994,
-   "updated": 1797262253202,
-   "from": "",
-   "by": "",
-   "due": "",
-   "deleted": true
-  },
-  {
-   "id": "mxm0arlkz59wql",
-   "text": "لبنة",
-   "qty": "",
-   "note": "",
-   "sec": "sec:البان_وعصائر",
-   "tags": [],
-   "status": "pending",
-   "created": 1797176185400,
-   "updated": 1797262253202,
-   "from": "",
-   "by": "",
-   "due": "",
-   "deleted": true
-  },
-  {
    "id": "mxnfz8dqrbts1b",
    "text": "حليب طازج",
    "qty": "",
@@ -1175,6 +1175,34 @@
    "by": "",
    "due": "",
    "deleted": true
+  },
+  {
+   "id": "mxoshy1nb7a76f",
+   "text": "زبدة",
+   "qty": "",
+   "note": "",
+   "sec": "sec:البان_وعصائر",
+   "tags": [],
+   "status": "pending",
+   "created": 1797344481947,
+   "updated": 1797344481947,
+   "from": "",
+   "by": "",
+   "due": ""
+  },
+  {
+   "id": "mxoshy1nekm7hs",
+   "text": "بصل",
+   "qty": "",
+   "note": "",
+   "sec": "sec:خضار_وفواكه",
+   "tags": [],
+   "status": "pending",
+   "created": 1797344481947,
+   "updated": 1797344481947,
+   "from": "",
+   "by": "",
+   "due": ""
   }
  ],
  "trips": [
@@ -1851,8 +1879,8 @@
  "seeds": [
   "today-2026-12-12",
   "defaults-v1",
-  "defadd:mxkgd38i7v0vmg",
   "defadd:first",
+  "defadd:mxkgd38i7v0vmg",
   "pantry-v1",
   "defadd:mxo58egkrn99x9"
  ],
