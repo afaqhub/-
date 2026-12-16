@@ -90,6 +90,12 @@
    "name": "زيوت وصلصات",
    "order": 11,
    "updated": 1797263160958
+  },
+  {
+   "id": "sec:عنايه_شخصيه",
+   "name": "عناية شخصية",
+   "order": 19,
+   "updated": 1797448525564
   }
  ],
  "items": [
@@ -1228,6 +1234,22 @@
    "status": "pending",
    "created": 1797448490481,
    "updated": 1797448490481,
+   "from": "",
+   "by": "",
+   "due": ""
+  },
+  {
+   "id": "mxqifym4uewt8v",
+   "text": "أمواس حلاقة",
+   "qty": "",
+   "note": "",
+   "sec": "sec:عنايه_شخصيه",
+   "tags": [
+    "صيدلية"
+   ],
+   "status": "pending",
+   "created": 1797448525565,
+   "updated": 1797448525565,
    "from": "",
    "by": "",
    "due": ""
