@@ -1203,6 +1203,34 @@
    "from": "",
    "by": "",
    "due": ""
+  },
+  {
+   "id": "mxqif7jlcyqs4a",
+   "text": "موز",
+   "qty": "",
+   "note": "",
+   "sec": "sec:خضار_وفواكه",
+   "tags": [],
+   "status": "pending",
+   "created": 1797448490481,
+   "updated": 1797448490481,
+   "from": "",
+   "by": "",
+   "due": ""
+  },
+  {
+   "id": "mxqif7jldkeoef",
+   "text": "تفاح",
+   "qty": "",
+   "note": "",
+   "sec": "sec:خضار_وفواكه",
+   "tags": [],
+   "status": "pending",
+   "created": 1797448490481,
+   "updated": 1797448490481,
+   "from": "",
+   "by": "",
+   "due": ""
   }
  ],
  "trips": [
