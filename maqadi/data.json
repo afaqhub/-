@@ -1253,6 +1253,22 @@
    "from": "",
    "by": "",
    "due": ""
+  },
+  {
+   "id": "mxqiipwvqoea7i",
+   "text": "كريم جسم",
+   "qty": "",
+   "note": "",
+   "sec": "sec:عنايه_شخصيه",
+   "tags": [
+    "صيدلية"
+   ],
+   "status": "pending",
+   "created": 1797448654255,
+   "updated": 1797448654255,
+   "from": "",
+   "by": "",
+   "due": ""
   }
  ],
  "trips": [
