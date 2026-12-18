@@ -1361,6 +1361,22 @@
    "from": "",
    "by": "",
    "due": ""
+  },
+  {
+   "id": "mxtenuwgj6n5kz",
+   "text": "وايبس",
+   "qty": "",
+   "note": "",
+   "sec": "sec:الاطفال_والرضع",
+   "tags": [
+    "صيدلية"
+   ],
+   "status": "pending",
+   "created": 1797623574064,
+   "updated": 1797623574064,
+   "from": "",
+   "by": "",
+   "due": ""
   }
  ],
  "trips": [
