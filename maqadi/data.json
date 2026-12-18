@@ -1297,6 +1297,34 @@
    "from": "",
    "by": "",
    "due": ""
+  },
+  {
+   "id": "mxtel1fe7fesnk",
+   "text": "صدور دجاج",
+   "qty": "",
+   "note": "",
+   "sec": "sec:لحوم_ودجاج",
+   "tags": [],
+   "status": "pending",
+   "created": 1797623442554,
+   "updated": 1797623442554,
+   "from": "",
+   "by": "",
+   "due": ""
+  },
+  {
+   "id": "mxtel1feovip20",
+   "text": "لحم ضأن",
+   "qty": "",
+   "note": "",
+   "sec": "sec:لحوم_ودجاج",
+   "tags": [],
+   "status": "pending",
+   "created": 1797623442554,
+   "updated": 1797623442554,
+   "from": "",
+   "by": "",
+   "due": ""
   }
  ],
  "trips": [
