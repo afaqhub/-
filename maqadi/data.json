@@ -1283,6 +1283,20 @@
    "from": "",
    "by": "ام خالد",
    "due": ""
+  },
+  {
+   "id": "mxtejv8s94binw",
+   "text": "خبز صامولي",
+   "qty": "",
+   "note": "",
+   "sec": "sec:مخبوزات_وخبز",
+   "tags": [],
+   "status": "pending",
+   "created": 1797623387884,
+   "updated": 1797623387884,
+   "from": "",
+   "by": "",
+   "due": ""
   }
  ],
  "trips": [
