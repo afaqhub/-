@@ -1377,6 +1377,22 @@
    "from": "",
    "by": "",
    "due": ""
+  },
+  {
+   "id": "mxteobvhm1oow4",
+   "text": "رضاعات",
+   "qty": "",
+   "note": "",
+   "sec": "sec:الاطفال_والرضع",
+   "tags": [
+    "صيدلية"
+   ],
+   "status": "pending",
+   "created": 1797623596061,
+   "updated": 1797623596061,
+   "from": "",
+   "by": "",
+   "due": ""
   }
  ],
  "trips": [
