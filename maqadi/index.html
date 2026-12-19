@@ -153,7 +153,7 @@ html[data-theme=dark] .pbar{background:rgba(255,255,255,.12)}
 
 /* القائمة */
 .views{margin-top:16px}
-.grp{display:flex;align-items:center;gap:9px;margin:22px 2px 4px}
+.grp{display:flex;align-items:center;gap:9px;margin:22px 2px 4px}.pgrp{display:flex;align-items:center;gap:9px;margin:26px 2px 0;padding-bottom:6px;border-bottom:2px solid var(--line)}.pgrp h3{margin:0;font-size:19px}.grp.sub{margin-inline-start:16px;margin-top:14px}.grp.sub h3{font-size:15.5px}.swipe{position:relative;overflow:hidden;border-radius:18px;margin:8px 0}.swipe .item{margin:0;position:relative;z-index:1;touch-action:pan-y;will-change:transform}.swipe.drag .item{transition:none}.swdel{position:absolute;inset:0;display:flex;align-items:center;background:var(--bad);color:#fff;border:0;font:inherit;font-weight:800;font-size:15px;cursor:pointer;padding:0}.swdel span{width:84px;text-align:center;flex:none}.swipe.open-r .swdel{justify-content:flex-end}.swipe.open-l .swdel{justify-content:flex-start}
 .grp .tg1{display:flex;align-items:center;gap:8px;flex:1;text-align:start;min-width:0}
 .gem{font-size:22px}
 .grp h3{margin:0;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -639,6 +639,12 @@ CATALOG.forEach(([name, emoji, lines]) => {
   });
 });
 const catEmoji = n => (CATS.find(c => c.n === n) || {}).e || '🏷️';
+/* الصيدلية قسم رئيس وتحته تصنيفات فرعية؛ الأسماء الداخلية ثابتة والعرض وحده طبقتان */
+const PHARM_SUBS = ['الصيدلية', 'الأطفال والرضّع', 'المولود الجديد', 'عناية شخصية'];
+const SUB_LABEL = { 'الصيدلية': 'الأدوية والمستلزمات الطبية', 'عناية شخصية': 'العناية الخاصة' };
+const isPharmSub = n => PHARM_SUBS.includes(n);
+const secLabel = n => SUB_LABEL[n] || n;
+const secPath = n => isPharmSub(n) ? 'الصيدلية · ' + secLabel(n) : n;
 
 /* ---------- الحالة والتخزين ---------- */
 const KD = 'maqadi.data.v1', KC = 'maqadi.cfg.v1';
@@ -1411,7 +1417,7 @@ function saveOvr(orig, patch) {
 const secChoices = () => [...new Set([...CATS.map(c => c.n), ...liveSecs().map(s => s.name)])];
 async function pickCategory(cur) {
   return openSheet((sh, close) => {
-    sh.innerHTML = `<div class="grab"></div><h2>اختر القسم</h2>${secChoices().map(n => `<button class="mi" data-n="${esc(n)}"><span class="gem">${catEmoji(n)}</span>${esc(n)} ${cur === n ? '<small>✓</small>' : ''}</button>`).join('')}`;
+    sh.innerHTML = `<div class="grab"></div><h2>اختر القسم</h2>${secChoices().map(n => `<button class="mi" data-n="${esc(n)}"><span class="gem">${catEmoji(n)}</span>${esc(secPath(n))} ${cur === n ? '<small>✓</small>' : ''}</button>`).join('')}`;
     sh.onclick = e => { const b = e.target.closest('.mi'); if (b) close(b.dataset.n); };
   });
 }
@@ -1426,7 +1432,7 @@ async function editEntry(ent, defCat) {
       sh.innerHTML = `<div class="grab"></div><h2>${isNew ? '➕ صنف جديد' : (ent.e || '🛍️') + ' ' + esc(ent.n)}</h2>
         <label>الاسم</label><input id="x_n" value="${esc(nmv)}" placeholder="مثل: بنادول">
         <div class="two"><div><label>الرمز التعبيري</label><input id="x_e" value="${esc(emv)}" placeholder="🙂"></div>
-        <div><label>القسم</label><button class="btn block" id="x_c" style="margin-top:0">${cat ? catEmoji(cat) + ' ' + esc(cat) : 'اختر القسم'}</button></div></div>
+        <div><label>القسم</label><button class="btn block" id="x_c" style="margin-top:0">${cat ? catEmoji(cat) + ' ' + esc(secPath(cat)) : 'اختر القسم'}</button></div></div>
         ${isNew ? '' : `<button class="btn block" id="x_m">📎 صور وروابط${media.length ? ' (' + media.length + ')' : ''}</button>`}
         <div class="row">${isNew ? '' : (ent.custom ? '<button class="btn danger" id="x_d">🗑 حذف</button>' : '<button class="btn danger" id="x_d">🚫 إخفاء</button>')}<button class="btn pri" id="x_o">حفظ</button></div>
         ${!isNew && !ent.custom && ovrOf(ent.o || ent.n) ? '<button class="lnk" id="x_r">↩︎ إرجاع الأصل</button>' : ''}`;
@@ -1468,7 +1474,7 @@ function moveAttach(oldName, newName) {
 }
 async function openManage() {
   await openSheet((sh, close) => {
-    let q = '', f = 'all', cat = '', more = 60;
+    let q = '', f = 'all', cat = '', more = 60, parent = '';
     const hiddenList = () => (S.ovr || []).filter(o => !o.deleted && o.hide);
     const draw = () => {
       let list;
@@ -1482,24 +1488,28 @@ async function openManage() {
         if (cat) list = list.filter(e => e.s === cat);
         if (q.trim()) { const k = nk(q), ids = new Set(suggest(q, 80).map(e => e.n)); list = list.filter(e => ids.has(e.n) || nk(e.n).includes(k)); }
       }
-      const showTiles = f === 'all' && !q.trim() && !cat;
+      const showTiles = f === 'all' && !q.trim() && !cat && !parent;
+      const showSubs = f === 'all' && !q.trim() && !cat && parent === 'الصيدلية';
       const total = allEntries().length, nMedia = allEntries().filter(withMedia).length, nMine = allEntries().filter(e => e.custom || e.ov).length;
       const row = e => { const md = (attachFor(e.n) || {}).media || [], im = md.find(m => m.k === 'img');
-        return `<button class="mrow" data-n="${esc(e.n)}" ${e.hidden ? 'data-h="1"' : ''}><span class="em">${e.e || '🛍️'}</span><div class="mn"><b>${esc(e.n)}</b><small>${esc(e.s || '')}${e.custom ? ' · أضفتَه' : e.ov ? ' · معدّل' : ''}</small></div>${im ? `<img class="mt" src="${esc(imgURL(im.f))}" loading="lazy" alt="">` : ''}${md.length ? `<span class="mb">📎${md.length}</span>` : ''}</button>`; };
+        return `<button class="mrow" data-n="${esc(e.n)}" ${e.hidden ? 'data-h="1"' : ''}><span class="em">${e.e || '🛍️'}</span><div class="mn"><b>${esc(e.n)}</b><small>${esc(secPath(e.s || ''))}${e.custom ? ' · أضفتَه' : e.ov ? ' · معدّل' : ''}</small></div>${im ? `<img class="mt" src="${esc(imgURL(im.f))}" loading="lazy" alt="">` : ''}${md.length ? `<span class="mb">📎${md.length}</span>` : ''}</button>`; };
       sh.innerHTML = `<div class="grab"></div><div class="mh"><h2 style="margin:0">🗂️ إدارة الأصناف</h2><button class="btn pri small" id="g_add">➕ صنف</button></div>
         <div class="srch"><input id="g_q" value="${esc(q)}" placeholder="🔍 ابحث في كل الأصناف" enterkeyhint="search"></div>
         <div class="chips scroll" style="padding:8px 0 0"><button class="chip${f === 'all' ? ' on' : ''}" data-f="all">الكل (${total})</button><button class="chip${f === 'media' ? ' on' : ''}" data-f="media">📎 لها صور أو روابط (${nMedia})</button><button class="chip${f === 'mine' ? ' on' : ''}" data-f="mine">✏️ أضفتُها أو عدّلتُها (${nMine})</button>${hid.length ? `<button class="chip${f === 'hid' ? ' on' : ''}" data-f="hid">🚫 المخفية (${hid.length})</button>` : ''}</div>
-        ${cat ? `<button class="back" data-back="1">${ic('chev')} كل الأقسام</button><h3 style="margin:2px 0">${catEmoji(cat)} ${esc(cat)}</h3>` : ''}
-        ${showTiles ? `<div class="tiles3">${secChoices().map((n, k) => { const c = allEntries().filter(e => e.s === n); const m = c.filter(withMedia).length; return `<button class="t3" style="--h:${hue(n)}" data-cat="${esc(n)}">${m ? `<i class="badge">📎${m}</i>` : ''}<span class="em">${catEmoji(n)}</span>${esc(n)}<small style="color:var(--mute)">${c.length}</small></button>`; }).join('')}</div>`
+        ${cat ? `<button class="back" data-back="1">${ic('chev')} ${isPharmSub(cat) ? 'الصيدلية' : 'كل الأقسام'}</button><h3 style="margin:2px 0">${catEmoji(cat)} ${esc(secPath(cat))}</h3>` : parent ? `<button class="back" data-backp="1">${ic('chev')} كل الأقسام</button><h3 style="margin:2px 0">💊 الصيدلية</h3>` : ''}
+        ${showSubs ? `<div class="tiles3">${PHARM_SUBS.map(n => { const c = allEntries().filter(e => e.s === n); const m = c.filter(withMedia).length; return `<button class="t3" style="--h:${hue(n)}" data-cat="${esc(n)}">${m ? `<i class="badge">📎${m}</i>` : ''}<span class="em">${catEmoji(n)}</span>${esc(secLabel(n))}<small style="color:var(--mute)">${c.length}</small></button>`; }).join('')}</div>`
+        : showTiles ? `<div class="tiles3">${secChoices().filter(n => !isPharmSub(n)).map(n => { const c = allEntries().filter(e => e.s === n); const m = c.filter(withMedia).length; return `<button class="t3" style="--h:${hue(n)}" data-cat="${esc(n)}">${m ? `<i class="badge">📎${m}</i>` : ''}<span class="em">${catEmoji(n)}</span>${esc(n)}<small style="color:var(--mute)">${c.length}</small></button>`; }).join('')}${(() => { const c = allEntries().filter(e => isPharmSub(e.s)); const m = c.filter(withMedia).length; return `<button class="t3" style="--h:${hue('الصيدلية')}" data-parent="الصيدلية">${m ? `<i class="badge">📎${m}</i>` : ''}<span class="em">💊</span>الصيدلية<small style="color:var(--mute)">${c.length}</small></button>`; })()}</div>`
           : `<div class="mlist">${list.slice(0, more).map(row).join('') || '<p class="note">لا شيء هنا</p>'}</div>${list.length > more ? '<button class="btn block" id="g_more">عرض المزيد</button>' : ''}`}
         <div class="row"><button class="btn pri" id="g_x">تم</button></div>`;
       const inp = $('#g_q', sh); inp.oninput = () => { q = inp.value; more = 60; const p = q.length; draw(); const n = $('#g_q', sh); n.focus(); n.setSelectionRange(p, p); };
       $('#g_x', sh).onclick = () => close();
       $('#g_add', sh).onclick = async () => { await editEntry(null, cat); draw(); };
       const mo = $('#g_more', sh); if (mo) mo.onclick = () => { more += 80; draw(); };
-      sh.querySelectorAll('[data-f]').forEach(b => b.onclick = () => { f = b.dataset.f; cat = ''; more = 60; draw(); });
+      sh.querySelectorAll('[data-f]').forEach(b => b.onclick = () => { f = b.dataset.f; cat = ''; parent = ''; more = 60; draw(); });
+      sh.querySelectorAll('[data-parent]').forEach(b => b.onclick = () => { parent = b.dataset.parent; more = 60; draw(); sh.scrollTop = 0; });
       sh.querySelectorAll('[data-cat]').forEach(b => b.onclick = () => { cat = b.dataset.cat; more = 60; draw(); sh.scrollTop = 0; });
-      const bk = sh.querySelector('[data-back]'); if (bk) bk.onclick = () => { cat = ''; draw(); };
+      const bk = sh.querySelector('[data-back]'); if (bk) bk.onclick = () => { parent = isPharmSub(cat) ? 'الصيدلية' : ''; cat = ''; draw(); };
+      const bkp = sh.querySelector('[data-backp]'); if (bkp) bkp.onclick = () => { parent = ''; draw(); };
       sh.querySelectorAll('.mrow').forEach(b => b.onclick = async () => {
         if (b.dataset.h) { const o = ovrOf(b.dataset.n); if (o) { o.deleted = true; touch(o); commit(); toast('أُرجع الصنف'); draw(); } return; }
         const ent = allEntries().find(x => x.n === b.dataset.n); if (ent) { await editEntry(ent); draw(); }
@@ -1977,13 +1987,14 @@ function itemHTML(i) {
   const lks = linksHTML(i);
   const icon = selMode ? (sel ? ic('check') : '') : st === 'done' ? ic('check') : st === 'missing' ? ic('x') : '';
   const cls = ['item', 'st-' + st, pr ? 'pr-' + pr : '', sel ? 'sel' : '', Date.now() - i.created < 2500 ? 'fresh' : '', i.id === bumpId ? 'bump' : ''].join(' ');
-  return `<div class="${cls}" data-id="${i.id}">
+  const inner = `<div class="${cls}" data-id="${i.id}">
     <button class="chk${selMode ? ' sq' : ''}" data-act="chk" aria-label="${selMode ? 'تحديد' : 'تم'}">${icon}</button>
     <span class="em">${emojiOf(i)}</span>
     <div class="body" data-act="body"><div class="t">${esc(i.text)}${i.qty ? `<span class="qty">× ${esc(i.qty)}</span>` : ''}</div>${meta}${lks}</div>
     ${selMode ? '' : mediaBtn(i)}
     ${selMode ? '' : exe ? `<button class="more" data-act="more">المزيد</button>` : `<button class="more" data-act="edit" aria-label="تعديل">${ic('edit')}</button>`}
   </div>`;
+  return exe && !selMode ? `<div class="swipe" data-id="${i.id}"><button class="swdel" data-act="swdel" data-id="${i.id}" aria-label="حذف ${esc(i.text)}"><span>🗑️ حذف</span></button>${inner}</div>` : inner;
 }
 
 function groups() {
@@ -2001,7 +2012,13 @@ function groups() {
   } else {
     for (const s of liveSecs()) {
       const its = vis.filter(i => i.sec === s.id);
-      if (its.length || (!filtering && role() === 'req' && !CATS.some(c => c.n === s.name))) out.push({ key: s.id, name: s.name, emoji: catEmoji(s.name), items: its, kind: 'sec', sec: s });
+      if (its.length || (!filtering && role() === 'req' && !CATS.some(c => c.n === s.name))) out.push({ key: s.id, name: secLabel(s.name), emoji: catEmoji(s.name), items: its, kind: 'sec', sec: s, sub: isPharmSub(s.name) });
+    }
+    const pharmAt = out.findIndex(g => g.sub);
+    if (pharmAt >= 0) {
+      const subs = out.filter(g => g.sub).sort((a, b) => PHARM_SUBS.indexOf(a.sec.name) - PHARM_SUBS.indexOf(b.sec.name));
+      const rest = out.filter(g => !g.sub);
+      out.length = 0; out.push(...rest.slice(0, pharmAt), ...subs, ...rest.slice(pharmAt));
     }
     const uns = vis.filter(i => !i.sec || !secById(i.sec));
     if (uns.length) out.push({ key: UNS, name: 'بحاجة إلى فرز', emoji: '📦', items: uns, kind: 'uns' });
@@ -2019,14 +2036,17 @@ function renderList() {
   }
   if (!gs.length) { el.innerHTML = `<div class="empty"><div class="big">🔍</div><b>لا شيء هنا</b>غيّر المرشّح لترى بقية العناصر.</div>`; return; }
   const exe = role() === 'exe';
+  const pharmTotal = gs.filter(g => g.sub).reduce((a, g) => a + g.items.length, 0);
+  let pharmShown = false;
   el.innerHTML = gs.map(g => {
     if (g.kind === 'flat') return g.items.map(itemHTML).join('');
     const col = C.collapsed[g.key];
     const d = g.items.filter(i => i.status === 'done').length;
     const right = g.kind === 'sec' && !exe ? `<button class="gb" data-act="gmenu" data-id="${g.sec.id}" aria-label="خيارات القسم">${ic('more2')}</button>`
       : g.kind === 'uns' && !exe && !selMode ? `<button class="gb txt" data-act="sortuns">فرز</button>` : '';
-    return `<section>
-      <div class="grp${col ? ' col' : ''}">
+    const parent = g.sub && !pharmShown ? (pharmShown = true, `<div class="pgrp"><span class="gem">💊</span><h3>الصيدلية</h3><span class="cnt">${pharmTotal}</span></div>`) : '';
+    return `<section>${parent}
+      <div class="grp${g.sub ? ' sub' : ''}${col ? ' col' : ''}">
         <button class="tg1" data-act="gtoggle" data-k="${esc(g.key)}"><span class="car">${ic('chev')}</span><span class="gem">${g.emoji || ''}</span><h3>${esc(g.name)}</h3><span class="cnt">${d ? d + '/' : ''}${g.items.length}</span></button>
         ${right}
       </div>
@@ -2042,7 +2062,7 @@ function renderTools() {
   const strip = board ? `<button class="chip" style="width:100%;justify-content:flex-start;margin-top:12px;border-radius:16px;white-space:normal;text-align:start" data-act="msgs">💌 <b>${esc(board.by)}:</b> ${esc(board.text)}</button>` : '';
   const F = [['all', 'الكل'], ['todo', 'المتبقي'], ['urgent', '🔴 عاجل' + (nUrg() ? ' (' + nUrg() + ')' : '')], ['done', 'تم'], ['missing', 'لم يتم']];
   if (role() === 'exe') {
-    el.innerHTML = strip + `<div class="chips scroll">${[['todo', 'المتبقي'], ['urgent', '🔴 عاجل' + (nUrg() ? ' (' + nUrg() + ')' : '')], ['all', 'الكل'], ['missing', 'لم يتم']].map(([v, l]) => `<button class="chip${C.filter === v ? ' on' : ''}" data-act="filter" data-v="${v}">${l}</button>`).join('')}<button class="chip" data-act="deltool">🗑️ حذف عدة</button></div>`;
+    el.innerHTML = strip + `<div class="note" style="text-align:center;padding:0 0 2px">اسحب الصنف يمينًا أو يسارًا ليظهر زر الحذف</div><div class="chips scroll">${[['todo', 'المتبقي'], ['urgent', '🔴 عاجل' + (nUrg() ? ' (' + nUrg() + ')' : '')], ['all', 'الكل'], ['missing', 'لم يتم']].map(([v, l]) => `<button class="chip${C.filter === v ? ' on' : ''}" data-act="filter" data-v="${v}">${l}</button>`).join('')}<button class="chip" data-act="deltool">🗑️ حذف عدة</button></div>`;
     return;
   }
   const used = [...new Set(liveItems().flatMap(i => i.tags || []))].sort((a, b) => a.localeCompare(b, 'ar'));
@@ -2828,12 +2848,52 @@ document.addEventListener('pointerdown', e => {
 });
 ['pointerup', 'pointermove', 'pointercancel', 'scroll'].forEach(ev => document.addEventListener(ev, () => clearTimeout(lpTimer), { passive: true }));
 
+/* سحب الصنف في صفحة التنفيذ ليظهر زر الحذف */
+let sw = null, swClickBlock = false;
+const act0 = e => { const el = e.target.closest('[data-act]'); return el && el.dataset.act; };
+const closeSwipes = except => document.querySelectorAll('.swipe.open').forEach(w => { if (w !== except) { w.classList.remove('open', 'open-r', 'open-l'); const it = w.querySelector('.item'); if (it) it.style.transform = ''; } });
+document.addEventListener('pointerdown', e => {
+  if (page !== 'exe' || selMode) return;
+  const wrap = e.target.closest('.swipe');
+  if (!wrap || e.target.closest('.swdel')) { if (!wrap) closeSwipes(null); return; }
+  closeSwipes(wrap);
+  const open = wrap.classList.contains('open');
+  sw = { wrap, item: wrap.querySelector('.item'), x: e.clientX, y: e.clientY, base: open ? (wrap.dataset.dir === 'r' ? 84 : -84) : 0, dx: 0, moved: false, wasOpen: open };
+});
+document.addEventListener('pointermove', e => {
+  if (!sw) return;
+  const dx = e.clientX - sw.x, dy = e.clientY - sw.y;
+  if (!sw.moved && (Math.abs(dx) < 8 || Math.abs(dx) < Math.abs(dy))) return;
+  sw.moved = true; sw.dx = Math.max(-84, Math.min(84, sw.base + dx));
+  sw.wrap.classList.add('drag', sw.dx >= 0 ? 'open-r' : 'open-l');
+  sw.wrap.classList.remove(sw.dx >= 0 ? 'open-l' : 'open-r');
+  sw.item.style.transform = `translateX(${sw.dx}px)`;
+}, { passive: true });
+const endSwipe = () => {
+  if (!sw) return;
+  const { wrap, item, dx, moved, wasOpen } = sw; sw = null;
+  wrap.classList.remove('drag');
+  if (moved) {
+    const open = Math.abs(dx) > 42;
+    wrap.classList.toggle('open', open);
+    wrap.dataset.dir = dx >= 0 ? 'r' : 'l';
+    item.style.transform = open ? `translateX(${dx >= 0 ? 84 : -84}px)` : '';
+    swClickBlock = true; setTimeout(() => { swClickBlock = false; }, 350);
+  } else if (wasOpen) {
+    wrap.classList.remove('open', 'open-r', 'open-l'); item.style.transform = '';
+    swClickBlock = true; setTimeout(() => { swClickBlock = false; }, 350);
+  }
+};
+document.addEventListener('pointerup', endSwipe);
+document.addEventListener('pointercancel', endSwipe);
+
 document.addEventListener('click', async e => {
   if (e.target.closest('a.mlk')) return;
   const el = e.target.closest('[data-act]'); if (!el) return;
   if (lpFired) { lpFired = false; return; }
+  if (swClickBlock && act0(e) !== 'swdel') return;
   const act = el.dataset.act, v = el.dataset.v;
-  const row = el.closest('.item'), id = row && row.dataset.id;
+  const row = el.closest('.item'), id = (row && row.dataset.id) || el.dataset.id;
   const it = id && S.items.find(x => x.id === id);
   const toggleSel = () => { selSet.has(id) ? selSet.delete(id) : selSet.add(id); render(); renderBar(); };
 
@@ -2893,6 +2953,7 @@ document.addEventListener('click', async e => {
     }
     case 'seldel': if (selSet.size) { const ids = [...selSet]; selSet = new Set(); selMode = false; selDel = false; delItems(ids); fullRender(); } break;
 
+    case 'swdel': if (it) delItems([id]); break;
     case 'chk': if (!it) break; if (selMode) toggleSel(); else setStatus(it, 'done'); break;
     case 'more': if (it) moreSheet(id); break;
     case 'edit': if (it) editItem(id); break;
