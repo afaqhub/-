@@ -1243,16 +1243,51 @@ function resizeImage(file, max = 1100) {
     im.src = url;
   });
 }
-async function uploadImage(dataUrl) {
+async function uploadImage(dataUrl, fixedId) {
   if (!configured()) throw new Error('nolink');
-  const id = uid(), f = 'img/' + id + '.jpg';
+  const id = fixedId || uid(), f = 'img/' + id + '.jpg';
   const r = await fetch(`https://api.github.com/repos/${C.repo}/contents/maqadi/${f}`, { method: 'PUT', headers: { ...gh.headers(), 'Content-Type': 'application/json' }, body: JSON.stringify({ message: 'صورة مقاضي', content: dataUrl.split(',')[1], ...(C.branch ? { branch: C.branch } : {}) }) });
-  if (!r.ok) throw httpErr(r.status);
+  if (!r.ok && !(fixedId && r.status === 422)) throw httpErr(r.status);
   imgMem[f] = dataUrl; return { id, f };
 }
 function lightbox(src) {
   const d = document.createElement('div'); d.className = 'lbx'; d.innerHTML = `<img src="${esc(src)}" alt=""><button aria-label="إغلاق">✕</button>`;
   d.onclick = () => d.remove(); document.body.appendChild(d);
+}
+
+/* صندوق الوارد: أي أداة تكتب ملفًا نصيًا في maqadi/inbox/ يحوّله التطبيق إلى مرفق دائم للصنف.
+   صيغة الملف (JSON): {"name":"اسم الصنف","img":"<base64 للصورة>"} أو {"name":"…","link":"https://…","title":"…"} */
+let inboxBusy = false;
+async function processInbox() {
+  if (inboxBusy || !configured()) return; inboxBusy = true;
+  const api = p => `https://api.github.com/repos/${C.repo}/contents/maqadi/inbox${p || ''}`;
+  const q = C.branch ? '?ref=' + encodeURIComponent(C.branch) : '';
+  try {
+    const r = await fetch(api('') + q, { headers: gh.headers(), cache: 'no-store' });
+    if (!r.ok) return;
+    const files = (await r.json()).filter(x => x.type === 'file' && /\.json$/i.test(x.name));
+    let n = 0;
+    for (const fl of files.slice(0, 6)) {
+      try {
+        const g = await fetch(api('/' + encodeURIComponent(fl.name)) + q, { headers: gh.headers(), cache: 'no-store' });
+        if (!g.ok) continue;
+        const j = await g.json();
+        const job = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob((j.content || '').replace(/\s/g, '')), c => c.charCodeAt(0))));
+        const name = String(job.name || '').trim().slice(0, 80); if (!name) continue;
+        const key = 'in-' + fl.name.replace(/\.json$/i, '').replace(/[^\w-]/g, '').slice(0, 40);
+        let m = null;
+        if (job.img) {
+          const b64 = String(job.img).replace(/^data:[^,]*,/, '').replace(/\s/g, '');
+          const bytes = Uint8Array.from(atob(b64), c => c.charCodeAt(0));
+          const d = await resizeImage(new Blob([bytes]));
+          const u = await uploadImage(d, key); m = { id: key, k: 'img', f: u.f };
+        } else if (job.link) { const u = normURL(job.link); if (u) m = { id: key, k: 'link', u, t: String(job.title || '').slice(0, 60) }; }
+        if (m) { const a = ensureAttach(name); if (!(a.media || []).some(x => x.id === m.id)) a.media = [...(a.media || []), m]; touch(a); n++; saveLocal(); }
+        await fetch(api('/' + encodeURIComponent(fl.name)), { method: 'DELETE', headers: { ...gh.headers(), 'Content-Type': 'application/json' }, body: JSON.stringify({ message: 'تمت المعالجة', sha: j.sha, ...(C.branch ? { branch: C.branch } : {}) }) });
+      } catch (e) { /* يبقى الملف ويُعاد المحاولة لاحقًا */ }
+    }
+    if (n) { commit(); toast(`وصل ${n} من المرفقات الجديدة`); }
+  } catch (e) { /* لا شيء */ } finally { inboxBusy = false; }
 }
 /* target: { title, get(), set(arr), onDone?() } */
 async function openMedia(target) {
@@ -1604,6 +1639,7 @@ async function sync() {
     }
     lastErr = ''; setSync('ok');
     if (canon(S) !== before) render();
+    processInbox();
     return { ok: true };
   } catch (e) {
     lastErr = e.ar || (e.name === 'TypeError' ? 'لا اتصال بالإنترنت حاليًا' : 'تعذّرت المزامنة');
