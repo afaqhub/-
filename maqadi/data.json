@@ -1393,6 +1393,48 @@
    "from": "",
    "by": "",
    "due": ""
+  },
+  {
+   "id": "mxu8pynu4uhf0j",
+   "text": "حليب طازج",
+   "qty": "",
+   "note": "",
+   "sec": "sec:البان_وعصائر",
+   "tags": [],
+   "status": "pending",
+   "created": 1797674060730,
+   "updated": 1797674060730,
+   "from": "",
+   "by": "",
+   "due": ""
+  },
+  {
+   "id": "mxu8pynuaprcdy",
+   "text": "لبن طازج",
+   "qty": "",
+   "note": "",
+   "sec": "sec:البان_وعصائر",
+   "tags": [],
+   "status": "pending",
+   "created": 1797674060730,
+   "updated": 1797674060730,
+   "from": "",
+   "by": "",
+   "due": ""
+  },
+  {
+   "id": "mxu8pynugml91q",
+   "text": "زبادي",
+   "qty": "",
+   "note": "",
+   "sec": "sec:البان_وعصائر",
+   "tags": [],
+   "status": "pending",
+   "created": 1797674060730,
+   "updated": 1797674060730,
+   "from": "",
+   "by": "",
+   "due": ""
   }
  ],
  "trips": [
