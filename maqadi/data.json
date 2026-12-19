@@ -1390,10 +1390,11 @@
    ],
    "status": "pending",
    "created": 1797623596061,
-   "updated": 1797677140149,
+   "updated": 1797677149318,
    "from": "",
    "by": "",
-   "due": ""
+   "due": "",
+   "deleted": true
   },
   {
    "id": "mxu8pynu4uhf0j",
