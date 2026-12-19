@@ -278,7 +278,7 @@ body[data-page=exe] .t{font-size:19px}
 .ltr{direction:ltr;text-align:left}
 .chkl{display:flex;align-items:center;gap:10px;margin:14px 0 0;font-size:15px}
 .chkl input{width:22px;height:22px;accent-color:var(--pri)}
-.mdb{width:44px;height:44px;border-radius:12px;overflow:hidden;flex:none;position:relative;background:var(--soft);display:grid;place-items:center;font-size:20px}
+.mdb{width:68px;height:68px;border-radius:14px;overflow:hidden;flex:none;position:relative;background:var(--soft);display:grid;place-items:center;font-size:20px}
 .mdb img{width:100%;height:100%;object-fit:cover}
 .mdb i{position:absolute;bottom:1px;inset-inline-start:2px;background:rgba(0,0,0,.6);color:#fff;font-style:normal;font-size:11px;border-radius:6px;padding:0 4px}
 .mgrid{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
@@ -289,7 +289,11 @@ body[data-page=exe] .t{font-size:19px}
 .ml a{color:var(--priink);font-weight:700;word-break:break-all}
 .ml .mx{top:50%;transform:translateY(-50%)}
 .lbx{position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:99;display:grid;place-items:center}
-.lbx img{max-width:96vw;max-height:90vh;border-radius:8px}
+.lbs{max-height:100vh;overflow:auto;display:flex;flex-direction:column;gap:10px;align-items:center;padding:56px 0 20px;width:100%}
+.lbx{place-items:start center}
+.lbx img{max-width:96vw;max-height:88vh;border-radius:8px}
+.lks{display:flex;flex-wrap:wrap;gap:6px;margin-top:5px}
+.mlk{background:var(--soft);color:var(--priink);font-weight:700;font-size:13.5px;padding:3px 10px;border-radius:999px;text-decoration:none;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .lbx button{position:absolute;top:14px;inset-inline-end:14px;width:40px;height:40px;border-radius:50%;background:#fff3;color:#fff;font-size:18px}
 
 .rvh{display:flex;justify-content:space-between;align-items:center;margin:10px 2px 6px}
@@ -1250,11 +1254,13 @@ async function uploadImage(dataUrl, fixedId) {
   if (!r.ok && !(fixedId && r.status === 422)) throw httpErr(r.status);
   imgMem[f] = dataUrl; return { id, f };
 }
-function lightbox(src) {
-  const d = document.createElement('div'); d.className = 'lbx'; d.innerHTML = `<img src="${esc(src)}" alt=""><button aria-label="إغلاق">✕</button>`;
+function lightbox(srcs, start = 0) {
+  srcs = [].concat(srcs);
+  const d = document.createElement('div'); d.className = 'lbx';
+  d.innerHTML = `<div class="lbs">${srcs.map(u => `<img src="${esc(u)}" alt="">`).join('')}</div><button aria-label="إغلاق">✕</button>`;
   d.onclick = () => d.remove(); document.body.appendChild(d);
+  const im = d.querySelectorAll('img')[start]; if (im) setTimeout(() => im.scrollIntoView({ block: 'center' }), 50);
 }
-
 /* صندوق الوارد: أي أداة تكتب ملفًا نصيًا في maqadi/inbox/ يحوّله التطبيق إلى مرفق دائم للصنف.
    صيغة الملف (JSON): {"name":"اسم الصنف","img":"<base64 للصورة>"} أو {"name":"…","link":"https://…","title":"…"} */
 let inboxBusy = false;
@@ -1816,22 +1822,24 @@ function viewMedia(it) {
     extra: () => { const at = attachFor(it.text); return at && at.media.length ? `<p class="note">📌 بعضها محفوظ مع الصنف دائمًا، وتُعدَّل من «🗂️ ملفات الأصناف».</p>` : ''; } });
 }
 function mediaBtn(i) {
-  const ms = mediaOf(i), im = ms.find(m => m.k === 'img');
-  if (!ms.length) return '';
-  return `<button class="mdb" data-act="media" aria-label="الصور والروابط">${im ? `<img src="${esc(imgURL(im.f))}" loading="lazy" alt="">` : '🔗'}${ms.length > 1 ? `<i>${ms.length}</i>` : ''}</button>`;
+  const ims = mediaOf(i).filter(m => m.k === 'img');
+  if (!ims.length) return '';
+  return `<button class="mdb" data-act="zoom" aria-label="تكبير الصورة"><img src="${esc(imgURL(ims[0].f))}" loading="lazy" alt="">${ims.length > 1 ? `<i>${ims.length}</i>` : ''}</button>`;
 }
+const linksHTML = i => { const ls = mediaOf(i).filter(m => m.k === 'link'); return ls.length ? `<div class="lks">${ls.map(m => `<a class="mlk" href="${esc(m.u)}" target="_blank" rel="noopener">🔗 ${esc(m.t || m.u.replace(/^https?:\/\/(www\.)?/, '').slice(0, 40))}</a>`).join('')}</div>` : ''; };
 function itemHTML(i) {
   const st = i.status, sel = selMode && selSet.has(i.id), exe = role() === 'exe';
   const tags = (i.tags || []).map(t => `<span class="tg" style="--h:${hue(t)}">${esc(t)}</span>`).join('');
   const byTag = i.by && (S.users || []).length >= 2 ? `<span class="tg" style="--h:${hue(i.by)}">👤 ${esc(i.by)}</span>` : '';
   const meta = tags || byTag || i.note || i.from
     ? `<div class="meta">${byTag}${tags}${i.note ? `<span class="note">${esc(i.note)}</span>` : ''}${i.from ? `<span class="frm">رُحّل من ${esc(shortDate(i.from))}</span>` : ''}</div>` : '';
+  const lks = linksHTML(i);
   const icon = selMode ? (sel ? ic('check') : '') : st === 'done' ? ic('check') : st === 'missing' ? ic('x') : '';
   const cls = ['item', 'st-' + st, sel ? 'sel' : '', Date.now() - i.created < 2500 ? 'fresh' : '', i.id === bumpId ? 'bump' : ''].join(' ');
   return `<div class="${cls}" data-id="${i.id}">
     <button class="chk${selMode ? ' sq' : ''}" data-act="chk" aria-label="${selMode ? 'تحديد' : 'تم'}">${icon}</button>
     <span class="em">${emojiOf(i)}</span>
-    <div class="body" data-act="body"><div class="t">${esc(i.text)}${i.qty ? `<span class="qty">× ${esc(i.qty)}</span>` : ''}</div>${meta}</div>
+    <div class="body" data-act="body"><div class="t">${esc(i.text)}${i.qty ? `<span class="qty">× ${esc(i.qty)}</span>` : ''}</div>${meta}${lks}</div>
     ${selMode ? '' : mediaBtn(i)}
     ${selMode ? '' : exe ? `<button class="more" data-act="more">المزيد</button>` : `<button class="more" data-act="edit" aria-label="تعديل">${ic('edit')}</button>`}
   </div>`;
@@ -2406,12 +2414,14 @@ async function moreSheet(id) {
       <div class="two"><button class="btn danger" id="m_miss">✗ لم يتوفر</button><button class="btn pri" id="m_done">✓ تم</button></div>
       <label>ملاحظة</label><input id="m_n" value="${esc(it.note)}" placeholder="مثل: بدّلتُ النوع، أو السعر غالٍ">
       <label>الكمية</label><input id="m_q" value="${esc(it.qty)}" placeholder="2 أو كيلو">
+      <button class="btn block" id="m_med">📎 صور وروابط${mediaOf(it).length ? ' (' + mediaOf(it).length + ')' : ''}</button>
       <div class="row"><button class="btn" id="m_e">تعديل كامل</button><button class="btn pri" id="m_o">حفظ الملاحظة</button></div>`;
     const save = () => { it.note = $('#m_n', sh).value.trim(); it.qty = $('#m_q', sh).value.trim(); touch(it); };
     $('#m_miss', sh).onclick = () => { save(); it.status = it.status === 'missing' ? 'pending' : 'missing'; touch(it); commit(); close(); };
     $('#m_done', sh).onclick = () => { save(); close(); setStatus(it, 'done'); };
     $('#m_o', sh).onclick = () => { save(); commit(); close(); };
     $('#m_e', sh).onclick = () => { save(); commit(); close(); editItem(id); };
+    $('#m_med', sh).onclick = () => { save(); commit(); close(); itemMedia(it); };
   });
 }
 
@@ -2670,6 +2680,7 @@ document.addEventListener('pointerdown', e => {
 ['pointerup', 'pointermove', 'pointercancel', 'scroll'].forEach(ev => document.addEventListener(ev, () => clearTimeout(lpTimer), { passive: true }));
 
 document.addEventListener('click', async e => {
+  if (e.target.closest('a.mlk')) return;
   const el = e.target.closest('[data-act]'); if (!el) return;
   if (lpFired) { lpFired = false; return; }
   const act = el.dataset.act, v = el.dataset.v;
@@ -2736,6 +2747,7 @@ document.addEventListener('click', async e => {
     case 'chk': if (!it) break; if (selMode) toggleSel(); else setStatus(it, 'done'); break;
     case 'more': if (it) moreSheet(id); break;
     case 'edit': if (it) editItem(id); break;
+    case 'zoom': if (it) lightbox(mediaOf(it).filter(m => m.k === 'img').map(m => imgURL(m.f))); break;
     case 'media': if (it) viewMedia(it); break;
     case 'attachhub': openAttachHub(); break;
     case 'body':
