@@ -2739,12 +2739,20 @@ function listAsText() {
   };
   const date = new Intl.DateTimeFormat('ar-SA-u-ca-gregory-nu-latn', { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date());
   const parts = ['🛒 *مقاضي* — ' + date];
-  for (const sec of liveSecs()) {
+  const secs = liveSecs();
+  for (const sec of secs.filter(x => !isPharmSub(x.name))) {
     const l = its.filter(i => i.sec === sec.id);
     if (l.length) parts.push(catEmoji(sec.name) + ' *' + sec.name + '*\n' + l.map(line).join('\n'));
   }
   const uns = its.filter(i => !secById(i.sec));
   if (uns.length) parts.push('📦 *أخرى*\n' + uns.map(line).join('\n'));
+  const pharmSecs = PHARM_SUBS.map(n => secs.find(x => x.name === n)).filter(Boolean)
+    .map(sec => [sec, its.filter(i => i.sec === sec.id)]).filter(([, l]) => l.length);
+  if (pharmSecs.length) {
+    const pharmParts = ['💊 *الصيدلية*'];
+    for (const [sec, l] of pharmSecs) pharmParts.push(catEmoji(sec.name) + ' *' + secLabel(sec.name) + '*\n' + l.map(line).join('\n'));
+    parts.push(pharmParts.join('\n\n'));
+  }
   if (done.length) parts.push('✅ *تم شراؤه* (' + done.length + ')\n' + done.map(i => '• ' + emojiOf(i) + ' ' + i.text).join('\n'));
   parts.push('📝 المتبقي: ' + its.length + (done.length ? ' · تم: ' + done.length : ''));
   return parts.join('\n\n');
