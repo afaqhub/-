@@ -2343,14 +2343,8 @@
   {
    "id": "a:غسول_وجه",
    "n": "غسول وجه",
-   "media": [
-    {
-     "id": "in-cetaphil-lotion",
-     "k": "img",
-     "f": "img/in-cetaphil-lotion.jpg"
-    }
-   ],
-   "updated": 1797676900809,
+   "media": [],
+   "updated": 1797677020608,
    "deleted": false
   },
   {
