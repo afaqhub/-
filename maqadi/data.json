@@ -1435,6 +1435,54 @@
    "from": "",
    "by": "",
    "due": ""
+  },
+  {
+   "id": "mq4k0vgu6iz52",
+   "text": "بيجون سوفت تتش رضاعة للمغص 160 مل مزخرفة",
+   "qty": "",
+   "note": "",
+   "sec": "sec:الاطفال_والرضع",
+   "tags": [
+    "صيدلية"
+   ],
+   "status": "pending",
+   "created": 1797674883230,
+   "updated": 1797674883230,
+   "from": "",
+   "by": "",
+   "due": "",
+   "media": [
+    {
+     "id": "mls41odisi4k4",
+     "k": "link",
+     "u": "https://www.nahdionline.com/ar-sa/pigeon-soft-anticolic-glass-bottle-160-ml/pdp/101656375",
+     "t": "صيدلية النهدي"
+    }
+   ]
+  },
+  {
+   "id": "m32cm3gatwzsb",
+   "text": "سيتافيل بيبي لوشن بالكالنديولا 400 مل",
+   "qty": "",
+   "note": "",
+   "sec": "sec:الاطفال_والرضع",
+   "tags": [
+    "صيدلية"
+   ],
+   "status": "pending",
+   "created": 1797674883230,
+   "updated": 1797674883230,
+   "from": "",
+   "by": "",
+   "due": "",
+   "media": [
+    {
+     "id": "mgr7i6hr3ii1q",
+     "k": "link",
+     "u": "https://www.nahdionline.com/ar-sa/cetaphil-baby-daily-lotion-with-calendula-400-ml/pdp/101471434",
+     "t": "صيدلية النهدي"
+    }
+   ]
   }
  ],
  "trips": [
