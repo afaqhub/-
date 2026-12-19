@@ -2339,6 +2339,19 @@
    ],
    "updated": 1797676873852,
    "deleted": false
+  },
+  {
+   "id": "a:غسول_وجه",
+   "n": "غسول وجه",
+   "media": [
+    {
+     "id": "in-cetaphil-lotion",
+     "k": "img",
+     "f": "img/in-cetaphil-lotion.jpg"
+    }
+   ],
+   "updated": 1797676900809,
+   "deleted": false
   }
  ],
  "ovr": [],
