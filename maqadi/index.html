@@ -1982,8 +1982,9 @@ function itemHTML(i) {
   const tags = (i.tags || []).map(t => `<span class="tg" style="--h:${hue(t)}">${esc(t)}</span>`).join('');
   const byTag = i.by && (S.users || []).length >= 2 ? `<span class="tg" style="--h:${hue(i.by)}">👤 ${esc(i.by)}</span>` : '';
   const pr = priOf(i), prB = pr === 'urgent' || pr === 'mid' ? `<span class="prb ${pr}">${PRI[pr][0]} ${PRI[pr][1]}</span>` : '';
-  const meta = prB || tags || byTag || i.note || i.from
-    ? `<div class="meta">${prB}${byTag}${tags}${i.note ? `<span class="note">${esc(i.note)}</span>` : ''}${i.from ? `<span class="frm">رُحّل من ${esc(shortDate(i.from))}</span>` : ''}</div>` : '';
+  const unsTag = !i.sec || !secById(i.sec) ? `<span class="tg" style="--h:20">⚠️ غير مصنّف، اضغط ✏️ للتصنيف</span>` : '';
+  const meta = prB || tags || byTag || i.note || i.from || unsTag
+    ? `<div class="meta">${unsTag}${prB}${byTag}${tags}${i.note ? `<span class="note">${esc(i.note)}</span>` : ''}${i.from ? `<span class="frm">رُحّل من ${esc(shortDate(i.from))}</span>` : ''}</div>` : '';
   const lks = linksHTML(i);
   const icon = selMode ? (sel ? ic('check') : '') : st === 'done' ? ic('check') : st === 'missing' ? ic('x') : '';
   const cls = ['item', 'st-' + st, pr ? 'pr-' + pr : '', sel ? 'sel' : '', Date.now() - i.created < 2500 ? 'fresh' : '', i.id === bumpId ? 'bump' : ''].join(' ');
@@ -1992,7 +1993,7 @@ function itemHTML(i) {
     <span class="em">${emojiOf(i)}</span>
     <div class="body" data-act="body"><div class="t">${esc(i.text)}${i.qty ? `<span class="qty">× ${esc(i.qty)}</span>` : ''}</div>${meta}${lks}</div>
     ${selMode ? '' : mediaBtn(i)}
-    ${selMode ? '' : exe ? `<button class="more" data-act="more">المزيد</button>` : `<button class="more" data-act="edit" aria-label="تعديل">${ic('edit')}</button>`}
+    ${selMode ? '' : exe ? `<button class="more" data-act="edit" aria-label="تعديل الصنف">${ic('edit')}</button><button class="more" data-act="more">المزيد</button>` : `<button class="more" data-act="edit" aria-label="تعديل">${ic('edit')}</button>`}
   </div>`;
   return exe && !selMode ? `<div class="swipe" data-id="${i.id}"><button class="swdel" data-act="swdel" data-id="${i.id}" aria-label="حذف ${esc(i.text)}"><span>🗑️ حذف</span></button>${inner}</div>` : inner;
 }
@@ -2542,13 +2543,14 @@ async function editItem(id) {
     sh.innerHTML = `<div class="grab"></div><h2>${emojiOf(it)} تعديل</h2>
       <label>الاسم</label><input id="e_t" value="${esc(it.text)}">
       <div class="two"><div><label>الكمية</label><input id="e_q" value="${esc(it.qty)}" placeholder="2 أو كيلو"></div>
-        <div><label>القسم</label><select id="e_s"><option value="">بحاجة إلى فرز</option>${liveSecs().map(s => `<option value="${s.id}" ${s.id === it.sec ? 'selected' : ''}>${esc(s.name)}</option>`).join('')}</select></div></div>
+        <div><label>القسم</label><select id="e_s"><option value="">بحاجة إلى فرز</option>${[...liveSecs().filter(x => !isPharmSub(x.name)), ...PHARM_SUBS.map(n => liveSecs().find(x => x.name === n)).filter(Boolean)].map(s => `<option value="${s.id}" ${s.id === it.sec ? 'selected' : ''}>${esc(secPath(s.name))}</option>`).join('')}</select></div></div>
       <label>ملاحظة</label><input id="e_n" value="${esc(it.note)}" placeholder="مثل: يُفضَّل الأصلي">
       ${(S.users || []).length ? `<label>صاحب الطلب</label><select id="e_by"><option value="">بلا اسم</option>${(S.users || []).map(u => `<option ${u === it.by ? 'selected' : ''}>${esc(u)}</option>`).join('')}</select>` : ''}
       <label>📅 موعد الظهور (اتركه فارغًا ليظهر الآن)</label><input type="date" id="e_due" value="${esc(it.due || '')}"><div class="note" id="e_dl" style="padding:4px 2px"></div>
       <div class="lbl">الوسوم</div><div id="e_tags"></div>
       <div class="lbl">الأهمية (اختياري)</div><div class="seg light" id="e_pr"><button data-v="">بلا</button>${Object.entries(PRI).map(([k, v]) => `<button data-v="${k}">${v[0]} ${v[1]}</button>`).join('')}</div>
       <button class="btn block" id="e_m">📎 صور وروابط${mediaOf(it).length ? ' (' + mediaOf(it).length + ')' : ''}</button>
+      <button class="btn block" id="e_base">🗂️ بيانات الصنف الأساسية في الدليل</button>
       <div class="lbl">الحالة</div>
       <div class="seg light" id="e_st"><button data-v="pending">قيد الطلب</button><button data-v="done">تم</button><button data-v="missing" class="cut">لم يتم</button></div>
       <div class="row"><button class="btn danger" id="e_d">${ic('trash')} حذف</button><button class="btn pri" id="e_o">حفظ</button></div>`;
@@ -2561,6 +2563,7 @@ async function editItem(id) {
     const paintP = () => sh.querySelectorAll('#e_pr button').forEach(b => b.classList.toggle('on', b.dataset.v === pri));
     paintP(); $('#e_pr', sh).onclick = e => { const b = e.target.closest('button'); if (b) { pri = b.dataset.v; paintP(); } };
     $('#e_m', sh).onclick = async () => { await itemMedia(it); const b = $('#e_m', sh); if (b) b.textContent = '📎 صور وروابط' + (mediaOf(it).length ? ' (' + mediaOf(it).length + ')' : ''); };
+    $('#e_base', sh).onclick = () => { const ent = allEntries().find(x => wordKey(x.n) === wordKey(it.text)); close(); editEntry(ent || null, secName(it.sec)); };
     $('#e_d', sh).onclick = () => { close(); delItems([it.id]); };
     $('#e_o', sh).onclick = () => {
       const t = $('#e_t', sh).value.trim(); if (!t) return;
@@ -2581,9 +2584,10 @@ async function moreSheet(id) {
       <div class="seg light" id="m_pr"><button data-v="">بلا</button>${Object.entries(PRI).map(([k, v]) => `<button data-v="${k}">${v[0]} ${v[1]}</button>`).join('')}</div>
       <label>ملاحظة</label><input id="m_n" value="${esc(it.note)}" placeholder="مثل: بدّلتُ النوع، أو السعر غالٍ">
       <label>الكمية</label><input id="m_q" value="${esc(it.qty)}" placeholder="2 أو كيلو">
+      <label>القسم</label><select id="m_s"><option value="">بحاجة إلى فرز</option>${[...liveSecs().filter(x => !isPharmSub(x.name)), ...PHARM_SUBS.map(n => liveSecs().find(x => x.name === n)).filter(Boolean)].map(s => `<option value="${s.id}" ${s.id === it.sec ? 'selected' : ''}>${esc(secPath(s.name))}</option>`).join('')}</select>
       <button class="btn block" id="m_med">📎 صور وروابط${mediaOf(it).length ? ' (' + mediaOf(it).length + ')' : ''}</button>
       <div class="row"><button class="btn" id="m_e">تعديل كامل</button><button class="btn pri" id="m_o">حفظ الملاحظة</button></div>`;
-    const save = () => { it.note = $('#m_n', sh).value.trim(); it.qty = $('#m_q', sh).value.trim(); touch(it); };
+    const save = () => { it.note = $('#m_n', sh).value.trim(); it.qty = $('#m_q', sh).value.trim(); const sec = $('#m_s', sh).value; if (sec && sec !== it.sec) learnCustom(it.text, secName(sec)); it.sec = sec; touch(it); };
     const mp = () => sh.querySelectorAll('#m_pr button').forEach(b => b.classList.toggle('on', b.dataset.v === (it.pri || '')));
     mp(); $('#m_pr', sh).onclick = e => { const b = e.target.closest('button'); if (b) { it.pri = b.dataset.v; touch(it); commit(); mp(); } };
     $('#m_miss', sh).onclick = () => { save(); it.status = it.status === 'missing' ? 'pending' : 'missing'; touch(it); commit(); close(); };
