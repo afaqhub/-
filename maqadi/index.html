@@ -2062,7 +2062,7 @@ function renderTools() {
   const strip = board ? `<button class="chip" style="width:100%;justify-content:flex-start;margin-top:12px;border-radius:16px;white-space:normal;text-align:start" data-act="msgs">💌 <b>${esc(board.by)}:</b> ${esc(board.text)}</button>` : '';
   const F = [['all', 'الكل'], ['todo', 'المتبقي'], ['urgent', '🔴 عاجل' + (nUrg() ? ' (' + nUrg() + ')' : '')], ['done', 'تم'], ['missing', 'لم يتم']];
   if (role() === 'exe') {
-    el.innerHTML = strip + `<div class="note" style="text-align:center;padding:0 0 2px">اسحب الصنف يمينًا أو يسارًا ليظهر زر الحذف</div><div class="chips scroll">${[['todo', 'المتبقي'], ['urgent', '🔴 عاجل' + (nUrg() ? ' (' + nUrg() + ')' : '')], ['all', 'الكل'], ['missing', 'لم يتم']].map(([v, l]) => `<button class="chip${C.filter === v ? ' on' : ''}" data-act="filter" data-v="${v}">${l}</button>`).join('')}<button class="chip" data-act="deltool">🗑️ حذف عدة</button></div>`;
+    el.innerHTML = strip + `<div class="note" style="text-align:center;padding:0 0 2px">اسحب الصنف يمينًا أو يسارًا ليظهر زر الحذف</div><div class="chips scroll">${[['todo', 'المتبقي'], ['urgent', '🔴 عاجل' + (nUrg() ? ' (' + nUrg() + ')' : '')], ['all', 'الكل'], ['missing', 'لم يتم']].map(([v, l]) => `<button class="chip${C.filter === v ? ' on' : ''}" data-act="filter" data-v="${v}">${l}</button>`).join('')}<button class="chip" data-act="deltool">🗑️ حذف عدة</button><button class="chip" data-act="copylist">📋 نسخ كرسالة</button></div>`;
     return;
   }
   const used = [...new Set(liveItems().flatMap(i => i.tags || []))].sort((a, b) => a.localeCompare(b, 'ar'));
@@ -2726,12 +2726,27 @@ async function openHistory() {
 }
 
 function listAsText() {
-  const its = sortItems(liveItems().filter(i => i.status !== 'done'));
-  const line = i => `- ${emojiOf(i)} ${i.text}${i.qty ? ' × ' + i.qty : ''}${i.note ? ' (' + i.note + ')' : ''}${(i.tags || []).length ? ' ' + i.tags.map(t => '#' + t.replace(/\s+/g, '_')).join(' ') : ''}`;
-  const parts = [];
-  for (const s of liveSecs()) { const l = its.filter(i => i.sec === s.id); if (l.length) parts.push(catEmoji(s.name) + ' ' + s.name + ':\n' + l.map(line).join('\n')); }
+  const all = sortItems(liveItems());
+  const its = all.filter(i => i.status !== 'done');
+  const done = all.filter(i => i.status === 'done');
+  if (!its.length && !done.length) return '';
+  const line = i => {
+    const pr = priOf(i);
+    return '• ' + emojiOf(i) + ' ' + i.text
+      + (i.qty ? ' × ' + i.qty : '')
+      + (i.note ? ' (' + i.note + ')' : '')
+      + (pr === 'urgent' ? ' 🔴 عاجل' : pr === 'mid' ? ' 🟡 متوسط' : '');
+  };
+  const date = new Intl.DateTimeFormat('ar-SA-u-ca-gregory-nu-latn', { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date());
+  const parts = ['🛒 *مقاضي* — ' + date];
+  for (const sec of liveSecs()) {
+    const l = its.filter(i => i.sec === sec.id);
+    if (l.length) parts.push(catEmoji(sec.name) + ' *' + sec.name + '*\n' + l.map(line).join('\n'));
+  }
   const uns = its.filter(i => !secById(i.sec));
-  if (uns.length) parts.push('📦 أخرى:\n' + uns.map(line).join('\n'));
+  if (uns.length) parts.push('📦 *أخرى*\n' + uns.map(line).join('\n'));
+  if (done.length) parts.push('✅ *تم شراؤه* (' + done.length + ')\n' + done.map(i => '• ' + emojiOf(i) + ' ' + i.text).join('\n'));
+  parts.push('📝 المتبقي: ' + its.length + (done.length ? ' · تم: ' + done.length : ''));
   return parts.join('\n\n');
 }
 async function copyText(t) {
