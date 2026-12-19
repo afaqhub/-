@@ -449,51 +449,6 @@
    "deleted": true
   },
   {
-   "id": "mxm09yqhppcu4k",
-   "text": "حليب",
-   "qty": "",
-   "note": "",
-   "sec": "sec:البان_وعصائر",
-   "tags": [],
-   "status": "pending",
-   "created": 1797176147993,
-   "updated": 1797262253202,
-   "from": "",
-   "by": "",
-   "due": "",
-   "deleted": true
-  },
-  {
-   "id": "mxm09yqiqksxx1",
-   "text": "لبن",
-   "qty": "",
-   "note": "",
-   "sec": "sec:البان_وعصائر",
-   "tags": [],
-   "status": "pending",
-   "created": 1797176147994,
-   "updated": 1797262253202,
-   "from": "",
-   "by": "",
-   "due": "",
-   "deleted": true
-  },
-  {
-   "id": "mxm0arlkz59wql",
-   "text": "لبنة",
-   "qty": "",
-   "note": "",
-   "sec": "sec:البان_وعصائر",
-   "tags": [],
-   "status": "pending",
-   "created": 1797176185400,
-   "updated": 1797262253202,
-   "from": "",
-   "by": "",
-   "due": "",
-   "deleted": true
-  },
-  {
    "id": "mxkfru84dtvfkz",
    "text": "عصير",
    "qty": "",
@@ -1065,6 +1020,51 @@
    "updated": 1797305405493,
    "from": "",
    "by": "ام خالد",
+   "due": "",
+   "deleted": true
+  },
+  {
+   "id": "mxm09yqhppcu4k",
+   "text": "حليب",
+   "qty": "",
+   "note": "",
+   "sec": "sec:البان_وعصائر",
+   "tags": [],
+   "status": "pending",
+   "created": 1797176147993,
+   "updated": 1797262253202,
+   "from": "",
+   "by": "",
+   "due": "",
+   "deleted": true
+  },
+  {
+   "id": "mxm09yqiqksxx1",
+   "text": "لبن",
+   "qty": "",
+   "note": "",
+   "sec": "sec:البان_وعصائر",
+   "tags": [],
+   "status": "pending",
+   "created": 1797176147994,
+   "updated": 1797262253202,
+   "from": "",
+   "by": "",
+   "due": "",
+   "deleted": true
+  },
+  {
+   "id": "mxm0arlkz59wql",
+   "text": "لبنة",
+   "qty": "",
+   "note": "",
+   "sec": "sec:البان_وعصائر",
+   "tags": [],
+   "status": "pending",
+   "created": 1797176185400,
+   "updated": 1797262253202,
+   "from": "",
+   "by": "",
    "due": "",
    "deleted": true
   },
@@ -2260,22 +2260,6 @@
    "updated": 1
   }
  ],
- "tags": [],
- "people": [],
- "seeds": [
-  "today-2026-12-12",
-  "defaults-v1",
-  "defadd:first",
-  "defadd:mxkgd38i7v0vmg",
-  "pantry-v1",
-  "defadd:mxo58egkrn99x9"
- ],
- "users": [
-  "أبو خلّود",
-  "أم خالد",
-  "أبو خالد",
-  "ام خالد"
- ],
  "attach": [
   {
    "id": "a:رضاعة_بيجون_سوفت_160",
@@ -2324,6 +2308,35 @@
     }
    ],
    "updated": 1797675881199
+  },
+  {
+   "id": "a:وايبس",
+   "n": "وايبس",
+   "media": [
+    {
+     "id": "in-wipes-johnson",
+     "k": "img",
+     "f": "img/in-wipes-johnson.jpg"
+    }
+   ],
+   "updated": 1797676360753,
+   "deleted": false
   }
+ ],
+ "tags": [],
+ "people": [],
+ "seeds": [
+  "today-2026-12-12",
+  "defaults-v1",
+  "defadd:mxkgd38i7v0vmg",
+  "defadd:first",
+  "pantry-v1",
+  "defadd:mxo58egkrn99x9"
+ ],
+ "users": [
+  "أبو خلّود",
+  "أم خالد",
+  "أبو خالد",
+  "ام خالد"
  ]
 }
