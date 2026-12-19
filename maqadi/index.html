@@ -278,6 +278,20 @@ body[data-page=exe] .t{font-size:19px}
 .ltr{direction:ltr;text-align:left}
 .chkl{display:flex;align-items:center;gap:10px;margin:14px 0 0;font-size:15px}
 .chkl input{width:22px;height:22px;accent-color:var(--pri)}
+.mdb{width:44px;height:44px;border-radius:12px;overflow:hidden;flex:none;position:relative;background:var(--soft);display:grid;place-items:center;font-size:20px}
+.mdb img{width:100%;height:100%;object-fit:cover}
+.mdb i{position:absolute;bottom:1px;inset-inline-start:2px;background:rgba(0,0,0,.6);color:#fff;font-style:normal;font-size:11px;border-radius:6px;padding:0 4px}
+.mgrid{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.mi2{position:relative;width:96px;height:96px;border-radius:12px;overflow:hidden;background:var(--soft)}
+.mi2 img{width:100%;height:100%;object-fit:cover}
+.mx{position:absolute;top:3px;inset-inline-end:3px;width:26px;height:26px;border-radius:50%;background:rgba(0,0,0,.6);color:#fff;font-size:12px}
+.ml{position:relative;flex:1 1 100%;background:var(--soft);border-radius:12px;padding:10px 40px 10px 10px}
+.ml a{color:var(--priink);font-weight:700;word-break:break-all}
+.ml .mx{top:50%;transform:translateY(-50%)}
+.lbx{position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:99;display:grid;place-items:center}
+.lbx img{max-width:96vw;max-height:90vh;border-radius:8px}
+.lbx button{position:absolute;top:14px;inset-inline-end:14px;width:40px;height:40px;border-radius:50%;background:#fff3;color:#fff;font-size:18px}
+
 .rvh{display:flex;justify-content:space-between;align-items:center;margin:10px 2px 6px}
 .rv{display:flex;flex-direction:column;gap:6px}
 .rvr{display:flex;align-items:center;gap:10px;background:var(--bg);border:1.5px solid var(--line);border-radius:14px;padding:8px 10px}
@@ -611,7 +625,7 @@ const catEmoji = n => (CATS.find(c => c.n === n) || {}).e || '🏷️';
 
 /* ---------- الحالة والتخزين ---------- */
 const KD = 'maqadi.data.v1', KC = 'maqadi.cfg.v1';
-const blank = () => ({ v: 1, sections: [], items: [], trips: [], tags: [], msgs: [], custom: [], people: [], seeds: [], users: [], defaults: [], pantry: [] });
+const blank = () => ({ v: 1, sections: [], items: [], trips: [], tags: [], msgs: [], custom: [], people: [], seeds: [], users: [], defaults: [], pantry: [], attach: [] });
 let S = blank(), C = {};
 let addBy = null;
 let selDel = false;
@@ -1209,6 +1223,112 @@ async function openPantry() {
   render();
 }
 
+/* ---------- صور وروابط تُحفظ مع الصنف ---------- */
+const imgMem = {};
+const imgURL = f => imgMem[f] || `https://raw.githubusercontent.com/${C.repo}/${C.branch || 'HEAD'}/maqadi/${f}`;
+const attachId = text => { const g = guess(text); return 'a:' + wordKey(g ? g.n : text).replace(/\s+/g, '_'); };
+const attachFor = text => (S.attach || []).find(a => a.id === attachId(text) && !a.deleted);
+const mediaOf = i => { const seen = new Set(); return [...(i.media || []), ...((attachFor(i.text) || {}).media || [])].filter(m => !seen.has(m.id) && seen.add(m.id)); };
+const normURL = u => { u = String(u).trim(); if (!u) return ''; if (!/^https?:\/\//i.test(u)) u = 'https://' + u; try { return new URL(u).href; } catch { return ''; } };
+function resizeImage(file, max = 1100) {
+  return new Promise((res, rej) => {
+    const im = new Image(), url = URL.createObjectURL(file);
+    im.onload = () => {
+      const k = Math.min(1, max / Math.max(im.width, im.height)), c = document.createElement('canvas');
+      c.width = Math.round(im.width * k); c.height = Math.round(im.height * k);
+      c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
+      res(c.toDataURL('image/jpeg', 0.72));
+    };
+    im.onerror = () => { URL.revokeObjectURL(url); rej(new Error('img')); };
+    im.src = url;
+  });
+}
+async function uploadImage(dataUrl) {
+  if (!configured()) throw new Error('nolink');
+  const id = uid(), f = 'img/' + id + '.jpg';
+  const r = await fetch(`https://api.github.com/repos/${C.repo}/contents/maqadi/${f}`, { method: 'PUT', headers: { ...gh.headers(), 'Content-Type': 'application/json' }, body: JSON.stringify({ message: 'صورة مقاضي', content: dataUrl.split(',')[1], ...(C.branch ? { branch: C.branch } : {}) }) });
+  if (!r.ok) throw httpErr(r.status);
+  imgMem[f] = dataUrl; return { id, f };
+}
+function lightbox(src) {
+  const d = document.createElement('div'); d.className = 'lbx'; d.innerHTML = `<img src="${esc(src)}" alt=""><button aria-label="إغلاق">✕</button>`;
+  d.onclick = () => d.remove(); document.body.appendChild(d);
+}
+/* target: { title, get(), set(arr), onDone?() } */
+async function openMedia(target) {
+  await openSheet((sh, close) => {
+    const draw = () => {
+      const ms = target.get();
+      sh.innerHTML = `<div class="grab"></div><h2>📎 ${esc(target.title)}</h2>
+        <p class="note">${esc(target.hint || 'صور وروابط تُحفظ مع هذا الصنف ما لم تحذفها.')}</p>
+        <div class="mgrid">${ms.map((m, k) => m.k === 'img' ? `<div class="mi2"><img src="${esc(imgURL(m.f))}" data-zoom="${k}" loading="lazy" alt=""><button class="mx" data-rm="${k}" aria-label="حذف">✕</button></div>` : `<div class="ml"><a href="${esc(m.u)}" target="_blank" rel="noopener">🔗 ${esc(m.t || m.u)}</a><button class="mx" data-rm="${k}" aria-label="حذف">✕</button></div>`).join('') || '<span class="note">لا شيء بعد</span>'}</div>
+        <div class="row"><button class="btn" id="m_img">📷 إضافة صورة</button><button class="btn" id="m_lnk">🔗 إضافة رابط</button></div>
+        ${target.extra ? target.extra() : ''}
+        <div class="row"><button class="btn pri" id="m_x">تم</button></div>
+        <input type="file" id="m_f" accept="image/*" multiple hidden>`;
+      $('#m_x', sh).onclick = () => close();
+      $('#m_img', sh).onclick = () => { if (!configured()) return toast('اربط هذا الجهاز أولًا ليُحفظ ما ترفعه (رابط الإعداد)'); $('#m_f', sh).click(); };
+      $('#m_f', sh).onchange = async e => {
+        const fs = [...e.target.files]; if (!fs.length) return;
+        toast('جارٍ رفع الصورة…');
+        try { const arr = target.get().slice(); for (const f of fs) { const d = await resizeImage(f), u = await uploadImage(d); arr.push({ id: u.id, k: 'img', f: u.f }); } target.set(arr); snd('add'); toast('حُفظت الصورة'); }
+        catch (er) { toast(er.message === 'nolink' ? 'اربط الجهاز أولًا' : 'تعذّر رفع الصورة، حاول مرة أخرى'); }
+        draw();
+      };
+      $('#m_lnk', sh).onclick = async () => {
+        const v = await ask({ title: 'إضافة رابط', label: 'الصق الرابط (صيدلية أو منتج أو غيره)', placeholder: 'https://', ok: 'إضافة' }); if (!v) return;
+        const u = normURL(v); if (!u) return toast('الرابط غير صحيح');
+        const t = await ask({ title: 'اسم للرابط (اختياري)', label: 'مثل: صيدلية النهدي', value: new URL(u).hostname.replace(/^www\./, ''), ok: 'حفظ' });
+        target.set([...target.get(), { id: uid(), k: 'link', u, t: t || '' }]); snd('add'); draw();
+      };
+      sh.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => { const a = target.get().slice(); a.splice(+b.dataset.rm, 1); target.set(a); snd('remove'); draw(); });
+      sh.querySelectorAll('[data-zoom]').forEach(b => b.onclick = () => lightbox(b.src));
+      if (target.bind) target.bind(sh, draw);
+    };
+    draw();
+  });
+  if (target.onDone) target.onDone();
+}
+function itemMedia(it) {
+  return openMedia({
+    title: it.text, hint: 'مرفقات هذا الطلب. ولتظهر كلما أُضيف الصنف فعّل الخيار أدناه.',
+    get: () => it.media || [], set: a => { it.media = a; touch(it); commit(); },
+    extra: () => `<label class="chkl"><input type="checkbox" id="m_pin" ${(attachFor(it.text) || {}).media && (attachFor(it.text).media.length) ? 'checked' : ''}> 📌 احفظ هذه المرفقات مع الصنف دائمًا</label>`,
+    bind: (sh) => { const c = $('#m_pin', sh); if (c) c.onchange = () => { const a = ensureAttach(it.text); a.media = c.checked ? [...(it.media || [])] : []; touch(a); commit(); toast(c.checked ? 'ستظهر مع الصنف دائمًا' : 'أُلغي الحفظ الدائم'); }; },
+  });
+}
+function ensureAttach(text) {
+  const id = attachId(text), g = guess(text);
+  let a = (S.attach = S.attach || []).find(x => x.id === id);
+  if (!a) { a = { id, n: g ? g.n : text.trim(), media: [], updated: Date.now() }; S.attach.push(a); }
+  a.deleted = false; return a;
+}
+function entryMedia(name) {
+  const a = ensureAttach(name);
+  return openMedia({ title: a.n, hint: 'تظهر هذه المرفقات تلقائيًا مع الصنف في كل طلب.', get: () => a.media || [], set: arr => { a.media = arr; touch(a); commit(); } });
+}
+/* قسم التحكم: اختر الصنف وأضف صورته أو روابطه */
+async function openAttachHub() {
+  await openSheet((sh, close) => {
+    let q = '';
+    const draw = () => {
+      const have = (S.attach || []).filter(a => !a.deleted && (a.media || []).length);
+      const hits = q.trim() ? suggest(q, 8) : [];
+      sh.innerHTML = `<div class="grab"></div><h2>🗂️ ملفات الأصناف</h2><p>اختر صنفًا وأضف له صورة أو رابطًا، فتظهر معه دائمًا كلما طلبتَه، حتى تحذفها.</p>
+        <div class="srch"><input id="ah_q" value="${esc(q)}" placeholder="🔍 ابحث عن صنف (مثل: بنادول)" enterkeyhint="search"></div>
+        <div class="cgrid">${hits.map((e, k) => `<button class="ci" data-k="${k}"><span class="em">${e.e || '＋'}</span>${esc(e.n)}</button>`).join('')}${q.trim() ? `<button class="ci" data-raw="1"><span class="em">✍️</span>«${esc(q.trim())}»</button>` : ''}</div>
+        <div class="lbl">أصناف لها مرفقات (${have.length})</div>
+        <div class="pchips">${have.map(a => `<button class="chip" data-a="${esc(a.id)}">${((guess(a.n) || {}).e || '🛍️')} ${esc(a.n)} 📎${a.media.length}</button>`).join('') || '<span class="note">لا شيء بعد</span>'}</div>
+        <div class="row"><button class="btn pri" id="ah_x">تم</button></div>`;
+      const inp = $('#ah_q', sh); inp.oninput = () => { q = inp.value; const p = q.length; draw(); const n = $('#ah_q', sh); n.focus(); n.setSelectionRange(p, p); };
+      $('#ah_x', sh).onclick = () => close();
+      sh.querySelectorAll('.ci').forEach(b => b.onclick = async () => { const name = b.dataset.raw ? q.trim() : hits[+b.dataset.k].n; await entryMedia(name); q = ''; draw(); });
+      sh.querySelectorAll('[data-a]').forEach(b => b.onclick = async () => { const a = S.attach.find(x => x.id === b.dataset.a); if (a) { await entryMedia(a.n); draw(); } });
+    };
+    draw();
+  });
+}
+
 /* تحليل نص مكتوب أو ملصق: كل سطر شيء مستقل */
 function parseText(txt) {
   const out = [];
@@ -1418,15 +1538,15 @@ function mergeById(a, b) {
 const uni = (a, b) => [...new Set([...(a || []), ...(b || [])])];
 function mergeState(a, b) {
   return { v: 1, sections: mergeById(a.sections, b.sections), items: mergeById(a.items, b.items), trips: mergeById(a.trips, b.trips), msgs: mergeById(a.msgs, b.msgs),
-    custom: mergeById(a.custom, b.custom), defaults: mergeById(a.defaults, b.defaults), pantry: mergeById(a.pantry, b.pantry), tags: uni(a.tags, b.tags), people: uni(a.people, b.people), seeds: uni(a.seeds, b.seeds), users: uni(a.users, b.users) };
+    custom: mergeById(a.custom, b.custom), defaults: mergeById(a.defaults, b.defaults), pantry: mergeById(a.pantry, b.pantry), attach: mergeById(a.attach, b.attach), tags: uni(a.tags, b.tags), people: uni(a.people, b.people), seeds: uni(a.seeds, b.seeds), users: uni(a.users, b.users) };
 }
 function prune(s) {
   const cut = Date.now() - 30 * 864e5;
-  for (const k of ['items', 'sections', 'trips', 'msgs', 'custom', 'defaults', 'pantry']) s[k] = (s[k] || []).filter(i => !(i.deleted && (i.updated || 0) < cut));
+  for (const k of ['items', 'sections', 'trips', 'msgs', 'custom', 'defaults', 'pantry', 'attach']) s[k] = (s[k] || []).filter(i => !(i.deleted && (i.updated || 0) < cut));
   return s;
 }
 const byId = (a, b) => (a.id < b.id ? -1 : 1);
-const canon = s => JSON.stringify(['sections', 'items', 'trips', 'msgs', 'custom', 'defaults', 'pantry'].map(k => [...(s[k] || [])].sort(byId)).concat([[...(s.tags || [])].sort(), [...(s.people || [])].sort(), [...(s.seeds || [])].sort(), [...(s.users || [])].sort()]));
+const canon = s => JSON.stringify(['sections', 'items', 'trips', 'msgs', 'custom', 'defaults', 'pantry', 'attach'].map(k => [...(s[k] || [])].sort(byId)).concat([[...(s.tags || [])].sort(), [...(s.people || [])].sort(), [...(s.seeds || [])].sort(), [...(s.users || [])].sort()]));
 
 const gh = {
   url(q) { return `https://api.github.com/repos/${C.repo}/contents/${C.path.split('/').map(encodeURIComponent).join('/')}${q || ''}`; },
@@ -1655,6 +1775,15 @@ function visibleItems() {
 }
 
 /* ---------- الرسم: العناصر والمجموعات ---------- */
+function viewMedia(it) {
+  return openMedia({ title: it.text, get: () => mediaOf(it), set: a => { const ids = new Set(((attachFor(it.text) || {}).media || []).map(m => m.id)); it.media = a.filter(m => !ids.has(m.id)); const at = attachFor(it.text); if (at) { at.media = at.media.filter(m => a.some(x => x.id === m.id)); touch(at); } touch(it); commit(); }, hint: 'مرفقات هذا الصنف. اضغط الصورة لتكبيرها.',
+    extra: () => { const at = attachFor(it.text); return at && at.media.length ? `<p class="note">📌 بعضها محفوظ مع الصنف دائمًا، وتُعدَّل من «🗂️ ملفات الأصناف».</p>` : ''; } });
+}
+function mediaBtn(i) {
+  const ms = mediaOf(i), im = ms.find(m => m.k === 'img');
+  if (!ms.length) return '';
+  return `<button class="mdb" data-act="media" aria-label="الصور والروابط">${im ? `<img src="${esc(imgURL(im.f))}" loading="lazy" alt="">` : '🔗'}${ms.length > 1 ? `<i>${ms.length}</i>` : ''}</button>`;
+}
 function itemHTML(i) {
   const st = i.status, sel = selMode && selSet.has(i.id), exe = role() === 'exe';
   const tags = (i.tags || []).map(t => `<span class="tg" style="--h:${hue(t)}">${esc(t)}</span>`).join('');
@@ -1667,6 +1796,7 @@ function itemHTML(i) {
     <button class="chk${selMode ? ' sq' : ''}" data-act="chk" aria-label="${selMode ? 'تحديد' : 'تم'}">${icon}</button>
     <span class="em">${emojiOf(i)}</span>
     <div class="body" data-act="body"><div class="t">${esc(i.text)}${i.qty ? `<span class="qty">× ${esc(i.qty)}</span>` : ''}</div>${meta}</div>
+    ${selMode ? '' : mediaBtn(i)}
     ${selMode ? '' : exe ? `<button class="more" data-act="more">المزيد</button>` : `<button class="more" data-act="edit" aria-label="تعديل">${ic('edit')}</button>`}
   </div>`;
 }
@@ -1776,6 +1906,7 @@ function renderHome() {
     ['go:req', '📝', 'الطلبات الحالية', 'راجع القائمة وعدّلها ورتّبها', 35, n ? `<i class="badge">${n}</i>` : ''],
     ['go:exe', '🛒', 'ابدأ التنفيذ', 'علامة سريعة أثناء التسوق', 150, left ? `<i class="badge">${left}</i>` : ''],
     ['pantry', '🏠', 'مخزن البيت', 'ما نفد وما أوشك على النفاد', 95, pnLow().length ? `<i class="badge">${pnLow().length}</i>` : ''],
+    ['attachhub', '🗂️', 'ملفات الأصناف', 'صورة أو رابط يبقى مع الصنف', 300, ''],
     ['defs', '⭐', 'الأساسيات', 'ما يُضاف كل مرة تلقائيًا', 45, liveDefs().length ? `<i class="badge">${liveDefs().length}</i>` : ''],
     ['sched', '📅', 'المجدولة', 'مقاضي تظهر في موعدها', 250, schedItems().length ? `<i class="badge">${schedItems().length}</i>` : ''],
     ['hist', '🕘', 'الطلبات السابقة', 'السجل، وأعد إضافة أي شيء', 215, ''],
@@ -2018,7 +2149,8 @@ function addRich(b) {
   if (b.bank && b.cat) learnCustom(b.t, b.cat, b.em);
   const g = guess(b.t);
   const sec = b.cat ? ensureSection(b.cat).id : (g && g.s ? ensureSection(g.s).id : (secById(C.ctxSec) ? C.ctxSec : ''));
-  newItem({ text: b.t, qty: b.qt || (b.qty > 1 ? String(b.qty) : ''), sec, tags: [...(g && g.tag ? [g.tag] : []), ...C.ctxTags], by: requester() });
+  const it = newItem({ text: b.t, qty: b.qt || (b.qty > 1 ? String(b.qty) : ''), sec, tags: [...(g && g.tag ? [g.tag] : []), ...C.ctxTags], by: requester() });
+  if (b.media && b.media.length) it.media = b.media;
   return 1;
 }
 function approveBasket() {
@@ -2026,7 +2158,7 @@ function approveBasket() {
   let n = 0; const b4 = itemIds();
   for (const b of bk) {
     pendingDue = b.due || '';
-    if (b.k === 'e') { const e = entryOf(b.n); if (e) { addEntry(e, { size: b.size, person: b.person, qty: b.qt || (b.qty > 1 ? String(b.qty) : '') }); n++; } }
+    if (b.k === 'e') { const e = entryOf(b.n); if (e) { const it = addEntry(e, { size: b.size, person: b.person, qty: b.qt || (b.qty > 1 ? String(b.qty) : '') }); if (b.media && b.media.length) it.media = b.media; n++; } }
     else if (b.rich) n += addRich(b);
     else { const rows = parseText(b.t); if (b.qty > 1) rows.forEach(r => { if (!r.h && !r.qty) r.qty = String(b.qty); }); n += addRows(rows, { quiet: true }); }
   }
@@ -2049,7 +2181,7 @@ async function openAdd(startCat, pre) {
     const body = $('#ad_body', sh), inp = $('#ad_q', sh);
     let selOpen = true;
     const numQ = q => { const n = parseInt(q, 10); return String(q || '').trim() === '' ? 1 : (isFinite(n) && String(n) === String(q).trim() ? n : 0); };
-    const qchip = (label, q, idAttr, rmAttr, on) => `<span class="qchip${on ? ' on' : ''}" ${idAttr}>${q ? `<button data-qm="1" aria-label="أنقص">−</button><b>${q}</b><button data-qp="1" aria-label="زد">＋</button>` : ''}<span class="qn">${label}</span><button class="qx" ${rmAttr} aria-label="حذف">✕</button></span>`;
+    const qchip = (label, q, idAttr, rmAttr, on, md) => `<span class="qchip${on ? ' on' : ''}" ${idAttr}>${q ? `<button data-qm="1" aria-label="أنقص">−</button><b>${q}</b><button data-qp="1" aria-label="زد">＋</button>` : ''}<span class="qn">${label}</span>${idAttr.includes('data-bi') ? `<button class="qx" data-bm="${idAttr.match(/\d+/)[0]}" aria-label="مرفقات">📎${md && md.length ? md.length : ''}</button>` : ''}<button class="qx" ${rmAttr} aria-label="حذف">✕</button></span>`;
     const bpush = o => { if (addDue) o.due = addDue; C.basket.push(o); };
     const drawDue = () => { $('#ad_due', sh).innerHTML = `<div class="chips scroll" style="padding:8px 0 0"><span class="note" style="align-self:center">📅 متى؟</span><button class="chip${addDue ? ' on' : ''}" data-due="1">${addDue ? esc(dueLabel(addDue)) : 'الآن'} ▾</button><button class="chip" data-defs="1">⭐ أضف الأساسيات</button></div>`; };
     const drawBy = () => {
@@ -2060,7 +2192,7 @@ async function openAdd(startCat, pre) {
       const bk = C.basket || [];
       const pl = pending();
       $('#ad_bk', sh).innerHTML = (bk.length || pl.length) ? `<details class="sel" ${selOpen && mode !== 'paste' && mode !== 'dish' ? 'open' : ''}><summary>📋 كل المختار: <b>${bk.length + pl.length}</b>${bk.length ? ` <small>(منها ${bk.length} لم تُعتمد)</small>` : ''}</summary><div class="pchips" style="max-height:20vh;overflow:auto">${pl.map(i => qchip(emojiOf(i) + ' ' + esc(i.text), numQ(i.qty), 'data-li="' + i.id + '"', 'data-rl="' + i.id + '"', true)).join('')}</div>
-        ${bk.length ? `<div class="lbl">🧺 لم تُعتمد بعد (＋ و − لتحديد العدد، و✕ للحذف)</div><div class="pchips">${bk.map((b, k) => qchip((b.k === 'e' ? ((entryOf(b.n) || {}).e || '') + ' ' + esc(b.n) + (b.size ? ' مقاس ' + esc(b.size) : '') : (b.em || '✍️') + ' ' + esc(b.t.split('\n').filter(Boolean).slice(0, 2).join('، '))) + (b.qt ? ' (' + esc(b.qt) + ')' : '') + (b.due ? ' 📅 ' + esc(shortDate(b.due)) : ''), b.qt ? 0 : (b.qty || 1), 'data-bi="' + k + '"', 'data-rm="' + k + '"', false)).join('')}</div>` : ''}</details>` : '';
+        ${bk.length ? `<div class="lbl">🧺 لم تُعتمد بعد (＋ و − لتحديد العدد، و✕ للحذف)</div><div class="pchips">${bk.map((b, k) => qchip((b.k === 'e' ? ((entryOf(b.n) || {}).e || '') + ' ' + esc(b.n) + (b.size ? ' مقاس ' + esc(b.size) : '') : (b.em || '✍️') + ' ' + esc(b.t.split('\n').filter(Boolean).slice(0, 2).join('، '))) + (b.qt ? ' (' + esc(b.qt) + ')' : '') + (b.due ? ' 📅 ' + esc(shortDate(b.due)) : ''), b.qt ? 0 : (b.qty || 1), 'data-bi="' + k + '"', 'data-rm="' + k + '"', false, b.media)).join('')}</div>` : ''}</details>` : '';
       const dt = $('#ad_bk details', sh); if (dt) dt.ontoggle = () => { selOpen = dt.open; };
       $('#ad_ok', sh).textContent = bk.length ? `اعتماد (${bk.length})` : 'اعتماد';
       $('#ad_ok', sh).style.opacity = bk.length ? 1 : .5;
@@ -2154,10 +2286,11 @@ async function openAdd(startCat, pre) {
         return;
       }
       if (t.dataset.rl) { const it = S.items.find(x => x.id === t.dataset.rl); if (it) { it.deleted = true; touch(it); commit(); snd('remove'); redraw(); } return; }
+      if (t.dataset.bm !== undefined) { const b = C.basket[+t.dataset.bm]; if (b) { await openMedia({ title: b.k === 'e' ? b.n : b.t, hint: 'تُحفظ مع الطلب عند اعتماده.', get: () => b.media || [], set: a => { b.media = a; saveCfg(); } }); redraw(); } return; }
       if (t.dataset.rm !== undefined) { C.basket.splice(+t.dataset.rm, 1); snd('remove'); redraw(); return; }
       if (t.dataset.cat) { mode = 'cat'; cat = t.dataset.cat; redraw(); sh.scrollTop = 0; return; }
       if (t.dataset.back) { mode = 'tiles'; redraw(); return; }
-      if (t.dataset.raw) { bpush({ k: 't', t: q.trim() }); snd('add'); q = ''; inp.value = ''; redraw(); return; }
+      if (t.dataset.raw) { bpush({ k: 't', t: q.trim(), rich: 1, cat: '', em: '', bank: false }); snd('add'); q = ''; inp.value = ''; redraw(); return; }
       if (t.id === 'ad_na') { const v = $('#ad_new', sh).value.trim(); if (v) { bpush({ k: 't', t: cat + ':\n' + v }); snd('add'); redraw(); } return; }
       if (t.dataset.k !== undefined) {
         const en = cur[+t.dataset.k]; if (!en) return;
@@ -2207,6 +2340,7 @@ async function editItem(id) {
       ${(S.users || []).length ? `<label>صاحب الطلب</label><select id="e_by"><option value="">بلا اسم</option>${(S.users || []).map(u => `<option ${u === it.by ? 'selected' : ''}>${esc(u)}</option>`).join('')}</select>` : ''}
       <label>📅 موعد الظهور (اتركه فارغًا ليظهر الآن)</label><input type="date" id="e_due" value="${esc(it.due || '')}"><div class="note" id="e_dl" style="padding:4px 2px"></div>
       <div class="lbl">الوسوم</div><div id="e_tags"></div>
+      <button class="btn block" id="e_m">📎 صور وروابط${mediaOf(it).length ? ' (' + mediaOf(it).length + ')' : ''}</button>
       <div class="lbl">الحالة</div>
       <div class="seg light" id="e_st"><button data-v="pending">قيد الطلب</button><button data-v="done">تم</button><button data-v="missing" class="cut">لم يتم</button></div>
       <div class="row"><button class="btn danger" id="e_d">${ic('trash')} حذف</button><button class="btn pri" id="e_o">حفظ</button></div>`;
@@ -2216,6 +2350,7 @@ async function editItem(id) {
     const paint = () => sh.querySelectorAll('#e_st button').forEach(b => b.classList.toggle('on', b.dataset.v === status));
     paint();
     $('#e_st', sh).onclick = e => { const b = e.target.closest('button'); if (b) { status = b.dataset.v; paint(); } };
+    $('#e_m', sh).onclick = async () => { await itemMedia(it); const b = $('#e_m', sh); if (b) b.textContent = '📎 صور وروابط' + (mediaOf(it).length ? ' (' + mediaOf(it).length + ')' : ''); };
     $('#e_d', sh).onclick = () => { close(); delItems([it.id]); };
     $('#e_o', sh).onclick = () => {
       const t = $('#e_t', sh).value.trim(); if (!t) return;
@@ -2565,6 +2700,8 @@ document.addEventListener('click', async e => {
     case 'chk': if (!it) break; if (selMode) toggleSel(); else setStatus(it, 'done'); break;
     case 'more': if (it) moreSheet(id); break;
     case 'edit': if (it) editItem(id); break;
+    case 'media': if (it) viewMedia(it); break;
+    case 'attachhub': openAttachHub(); break;
     case 'body':
       if (!it) break;
       if (selMode) toggleSel();
