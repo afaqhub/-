@@ -2017,7 +2017,8 @@
   {
    "id": "def:وايبس",
    "n": "وايبس",
-   "updated": 1797675881199
+   "updated": 1797677243703,
+   "deleted": true
   },
   {
    "id": "def:حفايظ_هاجيز_كلوت_6_لخلودي",
@@ -2281,9 +2282,15 @@
      "k": "link",
      "u": "https://www.nahdionline.com/ar-sa/pigeon-soft-anticolic-glass-bottle-160-ml/pdp/101656375",
      "t": "صيدلية النهدي"
+    },
+    {
+     "id": "in-pigeon-bottle",
+     "k": "img",
+     "f": "img/in-pigeon-bottle.jpg"
     }
    ],
-   "updated": 1797675881199
+   "updated": 1797677243703,
+   "deleted": false
   },
   {
    "id": "a:سيتافيل_لوشن_400_مل",
@@ -2311,22 +2318,22 @@
      "id": "msimjthupjmep",
      "k": "img",
      "f": "img/johnson-baby-shampoo-500.jpg"
+    },
+    {
+     "id": "in-shampoo-johnson",
+     "k": "img",
+     "f": "img/in-shampoo-johnson.jpg"
     }
    ],
-   "updated": 1797675881199
+   "updated": 1797677243703,
+   "deleted": false
   },
   {
    "id": "a:وايبس",
    "n": "وايبس",
-   "media": [
-    {
-     "id": "in-wipes-johnson",
-     "k": "img",
-     "f": "img/in-wipes-johnson.jpg"
-    }
-   ],
-   "updated": 1797676360753,
-   "deleted": false
+   "media": [],
+   "updated": 1797677243703,
+   "deleted": true
   },
   {
    "id": "a:وايبس_جونسون",
@@ -2338,41 +2345,29 @@
      "f": "img/in-wipes-johnson.jpg"
     }
    ],
-   "updated": 1797676873852,
+   "updated": 1797677243703,
    "deleted": false
   },
   {
    "id": "a:غسول_وجه",
    "n": "غسول وجه",
    "media": [],
-   "updated": 1797677020608,
-   "deleted": false
+   "updated": 1797677243703,
+   "deleted": true
   },
   {
    "id": "a:رضاعات",
    "n": "رضاعات",
-   "media": [
-    {
-     "id": "in-pigeon-bottle",
-     "k": "img",
-     "f": "img/in-pigeon-bottle.jpg"
-    }
-   ],
-   "updated": 1797676910456,
-   "deleted": false
+   "media": [],
+   "updated": 1797677243703,
+   "deleted": true
   },
   {
    "id": "a:شامبو",
    "n": "شامبو",
-   "media": [
-    {
-     "id": "in-shampoo-johnson",
-     "k": "img",
-     "f": "img/in-shampoo-johnson.jpg"
-    }
-   ],
-   "updated": 1797676914239,
-   "deleted": false
+   "media": [],
+   "updated": 1797677243703,
+   "deleted": true
   }
  ],
  "ovr": [
