@@ -278,6 +278,12 @@ body[data-page=exe] .t{font-size:19px}
 .ltr{direction:ltr;text-align:left}
 .chkl{display:flex;align-items:center;gap:10px;margin:14px 0 0;font-size:15px}
 .chkl input{width:22px;height:22px;accent-color:var(--pri)}
+.item.pr-urgent{border-color:#e5484d;background:linear-gradient(90deg,rgba(229,72,77,.10),transparent 55%),var(--card);box-shadow:inset -4px 0 0 #e5484d,var(--shadow2)}
+.item.pr-mid{box-shadow:inset -4px 0 0 #e6b422,var(--shadow2)}
+.prb{font-size:12.5px;font-weight:800;padding:1px 9px;border-radius:999px}
+.prb.urgent{background:#e5484d;color:#fff}
+.prb.mid{background:#fff1c2;color:#8a6500}
+
 .mh{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px}
 .mlist{display:flex;flex-direction:column;gap:6px;margin-top:8px}
 .mrow{display:flex;align-items:center;gap:10px;background:var(--bg);border:1.5px solid var(--line);border-radius:14px;padding:8px 10px;text-align:start;width:100%}
@@ -690,12 +696,14 @@ const liveItems = () => S.items.filter(i => !i.deleted && !isSched(i));
 const schedItems = () => S.items.filter(i => !i.deleted && isSched(i));
 const liveDefs = () => (S.defaults || []).filter(d => !d.deleted);
 const addDays = n => { const d = new Date(); d.setDate(d.getDate() + n); return new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10); };
-let pendingDue = '', addDue = '';
+let pendingDue = '', addDue = '', pendingPri = '', addPri = '';
 const liveSecs = () => S.sections.filter(s => !s.deleted).sort((a, b) => a.order - b.order);
 const secById = id => S.sections.find(s => s.id === id && !s.deleted);
 const secName = id => (secById(id) || {}).name || '';
 const liveMsgs = () => S.msgs.filter(m => !m.deleted).sort((a, b) => a.created - b.created);
 const allTags = () => [...new Set([...DEFAULT_TAGS, ...(S.tags || []), ...liveItems().flatMap(i => i.tags || [])])];
+const PRI = { urgent: ['🔴', 'عاجل'], mid: ['🟡', 'متوسط'], any: ['⚪', 'أي وقت'] };
+const priOf = i => i.pri || ((i.tags || []).includes('عاجل') ? 'urgent' : '');
 const touch = o => { o.updated = Date.now(); return o; };
 const longDate = iso => { try { return new Intl.DateTimeFormat('ar-SA-u-ca-gregory-nu-latn', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(iso + 'T12:00:00')); } catch { return iso; } };
 const todayISO = () => { const d = new Date(); return new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10); };
@@ -713,9 +721,9 @@ function ensureSection(name) {
   return s;
 }
 function rememberTags(arr) { for (const t of arr) if (!DEFAULT_TAGS.includes(t) && !(S.tags || []).includes(t)) (S.tags = S.tags || []).push(t); }
-function newItem({ text, qty = '', note = '', sec = '', tags = [], from = '', id, by = '', due = pendingDue }) {
+function newItem({ text, qty = '', note = '', sec = '', tags = [], from = '', id, by = '', due = pendingDue, pri = pendingPri }) {
   rememberTags(tags);
-  const i = { id: id || uid(), text, qty, note, sec, tags: [...new Set(tags)], status: 'pending', created: Date.now(), updated: Date.now(), from, by, due };
+  const i = { id: id || uid(), text, qty, note, sec, tags: [...new Set(tags)], status: 'pending', created: Date.now(), updated: Date.now(), from, by, due, pri };
   S.items.push(i);
   return i;
 }
@@ -1942,6 +1950,7 @@ function visibleItems() {
     if (C.filter === 'todo' && i.status === 'done') return false;
     if (C.filter === 'done' && i.status !== 'done') return false;
     if (C.filter === 'missing' && i.status !== 'missing') return false;
+    if (C.filter === 'urgent' && (priOf(i) !== 'urgent' || i.status === 'done')) return false;
     if (C.fTag && !(i.tags || []).includes(C.fTag)) return false;
     return true;
   });
@@ -1962,11 +1971,12 @@ function itemHTML(i) {
   const st = i.status, sel = selMode && selSet.has(i.id), exe = role() === 'exe';
   const tags = (i.tags || []).map(t => `<span class="tg" style="--h:${hue(t)}">${esc(t)}</span>`).join('');
   const byTag = i.by && (S.users || []).length >= 2 ? `<span class="tg" style="--h:${hue(i.by)}">👤 ${esc(i.by)}</span>` : '';
-  const meta = tags || byTag || i.note || i.from
-    ? `<div class="meta">${byTag}${tags}${i.note ? `<span class="note">${esc(i.note)}</span>` : ''}${i.from ? `<span class="frm">رُحّل من ${esc(shortDate(i.from))}</span>` : ''}</div>` : '';
+  const pr = priOf(i), prB = pr === 'urgent' || pr === 'mid' ? `<span class="prb ${pr}">${PRI[pr][0]} ${PRI[pr][1]}</span>` : '';
+  const meta = prB || tags || byTag || i.note || i.from
+    ? `<div class="meta">${prB}${byTag}${tags}${i.note ? `<span class="note">${esc(i.note)}</span>` : ''}${i.from ? `<span class="frm">رُحّل من ${esc(shortDate(i.from))}</span>` : ''}</div>` : '';
   const lks = linksHTML(i);
   const icon = selMode ? (sel ? ic('check') : '') : st === 'done' ? ic('check') : st === 'missing' ? ic('x') : '';
-  const cls = ['item', 'st-' + st, sel ? 'sel' : '', Date.now() - i.created < 2500 ? 'fresh' : '', i.id === bumpId ? 'bump' : ''].join(' ');
+  const cls = ['item', 'st-' + st, pr ? 'pr-' + pr : '', sel ? 'sel' : '', Date.now() - i.created < 2500 ? 'fresh' : '', i.id === bumpId ? 'bump' : ''].join(' ');
   return `<div class="${cls}" data-id="${i.id}">
     <button class="chk${selMode ? ' sq' : ''}" data-act="chk" aria-label="${selMode ? 'تحديد' : 'تم'}">${icon}</button>
     <span class="em">${emojiOf(i)}</span>
@@ -2025,13 +2035,14 @@ function renderList() {
   }).join('') + (exe ? `<button class="btn pri finish" data-act="closetrip">✅ انتهيت — إنهاء الطلبية</button>` : '');
 }
 
+const nUrg = () => liveItems().filter(i => priOf(i) === 'urgent' && i.status !== 'done').length;
 function renderTools() {
   const el = $('#tools');
   const board = C.hideMsgs ? null : liveMsgs().slice(-1)[0];
   const strip = board ? `<button class="chip" style="width:100%;justify-content:flex-start;margin-top:12px;border-radius:16px;white-space:normal;text-align:start" data-act="msgs">💌 <b>${esc(board.by)}:</b> ${esc(board.text)}</button>` : '';
-  const F = [['all', 'الكل'], ['todo', 'المتبقي'], ['done', 'تم'], ['missing', 'لم يتم']];
+  const F = [['all', 'الكل'], ['todo', 'المتبقي'], ['urgent', '🔴 عاجل' + (nUrg() ? ' (' + nUrg() + ')' : '')], ['done', 'تم'], ['missing', 'لم يتم']];
   if (role() === 'exe') {
-    el.innerHTML = strip + `<div class="chips scroll">${[['todo', 'المتبقي'], ['all', 'الكل'], ['missing', 'لم يتم']].map(([v, l]) => `<button class="chip${C.filter === v ? ' on' : ''}" data-act="filter" data-v="${v}">${l}</button>`).join('')}<button class="chip" data-act="deltool">🗑️ حذف عدة</button></div>`;
+    el.innerHTML = strip + `<div class="chips scroll">${[['todo', 'المتبقي'], ['urgent', '🔴 عاجل' + (nUrg() ? ' (' + nUrg() + ')' : '')], ['all', 'الكل'], ['missing', 'لم يتم']].map(([v, l]) => `<button class="chip${C.filter === v ? ' on' : ''}" data-act="filter" data-v="${v}">${l}</button>`).join('')}<button class="chip" data-act="deltool">🗑️ حذف عدة</button></div>`;
     return;
   }
   const used = [...new Set(liveItems().flatMap(i => i.tags || []))].sort((a, b) => a.localeCompare(b, 'ar'));
@@ -2332,17 +2343,17 @@ function approveBasket() {
   const bk = C.basket || []; if (!bk.length) return 0;
   let n = 0; const b4 = itemIds();
   for (const b of bk) {
-    pendingDue = b.due || '';
+    pendingDue = b.due || ''; pendingPri = b.pri || '';
     if (b.k === 'e') { const e = entryOf(b.n); if (e) { const it = addEntry(e, { size: b.size, person: b.person, qty: b.qt || (b.qty > 1 ? String(b.qty) : '') }); if (b.media && b.media.length) it.media = b.media; n++; } }
     else if (b.rich) n += addRich(b);
     else { const rows = parseText(b.t); if (b.qty > 1) rows.forEach(r => { if (!r.h && !r.qty) r.qty = String(b.qty); }); n += addRows(rows, { quiet: true }); }
   }
-  pendingDue = ''; C.basket = []; saveCfg(); commit(); snd('add'); notifyAdded(newNames(b4));
+  pendingDue = ''; pendingPri = ''; C.basket = []; saveCfg(); commit(); snd('add'); notifyAdded(newNames(b4));
   toast(`اعتُمد ${n} من الطلبات`);
   return n;
 }
 async function openAdd(startCat, pre) {
-  addDue = '';
+  addDue = ''; addPri = '';
   await openSheet((sh, close) => {
     let mode = pre && pre.paste != null ? 'paste' : startCat ? 'cat' : 'tiles', cat = startCat || '', q = '', cur = [], pasteTxt = pre && pre.paste != null ? pre.paste : '', dish = -1, dgrp = '', recog = null, pvT = 0;
     const pending = () => liveItems().filter(i => i.status !== 'done');
@@ -2357,8 +2368,8 @@ async function openAdd(startCat, pre) {
     let selOpen = true;
     const numQ = q => { const n = parseInt(q, 10); return String(q || '').trim() === '' ? 1 : (isFinite(n) && String(n) === String(q).trim() ? n : 0); };
     const qchip = (label, q, idAttr, rmAttr, on, md) => `<span class="qchip${on ? ' on' : ''}" ${idAttr}>${q ? `<button data-qm="1" aria-label="أنقص">−</button><b>${q}</b><button data-qp="1" aria-label="زد">＋</button>` : ''}<span class="qn">${label}</span>${idAttr.includes('data-bi') ? `<button class="qx" data-bm="${idAttr.match(/\d+/)[0]}" aria-label="مرفقات">📎${md && md.length ? md.length : ''}</button>` : ''}<button class="qx" ${rmAttr} aria-label="حذف">✕</button></span>`;
-    const bpush = o => { if (addDue) o.due = addDue; C.basket.push(o); };
-    const drawDue = () => { $('#ad_due', sh).innerHTML = `<div class="chips scroll" style="padding:8px 0 0"><span class="note" style="align-self:center">📅 متى؟</span><button class="chip${addDue ? ' on' : ''}" data-due="1">${addDue ? esc(dueLabel(addDue)) : 'الآن'} ▾</button><button class="chip" data-defs="1">⭐ أضف الأساسيات</button></div>`; };
+    const bpush = o => { if (addDue) o.due = addDue; if (addPri) o.pri = addPri; C.basket.push(o); };
+    const drawDue = () => { $('#ad_due', sh).innerHTML = `<div class="chips scroll" style="padding:8px 0 0"><span class="note" style="align-self:center">📅 متى؟</span><button class="chip${addDue ? ' on' : ''}" data-due="1">${addDue ? esc(dueLabel(addDue)) : 'الآن'} ▾</button><button class="chip${addPri ? ' on' : ''}" data-pri="1">${addPri ? PRI[addPri][0] + ' ' + PRI[addPri][1] : '🚨 الأهمية'} ▾</button><button class="chip" data-defs="1">⭐ أضف الأساسيات</button></div>`; };
     const drawBy = () => {
       const us = S.users || [];
       $('#ad_by', sh).innerHTML = us.length ? `<div class="chips scroll" style="padding:8px 0 0"><span class="note" style="align-self:center">👤 صاحب الطلب:</span>${us.map(u => `<button class="chip${requester() === u ? ' on' : ''}" data-by="${esc(u)}">${esc(u)}</button>`).join('')}<button class="chip${requester() === '' ? ' on' : ''}" data-by="">بلا اسم</button></div>` : '';
@@ -2452,6 +2463,7 @@ async function openAdd(startCat, pre) {
       if (t.dataset.pn) { const p = S.pantry.find(x => x.id === t.dataset.pn); if (p) { let en = entryOf(p.n); if (!en) { const g = guess(p.n); if (g && wordKey(g.n) === wordKey(p.n)) en = g; } bpush(en ? { k: 'e', n: en.n } : { k: 't', t: p.n }); snd('add'); redraw(); } return; }
       if (t.dataset.back === 'dish') { dish = -1; redraw(); return; }
       if (t.dataset.defs) { const n = addDefaults(); toast(n ? `أُضيف ${n} من الأساسيات` : 'الأساسيات موجودة كلها في القائمة'); redraw(); return; }
+      if (t.dataset.pri) { const o = ['', 'urgent', 'mid', 'any']; addPri = o[(o.indexOf(addPri) + 1) % 4]; drawDue(); toast(addPri ? 'الأهمية: ' + PRI[addPri][1] : 'بلا أهمية'); return; }
       if (t.dataset.due) { const r = await pickDue(addDue); if (r !== null) { addDue = r; drawDue(); } return; }
       if (t.dataset.by !== undefined) { addBy = t.dataset.by; drawBy(); return; }
       if (t.dataset.qm || t.dataset.qp) {
@@ -2506,7 +2518,7 @@ async function sortUnsorted() {
 async function editItem(id) {
   const it = S.items.find(x => x.id === id); if (!it) return;
   await openSheet((sh, close) => {
-    let status = it.status;
+    let status = it.status, pri = it.pri || '';
     sh.innerHTML = `<div class="grab"></div><h2>${emojiOf(it)} تعديل</h2>
       <label>الاسم</label><input id="e_t" value="${esc(it.text)}">
       <div class="two"><div><label>الكمية</label><input id="e_q" value="${esc(it.qty)}" placeholder="2 أو كيلو"></div>
@@ -2515,6 +2527,7 @@ async function editItem(id) {
       ${(S.users || []).length ? `<label>صاحب الطلب</label><select id="e_by"><option value="">بلا اسم</option>${(S.users || []).map(u => `<option ${u === it.by ? 'selected' : ''}>${esc(u)}</option>`).join('')}</select>` : ''}
       <label>📅 موعد الظهور (اتركه فارغًا ليظهر الآن)</label><input type="date" id="e_due" value="${esc(it.due || '')}"><div class="note" id="e_dl" style="padding:4px 2px"></div>
       <div class="lbl">الوسوم</div><div id="e_tags"></div>
+      <div class="lbl">الأهمية (اختياري)</div><div class="seg light" id="e_pr"><button data-v="">بلا</button>${Object.entries(PRI).map(([k, v]) => `<button data-v="${k}">${v[0]} ${v[1]}</button>`).join('')}</div>
       <button class="btn block" id="e_m">📎 صور وروابط${mediaOf(it).length ? ' (' + mediaOf(it).length + ')' : ''}</button>
       <div class="lbl">الحالة</div>
       <div class="seg light" id="e_st"><button data-v="pending">قيد الطلب</button><button data-v="done">تم</button><button data-v="missing" class="cut">لم يتم</button></div>
@@ -2525,6 +2538,8 @@ async function editItem(id) {
     const paint = () => sh.querySelectorAll('#e_st button').forEach(b => b.classList.toggle('on', b.dataset.v === status));
     paint();
     $('#e_st', sh).onclick = e => { const b = e.target.closest('button'); if (b) { status = b.dataset.v; paint(); } };
+    const paintP = () => sh.querySelectorAll('#e_pr button').forEach(b => b.classList.toggle('on', b.dataset.v === pri));
+    paintP(); $('#e_pr', sh).onclick = e => { const b = e.target.closest('button'); if (b) { pri = b.dataset.v; paintP(); } };
     $('#e_m', sh).onclick = async () => { await itemMedia(it); const b = $('#e_m', sh); if (b) b.textContent = '📎 صور وروابط' + (mediaOf(it).length ? ' (' + mediaOf(it).length + ')' : ''); };
     $('#e_d', sh).onclick = () => { close(); delItems([it.id]); };
     $('#e_o', sh).onclick = () => {
@@ -2532,7 +2547,7 @@ async function editItem(id) {
       const tags = ed.get(); rememberTags(tags);
       const sec = $('#e_s', sh).value;
       if (sec && sec !== it.sec) learnCustom(t, secName(sec));
-      Object.assign(it, { text: t, qty: $('#e_q', sh).value.trim(), note: $('#e_n', sh).value.trim(), sec, tags, status, due: $('#e_due', sh).value || '', by: $('#e_by', sh) ? $('#e_by', sh).value : it.by });
+      Object.assign(it, { text: t, qty: $('#e_q', sh).value.trim(), note: $('#e_n', sh).value.trim(), sec, tags, status, pri, due: $('#e_due', sh).value || '', by: $('#e_by', sh) ? $('#e_by', sh).value : it.by });
       touch(it); commit(); close(true);
     };
   });
@@ -2543,11 +2558,14 @@ async function moreSheet(id) {
   await openSheet((sh, close) => {
     sh.innerHTML = `<div class="grab"></div><h2>${emojiOf(it)} ${esc(it.text)}</h2>
       <div class="two"><button class="btn danger" id="m_miss">✗ لم يتوفر</button><button class="btn pri" id="m_done">✓ تم</button></div>
+      <div class="seg light" id="m_pr"><button data-v="">بلا</button>${Object.entries(PRI).map(([k, v]) => `<button data-v="${k}">${v[0]} ${v[1]}</button>`).join('')}</div>
       <label>ملاحظة</label><input id="m_n" value="${esc(it.note)}" placeholder="مثل: بدّلتُ النوع، أو السعر غالٍ">
       <label>الكمية</label><input id="m_q" value="${esc(it.qty)}" placeholder="2 أو كيلو">
       <button class="btn block" id="m_med">📎 صور وروابط${mediaOf(it).length ? ' (' + mediaOf(it).length + ')' : ''}</button>
       <div class="row"><button class="btn" id="m_e">تعديل كامل</button><button class="btn pri" id="m_o">حفظ الملاحظة</button></div>`;
     const save = () => { it.note = $('#m_n', sh).value.trim(); it.qty = $('#m_q', sh).value.trim(); touch(it); };
+    const mp = () => sh.querySelectorAll('#m_pr button').forEach(b => b.classList.toggle('on', b.dataset.v === (it.pri || '')));
+    mp(); $('#m_pr', sh).onclick = e => { const b = e.target.closest('button'); if (b) { it.pri = b.dataset.v; touch(it); commit(); mp(); } };
     $('#m_miss', sh).onclick = () => { save(); it.status = it.status === 'missing' ? 'pending' : 'missing'; touch(it); commit(); close(); };
     $('#m_done', sh).onclick = () => { save(); close(); setStatus(it, 'done'); };
     $('#m_o', sh).onclick = () => { save(); commit(); close(); };
