@@ -2095,7 +2095,7 @@ function render() {
   if (page === 'home') renderHome(); else if (page === 'stats') renderStats(); else { renderTools(); renderList(); if (selMode) renderBar(); }
 }
 function fullRender() { render(); renderBar(); }
-function go(p) { snd('tick'); page = p; selMode = false; selDel = false; selSet = new Set(); fullRender(); window.scrollTo({ top: 0 }); }
+function go(p) { snd('tick'); page = p; C.lastPage = p; saveCfg(); selMode = false; selDel = false; selSet = new Set(); fullRender(); window.scrollTo({ top: 0 }); }
 
 /* ---------- العمليات ---------- */
 function setStatus(i, st) {
@@ -2816,7 +2816,7 @@ setSync(configured() ? 'busy' : 'off');
 let started = false;
 async function start() {
   applySeed(); applyDefSeed(); applyPantrySeed(); expireMsgs();
-  { const h = location.hash.replace('#', ''); if (['req', 'exe', 'stats'].includes(h)) page = h; }
+  { const h = location.hash.replace('#', ''), P = ['req', 'exe', 'stats']; if (P.includes(h)) page = h; else if (!started && P.includes(C.lastPage)) page = C.lastPage; }
   fullRender();
   if (!started) {
     started = true;
