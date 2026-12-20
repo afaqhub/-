@@ -1515,9 +1515,9 @@
    "tags": [
     "صيدلية"
    ],
-   "status": "pending",
+   "status": "done",
    "created": 1797675881199,
-   "updated": 1797688361296,
+   "updated": 1797784868214,
    "from": "",
    "by": "",
    "due": "",
@@ -1539,9 +1539,9 @@
    "tags": [
     "صيدلية"
    ],
-   "status": "pending",
+   "status": "done",
    "created": 1797675881199,
-   "updated": 1797675881199,
+   "updated": 1797784870108,
    "from": "",
    "by": "",
    "due": "",
@@ -2497,7 +2497,7 @@
    "n": "شامبو",
    "st": "ok",
    "qt": "",
-   "updated": 1
+   "updated": 1797784870125
   },
   {
    "id": "pn:مناديل",
