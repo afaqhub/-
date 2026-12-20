@@ -180,10 +180,11 @@
    "tags": [],
    "status": "pending",
    "created": 1797172177896,
-   "updated": 1797305405493,
+   "updated": 1797785041779,
    "from": "2026-12-15",
    "by": "",
-   "due": ""
+   "due": "",
+   "deleted": true
   },
   {
    "id": "seed:today-2026-12-12:خبز_صامولي_ابيض_صغير",
@@ -1336,10 +1337,11 @@
    "tags": [],
    "status": "pending",
    "created": 1797623442554,
-   "updated": 1797623442554,
+   "updated": 1797785041779,
    "from": "",
    "by": "",
-   "due": ""
+   "due": "",
+   "deleted": true
   },
   {
    "id": "mxtemmu9bzlhjp",
