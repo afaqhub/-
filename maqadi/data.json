@@ -102,6 +102,12 @@
    "name": "الأطفال والرضّع",
    "order": 20,
    "updated": 1797623559869
+  },
+  {
+   "id": "sec:منظفات_ومنزل",
+   "name": "منظفات ومنزل",
+   "order": 17,
+   "updated": 1797781656841
   }
  ],
  "items": [
@@ -1689,6 +1695,21 @@
      "f": "img/mxvihtkfcnqg8x.jpg"
     }
    ]
+  },
+  {
+   "id": "mxw0s4cqli1qyz",
+   "text": "اكياس زبالة كبيرة",
+   "qty": "",
+   "note": "",
+   "sec": "sec:منظفات_ومنزل",
+   "tags": [],
+   "status": "pending",
+   "created": 1797781656842,
+   "updated": 1797781656842,
+   "from": "",
+   "by": "",
+   "due": "",
+   "pri": ""
   }
  ],
  "trips": [
