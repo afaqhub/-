@@ -1725,6 +1725,20 @@
    "by": "",
    "due": "",
    "pri": ""
+  },
+  {
+   "id": "i15c6581f2164",
+   "text": "بسكويت",
+   "sec": "sec:سناك_وحلويات",
+   "status": "pending",
+   "trip": "",
+   "qty": 1,
+   "unit": "",
+   "note": "",
+   "tags": [],
+   "media": [],
+   "created": 1797784184979,
+   "updated": 1797784184979
   }
  ],
  "trips": [
