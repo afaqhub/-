@@ -1838,6 +1838,21 @@
    "by": "",
    "due": "",
    "pri": ""
+  },
+  {
+   "id": "my060ahxd5bbeq",
+   "text": "تفاح",
+   "qty": "",
+   "note": "",
+   "sec": "sec:خضار_وفواكه",
+   "tags": [],
+   "status": "pending",
+   "created": 1798032300837,
+   "updated": 1798032300837,
+   "from": "",
+   "by": "",
+   "due": "",
+   "pri": ""
   }
  ],
  "trips": [
