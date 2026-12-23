@@ -1823,6 +1823,21 @@
    "by": "",
    "due": "",
    "pri": ""
+  },
+  {
+   "id": "my05zpsvt1nnul",
+   "text": "صدور دجاج مجمدة",
+   "qty": "",
+   "note": "",
+   "sec": "sec:مجمدات",
+   "tags": [],
+   "status": "pending",
+   "created": 1798032274015,
+   "updated": 1798032274015,
+   "from": "",
+   "by": "",
+   "due": "",
+   "pri": ""
   }
  ],
  "trips": [
