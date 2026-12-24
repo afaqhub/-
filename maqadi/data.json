@@ -1874,15 +1874,22 @@
    "text": "شوفان",
    "qty": "",
    "note": "",
-   "sec": "sec:افطار_وحبوب",
+   "sec": "sec:معلبات",
    "tags": [],
    "status": "pending",
    "created": 1798109683760,
-   "updated": 1798109683760,
+   "updated": 1798109719738,
    "from": "",
    "by": "",
    "due": "",
-   "pri": ""
+   "pri": "",
+   "media": [
+    {
+     "id": "my1g3kaf4zxej1",
+     "k": "img",
+     "f": "img/my1g3kaf4zxej1.jpg"
+    }
+   ]
   }
  ],
  "trips": [
@@ -2356,6 +2363,13 @@
    "s": "مشروبات",
    "e": "",
    "updated": 1797682611170
+  },
+  {
+   "id": "c:شوفان",
+   "n": "شوفان",
+   "s": "معلبات",
+   "e": "",
+   "updated": 1798109719738
   }
  ],
  "defaults": [
@@ -2838,6 +2852,19 @@
    "n": "مزيل عرق",
    "media": [],
    "updated": 1798032186984,
+   "deleted": false
+  },
+  {
+   "id": "a:شوفان",
+   "n": "شوفان",
+   "media": [
+    {
+     "id": "my1g3kaf4zxej1",
+     "k": "img",
+     "f": "img/my1g3kaf4zxej1.jpg"
+    }
+   ],
+   "updated": 1798109718050,
    "deleted": false
   }
  ],
