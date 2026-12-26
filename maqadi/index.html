@@ -278,6 +278,19 @@ body[data-page=exe] .t{font-size:19px}
 .ltr{direction:ltr;text-align:left}
 .chkl{display:flex;align-items:center;gap:10px;margin:14px 0 0;font-size:15px}
 .chkl input{width:22px;height:22px;accent-color:var(--pri)}
+.item .t{overflow-wrap:break-word;word-break:normal}
+.foot{display:flex;flex-wrap:wrap;align-items:flex-end;column-gap:6px}
+.finfo{flex:1 1 auto;min-width:0;max-width:100%}
+.iacts{display:flex;align-items:center;flex:none;margin-inline-start:auto;margin-block-end:-6px}
+.qty{white-space:nowrap;display:inline-block}
+.age{font-size:12px;color:var(--mute)}
+.age.old{color:#a66a00;font-weight:700}
+html[data-theme=dark] .age.old{color:#e6b422}
+@media (max-width:360px){
+  body .item{gap:7px;padding-inline:6px 8px}
+  .item .mdb{width:58px;height:58px}
+}
+
 .item.pr-urgent{border-color:#e5484d;background:linear-gradient(90deg,rgba(229,72,77,.10),transparent 55%),var(--card);box-shadow:inset -4px 0 0 #e5484d,var(--shadow2)}
 .item.pr-mid{box-shadow:inset -4px 0 0 #e6b422,var(--shadow2)}
 .prb{font-size:12.5px;font-weight:800;padding:1px 9px;border-radius:999px}
@@ -292,7 +305,7 @@ body[data-page=exe] .t{font-size:19px}
 .mb{background:var(--soft);border-radius:999px;padding:2px 8px;font-size:13px;font-weight:800;flex:none}
 
 .mdb{width:68px;height:68px;border-radius:14px;overflow:hidden;flex:none;position:relative;background:var(--soft);display:grid;place-items:center;font-size:20px}
-.mdb img{width:100%;height:100%;object-fit:cover}
+.mdb img{width:100%;height:100%;object-fit:contain;background:#fff}
 .mdb i{position:absolute;bottom:1px;inset-inline-start:2px;background:rgba(0,0,0,.6);color:#fff;font-style:normal;font-size:11px;border-radius:6px;padding:0 4px}
 .mgrid{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
 .mi2{position:relative;width:96px;height:96px;border-radius:12px;overflow:hidden;background:var(--soft)}
@@ -1977,23 +1990,34 @@ function mediaBtn(i) {
   return `<button class="mdb" data-act="zoom" aria-label="تكبير الصورة"><img src="${esc(imgURL(ims[0].f))}" loading="lazy" alt="">${ims.length > 1 ? `<i>${ims.length}</i>` : ''}</button>`;
 }
 const linksHTML = i => { const ls = mediaOf(i).filter(m => m.k === 'link'); return ls.length ? `<div class="lks">${ls.map(m => `<a class="mlk" href="${esc(m.u)}" target="_blank" rel="noopener">🔗 ${esc(m.t || m.u.replace(/^https?:\/\/(www\.)?/, '').slice(0, 40))}</a>`).join('')}</div>` : ''; };
+/* متى أُضيف الصنف: يميّز القديم الذي ربما اشتُري ولم يُعلَّم */
+function ageHTML(i) {
+  if (!i.created) return '';
+  const day = t => { const x = new Date(t); x.setHours(0, 0, 0, 0); return x; };
+  const n = Math.max(0, Math.round((day(Date.now()) - day(i.created)) / 864e5));
+  const rel = n === 0 ? 'اليوم' : n === 1 ? 'أمس' : n === 2 ? 'قبل يومين' : n <= 10 ? `قبل ${n} أيام` : `قبل ${n} يومًا`;
+  const c = new Date(i.created), iso = new Date(c - c.getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
+  return `<span class="age${n >= 7 ? ' old' : ''}">🕒 ${rel}${n >= 2 ? ' · ' + esc(shortDate(iso)) : ''}</span>`;
+}
 function itemHTML(i) {
   const st = i.status, sel = selMode && selSet.has(i.id), exe = role() === 'exe';
   const tags = (i.tags || []).map(t => `<span class="tg" style="--h:${hue(t)}">${esc(t)}</span>`).join('');
   const byTag = i.by && (S.users || []).length >= 2 ? `<span class="tg" style="--h:${hue(i.by)}">👤 ${esc(i.by)}</span>` : '';
   const pr = priOf(i), prB = pr === 'urgent' || pr === 'mid' ? `<span class="prb ${pr}">${PRI[pr][0]} ${PRI[pr][1]}</span>` : '';
   const unsTag = !i.sec || !secById(i.sec) ? `<span class="tg" style="--h:20">⚠️ غير مصنّف، اضغط ✏️ للتصنيف</span>` : '';
-  const meta = prB || tags || byTag || i.note || i.from || unsTag
-    ? `<div class="meta">${unsTag}${prB}${byTag}${tags}${i.note ? `<span class="note">${esc(i.note)}</span>` : ''}${i.from ? `<span class="frm">رُحّل من ${esc(shortDate(i.from))}</span>` : ''}</div>` : '';
+  const age = ageHTML(i);
+  const meta = prB || tags || byTag || i.note || i.from || unsTag || age
+    ? `<div class="meta">${unsTag}${prB}${byTag}${tags}${i.note ? `<span class="note">${esc(i.note)}</span>` : ''}${i.from ? `<span class="frm">رُحّل من ${esc(shortDate(i.from))}</span>` : ''}${age}</div>` : '';
   const lks = linksHTML(i);
   const icon = selMode ? (sel ? ic('check') : '') : st === 'done' ? ic('check') : st === 'missing' ? ic('x') : '';
   const cls = ['item', 'st-' + st, pr ? 'pr-' + pr : '', sel ? 'sel' : '', Date.now() - i.created < 2500 ? 'fresh' : '', i.id === bumpId ? 'bump' : ''].join(' ');
+  const thumb = selMode ? '' : mediaBtn(i);
   const inner = `<div class="${cls}" data-id="${i.id}">
     <button class="chk${selMode ? ' sq' : ''}" data-act="chk" aria-label="${selMode ? 'تحديد' : 'تم'}">${icon}</button>
-    <span class="em">${emojiOf(i)}</span>
-    <div class="body" data-act="body"><div class="t">${esc(i.text)}${i.qty ? `<span class="qty">× ${esc(i.qty)}</span>` : ''}</div>${meta}${lks}</div>
-    ${selMode ? '' : mediaBtn(i)}
-    ${selMode ? '' : exe ? `<button class="more" data-act="edit" aria-label="تعديل الصنف">${ic('edit')}</button><button class="more" data-act="more">المزيد</button>` : `<button class="more" data-act="edit" aria-label="تعديل">${ic('edit')}</button>`}
+    ${thumb || `<span class="em">${emojiOf(i)}</span>`}
+    <div class="body" data-act="body"><div class="t">${esc(i.text)}${i.qty ? `<span class="qty">× ${esc(i.qty)}</span>` : ''}</div>
+      <div class="foot"><div class="finfo">${meta}${lks}</div>
+      ${selMode ? '' : exe ? `<div class="iacts"><button class="more" data-act="edit" aria-label="تعديل الصنف">${ic('edit')}</button><button class="more" data-act="more">المزيد</button></div>` : `<div class="iacts"><button class="more" data-act="edit" aria-label="تعديل">${ic('edit')}</button></div>`}</div></div>
   </div>`;
   return exe && !selMode ? `<div class="swipe" data-id="${i.id}"><button class="swdel" data-act="swdel" data-id="${i.id}" aria-label="حذف ${esc(i.text)}"><span>🗑️ حذف</span></button>${inner}</div>` : inner;
 }
