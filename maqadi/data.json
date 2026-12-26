@@ -456,51 +456,6 @@
    "deleted": true
   },
   {
-   "id": "mxm09yqhppcu4k",
-   "text": "حليب",
-   "qty": "",
-   "note": "",
-   "sec": "sec:البان_وعصائر",
-   "tags": [],
-   "status": "pending",
-   "created": 1797176147993,
-   "updated": 1797262253202,
-   "from": "",
-   "by": "",
-   "due": "",
-   "deleted": true
-  },
-  {
-   "id": "mxm09yqiqksxx1",
-   "text": "لبن",
-   "qty": "",
-   "note": "",
-   "sec": "sec:البان_وعصائر",
-   "tags": [],
-   "status": "pending",
-   "created": 1797176147994,
-   "updated": 1797262253202,
-   "from": "",
-   "by": "",
-   "due": "",
-   "deleted": true
-  },
-  {
-   "id": "mxm0arlkz59wql",
-   "text": "لبنة",
-   "qty": "",
-   "note": "",
-   "sec": "sec:البان_وعصائر",
-   "tags": [],
-   "status": "pending",
-   "created": 1797176185400,
-   "updated": 1797262253202,
-   "from": "",
-   "by": "",
-   "due": "",
-   "deleted": true
-  },
-  {
    "id": "mxkfru84dtvfkz",
    "text": "عصير",
    "qty": "",
@@ -1072,6 +1027,51 @@
    "updated": 1797305405493,
    "from": "",
    "by": "ام خالد",
+   "due": "",
+   "deleted": true
+  },
+  {
+   "id": "mxm09yqhppcu4k",
+   "text": "حليب",
+   "qty": "",
+   "note": "",
+   "sec": "sec:البان_وعصائر",
+   "tags": [],
+   "status": "pending",
+   "created": 1797176147993,
+   "updated": 1797262253202,
+   "from": "",
+   "by": "",
+   "due": "",
+   "deleted": true
+  },
+  {
+   "id": "mxm09yqiqksxx1",
+   "text": "لبن",
+   "qty": "",
+   "note": "",
+   "sec": "sec:البان_وعصائر",
+   "tags": [],
+   "status": "pending",
+   "created": 1797176147994,
+   "updated": 1797262253202,
+   "from": "",
+   "by": "",
+   "due": "",
+   "deleted": true
+  },
+  {
+   "id": "mxm0arlkz59wql",
+   "text": "لبنة",
+   "qty": "",
+   "note": "",
+   "sec": "sec:البان_وعصائر",
+   "tags": [],
+   "status": "pending",
+   "created": 1797176185400,
+   "updated": 1797262253202,
+   "from": "",
+   "by": "",
    "due": "",
    "deleted": true
   },
@@ -2922,6 +2922,19 @@
    "media": [],
    "updated": 1798109751212,
    "deleted": false
+  },
+  {
+   "id": "a:ماجي_شوربه_دجاج_بالشعيريه_60_جم",
+   "n": "ماجي شوربة دجاج بالشعيرية 60 جم",
+   "media": [
+    {
+     "id": "in-maggi-soup-60",
+     "k": "img",
+     "f": "img/in-maggi-soup-60.jpg"
+    }
+   ],
+   "updated": 1798303282391,
+   "deleted": false
   }
  ],
  "ovr": [
@@ -2940,8 +2953,8 @@
  "seeds": [
   "today-2026-12-12",
   "defaults-v1",
-  "defadd:first",
   "defadd:mxkgd38i7v0vmg",
+  "defadd:first",
   "pantry-v1",
   "defadd:mxo58egkrn99x9"
  ],
