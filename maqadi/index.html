@@ -278,6 +278,11 @@ body[data-page=exe] .t{font-size:19px}
 .ltr{direction:ltr;text-align:left}
 .chkl{display:flex;align-items:center;gap:10px;margin:14px 0 0;font-size:15px}
 .chkl input{width:22px;height:22px;accent-color:var(--pri)}
+#srch{position:relative;margin-top:10px}
+#srch input{width:100%;box-sizing:border-box;font:inherit;font-size:16px;color:inherit;background:var(--card);border:1.5px solid var(--line2);border-radius:16px;padding:11px 14px;padding-inline-end:44px;-webkit-appearance:none;appearance:none}
+#srch input::-webkit-search-cancel-button{display:none}
+#qx{position:absolute;inset-inline-end:4px;top:50%;transform:translateY(-50%);width:38px;height:38px;color:var(--mute);font-size:16px}
+.chips.fwrap{flex-wrap:wrap;padding:12px 2px 4px}
 .item .t{overflow-wrap:break-word;word-break:normal}
 .foot{display:flex;flex-wrap:wrap;align-items:flex-end;column-gap:6px}
 .finfo{flex:1 1 auto;min-width:0;max-width:100%}
@@ -481,6 +486,7 @@ body:not([data-page=req]):not([data-page=exe]) #toasts{bottom:24px}
 <main class="wrap">
   <section id="home"></section>
   <section id="stats"></section>
+  <div id="srch" style="display:none"><input type="search" id="q" enterkeyhint="search" autocomplete="off" placeholder="🔍 ابحث في القائمة" aria-label="ابحث في القائمة"><button id="qx" aria-label="مسح البحث">✕</button></div>
   <div id="tools"></div>
   <div id="list"></div>
 </main>
@@ -665,7 +671,7 @@ const blank = () => ({ v: 1, sections: [], items: [], trips: [], tags: [], msgs:
 let S = blank(), C = {};
 let addBy = null;
 let selDel = false;
-let page = 'home', selMode = false, selSet = new Set(), draft = '', bumpId = '';
+let query = '', page = 'home', selMode = false, selSet = new Set(), draft = '', bumpId = '';
 const role = () => (page === 'exe' ? 'exe' : 'req');
 const requester = () => (addBy !== null ? addBy : (C.name || ''));
 function ensureUser(n) { n = (n || '').trim(); if (n && !(S.users || []).includes(n)) { (S.users = S.users || []).push(n); saveLocal(); scheduleSync(); } }
@@ -1968,8 +1974,12 @@ function sortItems(a) {
   const m = new Map(a.map(i => [i.id, entIdx(i)]));
   return a.sort((x, y) => (rank[x.status] - rank[y.status]) || (m.get(x.id) - m.get(y.id)) || (x.created - y.created));
 }
+const qNorm = t => norm(t).replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+const terms = () => page === 'exe' ? qNorm(query).split(/\s+/).filter(Boolean) : [];
 function visibleItems() {
+  const ts = terms();
   return liveItems().filter(i => {
+    if (ts.length) { const hay = qNorm([i.text, i.note, ...(i.tags || [])].join(' ')); return ts.every(t => hay.includes(t)); }
     if (C.filter === 'todo' && i.status === 'done') return false;
     if (C.filter === 'done' && i.status !== 'done') return false;
     if (C.filter === 'missing' && i.status !== 'missing') return false;
@@ -2059,13 +2069,15 @@ function renderList() {
     el.innerHTML = `<div class="empty"><div class="big">🧺</div><b>القائمة فارغة</b>اضغط «إضافة» واختر من الأقسام، أو اكتب أول شيء تريده، أو الصق قائمة كاملة وكل سطر يصير شيئًا مستقلًا.</div>`;
     return;
   }
+  const searching = terms().length > 0;
+  if (!gs.length && searching) { el.innerHTML = `<div class="empty"><div class="big">🔍</div><b>ليس في القائمة</b>لا صنف فيها بهذا الاسم.</div>`; return; }
   if (!gs.length) { el.innerHTML = `<div class="empty"><div class="big">🔍</div><b>لا شيء هنا</b>غيّر المرشّح لترى بقية العناصر.</div>`; return; }
   const exe = role() === 'exe';
   const pharmTotal = gs.filter(g => g.sub).reduce((a, g) => a + g.items.length, 0);
   let pharmShown = false;
   el.innerHTML = gs.map(g => {
     if (g.kind === 'flat') return g.items.map(itemHTML).join('');
-    const col = C.collapsed[g.key];
+    const col = !searching && C.collapsed[g.key];
     const d = g.items.filter(i => i.status === 'done').length;
     const right = g.kind === 'sec' && !exe ? `<button class="gb" data-act="gmenu" data-id="${g.sec.id}" aria-label="خيارات القسم">${ic('more2')}</button>`
       : g.kind === 'uns' && !exe && !selMode ? `<button class="gb txt" data-act="sortuns">فرز</button>` : '';
@@ -2077,7 +2089,7 @@ function renderList() {
       </div>
       ${col ? '' : (g.items.length ? g.items.map(itemHTML).join('') : `<div class="cnote">فارغ</div>`)}
     </section>`;
-  }).join('') + (exe ? `<button class="btn pri finish" data-act="closetrip">✅ انتهيت — إنهاء الطلبية</button>` : '');
+  }).join('') + (exe && !searching ? `<button class="btn pri finish" data-act="closetrip">✅ انتهيت — إنهاء الطلبية</button>` : '');
 }
 
 const nUrg = () => liveItems().filter(i => priOf(i) === 'urgent' && i.status !== 'done').length;
@@ -2085,9 +2097,9 @@ function renderTools() {
   const el = $('#tools');
   const board = C.hideMsgs ? null : liveMsgs().slice(-1)[0];
   const strip = board ? `<button class="chip" style="width:100%;justify-content:flex-start;margin-top:12px;border-radius:16px;white-space:normal;text-align:start" data-act="msgs">💌 <b>${esc(board.by)}:</b> ${esc(board.text)}</button>` : '';
-  const F = [['all', 'الكل'], ['todo', 'المتبقي'], ['urgent', '🔴 عاجل' + (nUrg() ? ' (' + nUrg() + ')' : '')], ['done', 'تم'], ['missing', 'لم يتم']];
+  const F = [['all', 'الكل'], ['todo', 'المتبقي'], ['urgent', '🔴 عاجل' + (nUrg() ? ' (' + nUrg() + ')' : '')], ['done', 'تم'], ['missing', 'لم يتوفر']];
   if (role() === 'exe') {
-    el.innerHTML = strip + `<div class="note" style="text-align:center;padding:0 0 2px">اسحب الصنف يمينًا أو يسارًا ليظهر زر الحذف</div><div class="chips scroll">${[['todo', 'المتبقي'], ['urgent', '🔴 عاجل' + (nUrg() ? ' (' + nUrg() + ')' : '')], ['all', 'الكل'], ['missing', 'لم يتم']].map(([v, l]) => `<button class="chip${C.filter === v ? ' on' : ''}" data-act="filter" data-v="${v}">${l}</button>`).join('')}<button class="chip" data-act="deltool">🗑️ حذف عدة</button><button class="chip" data-act="copylist">📋 نسخ كرسالة</button></div>`;
+    el.innerHTML = strip + `<div class="note" style="text-align:center;padding:0 0 2px">اسحب الصنف يمينًا أو يسارًا ليظهر زر الحذف</div><div class="chips fwrap">${[['todo', 'المتبقي'], ['done', '✅ تم'], ['missing', '✗ لم يتوفر'], ['urgent', '🔴 عاجل' + (nUrg() ? ' (' + nUrg() + ')' : '')], ['all', 'الكل']].map(([v, l]) => `<button class="chip${C.filter === v ? ' on' : ''}" data-act="filter" data-v="${v}">${l}</button>`).join('')}<button class="chip" data-act="deltool">🗑️ حذف عدة</button><button class="chip" data-act="copylist">📋 نسخ كرسالة</button></div>`;
     return;
   }
   const used = [...new Set(liveItems().flatMap(i => i.tags || []))].sort((a, b) => a.localeCompare(b, 'ar'));
@@ -2286,11 +2298,16 @@ function render() {
   $('#home').style.display = page === 'home' ? '' : 'none';
   $('#stats').style.display = page === 'stats' ? '' : 'none';
   $('#tools').style.display = showList ? '' : 'none';
+  $('#srch').style.display = page === 'exe' ? '' : 'none';
+  $('#qx').style.display = query ? '' : 'none';
   $('#list').style.display = showList ? '' : 'none';
   if (page === 'home') renderHome(); else if (page === 'stats') renderStats(); else { renderTools(); renderList(); if (selMode) renderBar(); }
 }
 function fullRender() { render(); renderBar(); }
-function go(p) { snd('tick'); page = p; C.lastPage = p; saveCfg(); selMode = false; selDel = false; selSet = new Set(); fullRender(); window.scrollTo({ top: 0 }); }
+$('#q').addEventListener('input', e => { query = e.target.value; $('#qx').style.display = query ? '' : 'none'; if (selMode) { const v = new Set(visibleItems().map(i => i.id)); selSet = new Set([...selSet].filter(id => v.has(id))); } renderList(); if (selMode) renderBar(); });
+$('#q').addEventListener('keydown', e => { if (e.key === 'Enter') e.target.blur(); });
+$('#qx').addEventListener('click', () => { query = ''; const q = $('#q'); q.value = ''; q.dispatchEvent(new Event('input')); });
+function go(p) { snd('tick'); query = ''; $('#q').value = ''; page = p; C.lastPage = p; saveCfg(); selMode = false; selDel = false; selSet = new Set(); fullRender(); window.scrollTo({ top: 0 }); }
 
 /* ---------- العمليات ---------- */
 function setStatus(i, st) {
@@ -2576,7 +2593,7 @@ async function editItem(id) {
       <button class="btn block" id="e_m">📎 صور وروابط${mediaOf(it).length ? ' (' + mediaOf(it).length + ')' : ''}</button>
       <button class="btn block" id="e_base">🗂️ بيانات الصنف الأساسية في الدليل</button>
       <div class="lbl">الحالة</div>
-      <div class="seg light" id="e_st"><button data-v="pending">قيد الطلب</button><button data-v="done">تم</button><button data-v="missing" class="cut">لم يتم</button></div>
+      <div class="seg light" id="e_st"><button data-v="pending">قيد الطلب</button><button data-v="done">تم</button><button data-v="missing" class="cut">لم يتوفر</button></div>
       <div class="row"><button class="btn danger" id="e_d">${ic('trash')} حذف</button><button class="btn pri" id="e_o">حفظ</button></div>`;
     const edl = () => { const v = $('#e_due', sh).value; $('#e_dl', sh).textContent = v ? '📅 ' + longDate(v) : ''; };
     $('#e_due', sh).oninput = edl; edl();
@@ -3015,8 +3032,7 @@ document.addEventListener('click', async e => {
     case 'body':
       if (!it) break;
       if (selMode) toggleSel();
-      else if (role() === 'exe') setStatus(it, 'done');
-      else editItem(id);
+      else if (role() !== 'exe') editItem(id);
       break;
   }
 });
