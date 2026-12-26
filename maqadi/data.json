@@ -1943,6 +1943,21 @@
    "by": "",
    "due": "",
    "pri": ""
+  },
+  {
+   "id": "mj8qoqhysto771",
+   "text": "خبز",
+   "qty": "",
+   "note": "",
+   "sec": "sec:مخبوزات_وخبز",
+   "tags": [],
+   "status": "pending",
+   "created": 1798306518470,
+   "updated": 1798306518470,
+   "from": "",
+   "by": "",
+   "due": "",
+   "pri": ""
   }
  ],
  "trips": [
