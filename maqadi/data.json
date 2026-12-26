@@ -1907,11 +1907,12 @@
    "tags": [],
    "status": "pending",
    "created": 1798294143577,
-   "updated": 1798294143577,
+   "updated": 1798303860911,
    "from": "",
    "by": "",
    "due": "",
-   "pri": ""
+   "pri": "",
+   "deleted": true
   },
   {
    "id": "mf7bxtinypyoai",
