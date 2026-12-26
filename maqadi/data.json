@@ -1646,9 +1646,9 @@
    "note": "",
    "sec": "sec:البان_وعصائر",
    "tags": [],
-   "status": "pending",
+   "status": "done",
    "created": 1797703787534,
-   "updated": 1797703850738,
+   "updated": 1798306834486,
    "from": "",
    "by": "",
    "due": "",
@@ -1951,9 +1951,9 @@
    "note": "",
    "sec": "sec:مخبوزات_وخبز",
    "tags": [],
-   "status": "pending",
+   "status": "done",
    "created": 1798306518470,
-   "updated": 1798306518470,
+   "updated": 1798306836252,
    "from": "",
    "by": "",
    "due": "",
@@ -2588,7 +2588,7 @@
    "n": "خبز",
    "st": "ok",
    "qt": "",
-   "updated": 1797266668012
+   "updated": 1798306836252
   },
   {
    "id": "pn:رز",
