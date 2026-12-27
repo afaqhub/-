@@ -1994,6 +1994,21 @@
    "due": "",
    "pri": "",
    "deleted": true
+  },
+  {
+   "id": "mjxium3ieaxlwq",
+   "text": "قهوة سوداء",
+   "qty": "",
+   "note": "",
+   "sec": "sec:شاي_وقهوه",
+   "tags": [],
+   "status": "pending",
+   "created": 1798346436902,
+   "updated": 1798346436902,
+   "from": "",
+   "by": "",
+   "due": "",
+   "pri": ""
   }
  ],
  "trips": [
