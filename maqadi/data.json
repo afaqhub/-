@@ -2039,6 +2039,51 @@
    "by": "أبو خالد",
    "due": "",
    "pri": ""
+  },
+  {
+   "id": "m4k38wlbs2tq8",
+   "text": "لحم حاشي",
+   "qty": "",
+   "note": "",
+   "sec": "sec:لحوم_ودجاج",
+   "tags": [],
+   "status": "pending",
+   "created": 1798401386102,
+   "updated": 1798401386102,
+   "from": "",
+   "by": "أبو خالد",
+   "due": "",
+   "pri": ""
+  },
+  {
+   "id": "mpuj1fuoffol4",
+   "text": "كبدة",
+   "qty": "",
+   "note": "",
+   "sec": "sec:لحوم_ودجاج",
+   "tags": [],
+   "status": "pending",
+   "created": 1798401386102,
+   "updated": 1798401386102,
+   "from": "",
+   "by": "أبو خالد",
+   "due": "",
+   "pri": ""
+  },
+  {
+   "id": "m8w0vitybmpmw",
+   "text": "روبيان",
+   "qty": "",
+   "note": "",
+   "sec": "sec:لحوم_ودجاج",
+   "tags": [],
+   "status": "pending",
+   "created": 1798401386102,
+   "updated": 1798401386102,
+   "from": "",
+   "by": "أبو خالد",
+   "due": "",
+   "pri": ""
   }
  ],
  "trips": [
