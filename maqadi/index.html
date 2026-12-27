@@ -504,7 +504,8 @@ const $ = (s, r = document) => r.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 const norm = s => String(s).replace(/[ً-ٰٟـ]/g, '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').trim().toLowerCase();
-const wordKey = s => norm(s).replace(/[^؀-ۿa-z0-9 ]/gi, ' ').split(/\s+/).filter(Boolean).map(w => (w.length > 4 && w.startsWith('ال')) ? w.slice(2) : w).join(' ');
+const memo1 = fn => { let m = new Map(); return s => { s = String(s); let r = m.get(s); if (r === undefined) { if (m.size > 6000) m = new Map(); r = fn(s); m.set(s, r); } return r; }; };
+const wordKey = memo1(s => norm(s).replace(/[^؀-ۿa-z0-9 ]/gi, ' ').split(/\s+/).filter(Boolean).map(w => (w.length > 4 && w.startsWith('ال')) ? w.slice(2) : w).join(' '));
 const hue = s => { let h = 0; for (const c of String(s)) h = (h * 37 + c.charCodeAt(0)) % 360; return h; };
 const ICONS = {
   check:'<polyline points="20 6 9 17 4 12"/>',
@@ -771,7 +772,15 @@ function allEntries() {
   AE = { sig, list: base.concat(customEntries()) };
   return AE.list;
 }
+let GM = { list: null, m: new Map() };
 function guess(text) {
+  const list = allEntries(); text = String(text);
+  if (GM.list !== list || GM.m.size > 6000) GM = { list, m: new Map() };
+  let r = GM.m.get(text);
+  if (r === undefined) { r = guessRaw(text); GM.m.set(text, r); }
+  return r;
+}
+function guessRaw(text) {
   const nt = wordKey(String(text).replace(/\([^)]*\)/g, ' '));
   if (!nt) return null;
   const padded = ' ' + nt + ' ';
@@ -1253,6 +1262,7 @@ async function openPantry() {
     let filt = 'all', edit = false, q = '';
     const ST = { ok: ['✅', 'موجود'], low: ['🟡', 'يوشك'], out: ['🔴', 'خلص'] };
     const emo = p => (guess(p.n) || {}).e || '🛍️';
+    const later = debounce(() => { if (sh.isConnected) draw(); });
     const draw = () => {
       let ps = livePn();
       const low = ps.filter(p => p.st === 'low' || p.st === 'out').length;
@@ -1260,14 +1270,14 @@ async function openPantry() {
       const rk = { out: 0, low: 1, ok: 2 };
       ps = ps.slice().sort((a, b) => (rk[a.st || 'ok'] - rk[b.st || 'ok']) || ((guess(a.n) || {}).idx ?? 9000) - ((guess(b.n) || {}).idx ?? 9000));
       const hits = q.trim() ? suggest(q, 6).filter(e => !livePn().some(p => wordKey(p.n) === wordKey(e.n))) : [];
-      sh.innerHTML = `<div class="grab"></div><h2>🏠 مخزن البيت</h2><p>علّم ما أوشك على النفاد أو انتهى. وعند إضافة المقاضي تظهر لك اقتراحات منه، وبعد شرائه في صفحة التنفيذ يتحدّث تلقائيًا إلى «موجود». كله اختياري.<br>✅ موجود &nbsp; 🟡 يوشك &nbsp; 🔴 خلص &nbsp; 🔢 كمية اختيارية</p>
+      paint(sh, `<div class="grab"></div><h2>🏠 مخزن البيت</h2><p>علّم ما أوشك على النفاد أو انتهى. وعند إضافة المقاضي تظهر لك اقتراحات منه، وبعد شرائه في صفحة التنفيذ يتحدّث تلقائيًا إلى «موجود». كله اختياري.<br>✅ موجود &nbsp; 🟡 يوشك &nbsp; 🔴 خلص &nbsp; 🔢 كمية اختيارية</p>
         <div class="chips"><button class="chip${filt === 'all' ? ' on' : ''}" data-f="all">الكل (${livePn().length})</button><button class="chip${filt === 'low' ? ' on' : ''}" data-f="low">الناقص (${low})</button><button class="chip" data-edit="1">${edit ? '✔ تم' : '✎ تعديل'}</button></div>
         <div class="pn">${ps.length ? ps.map(p => { const st = p.st || 'ok'; return `<div class="pnr ${st}"><span class="em">${emo(p)}</span><div class="pnn"><b>${esc(p.n)}</b>${p.qt ? `<small>${esc(p.qt)}</small>` : ''}</div>${edit ? `<button class="chip" data-del="${p.id}">✕ حذف</button>` : `<span class="seg">${['ok', 'low', 'out'].map(k => `<button class="${st === k ? 'on ' : ''}${k}" data-p="${p.id}" data-s="${k}">${ST[k][0]}<small>${ST[k][1]}</small></button>`).join('')}</span><button class="pnq" data-q="${p.id}" aria-label="الكمية">🔢</button>`}</div>`; }).join('') : '<p class="note">لا شيء هنا</p>'}</div>
         <div class="lbl">أضف شيئًا إلى المخزن</div>
         <div class="srch"><input id="pn_q" value="${esc(q)}" placeholder="🔍 اكتب اسم الشيء (مثل: عدس)" enterkeyhint="done"></div>
         <div class="cgrid">${hits.map((e, k) => `<button class="ci" data-k="${k}"><span class="em">${e.e || '＋'}</span>${esc(e.n)}</button>`).join('')}${q.trim() ? `<button class="ci" data-raw="1"><span class="em">✍️</span>أضف «${esc(q.trim())}»</button>` : ''}</div>
-        <div class="row">${low ? `<button class="btn" id="pn_add">🛒 أضف الناقص (${low}) للمقاضي</button>` : ''}<button class="btn pri" id="pn_x">تم</button></div>`;
-      const inp = $('#pn_q', sh); inp.oninput = () => { q = inp.value; const pos = q.length; draw(); const n = $('#pn_q', sh); n.focus(); n.setSelectionRange(pos, pos); };
+        <div class="row">${low ? `<button class="btn" id="pn_add">🛒 أضف الناقص (${low}) للمقاضي</button>` : ''}<button class="btn pri" id="pn_x">تم</button></div>`);
+      const inp = $('#pn_q', sh); inp.oninput = () => { q = inp.value; later(); };
       $('#pn_x', sh).onclick = () => close();
       const pa = $('#pn_add', sh); if (pa) pa.onclick = () => { const b4 = itemIds(); const rows = pnLow().filter(p => !liveItems().some(i => i.status !== 'done' && pnMatch(i.text, p))).map(p => ({ t: p.n, qty: '', note: '', tags: [] })); const n = addRows(rows, { quiet: true }); commit(); snd('add'); notifyAdded(newNames(b4)); toast(n ? `أُضيف ${n} إلى المقاضي` : 'كلها في القائمة أصلًا'); close(); };
       sh.querySelectorAll('[data-f]').forEach(b => b.onclick = () => { filt = b.dataset.f; draw(); });
@@ -1286,7 +1296,7 @@ async function openPantry() {
 const imgMem = {};
 const imgURL = f => imgMem[f] || `https://raw.githubusercontent.com/${C.repo}/${C.branch || 'HEAD'}/maqadi/${f}`;
 const attachId = text => { const g = guess(text); return 'a:' + wordKey(g ? g.n : text).replace(/\s+/g, '_'); };
-const attachFor = text => (S.attach || []).find(a => a.id === attachId(text) && !a.deleted);
+const attachFor = text => { const A = S.attach || []; if (!A.length) return undefined; const id = attachId(text); return A.find(a => a.id === id && !a.deleted); };
 const mediaOf = i => { const seen = new Set(); return [...(i.media || []), ...((attachFor(i.text) || {}).media || [])].filter(m => !seen.has(m.id) && seen.add(m.id)); };
 const normURL = u => { u = String(u).trim(); if (!u) return ''; if (!/^https?:\/\//i.test(u)) u = 'https://' + u; try { return new URL(u).href; } catch { return ''; } };
 function resizeImage(file, max = 1100) {
@@ -1407,16 +1417,17 @@ function entryMedia(name) {
 async function openAttachHub() {
   await openSheet((sh, close) => {
     let q = '';
+    const later = debounce(() => { if (sh.isConnected) draw(); });
     const draw = () => {
       const have = (S.attach || []).filter(a => !a.deleted && (a.media || []).length);
       const hits = q.trim() ? suggest(q, 8) : [];
-      sh.innerHTML = `<div class="grab"></div><h2>🗂️ ملفات الأصناف</h2><p>اختر صنفًا وأضف له صورة أو رابطًا، فتظهر معه دائمًا كلما طلبتَه، حتى تحذفها.</p>
+      paint(sh, `<div class="grab"></div><h2>🗂️ ملفات الأصناف</h2><p>اختر صنفًا وأضف له صورة أو رابطًا، فتظهر معه دائمًا كلما طلبتَه، حتى تحذفها.</p>
         <div class="srch"><input id="ah_q" value="${esc(q)}" placeholder="🔍 ابحث عن صنف (مثل: بنادول)" enterkeyhint="search"></div>
         <div class="cgrid">${hits.map((e, k) => `<button class="ci" data-k="${k}"><span class="em">${e.e || '＋'}</span>${esc(e.n)}</button>`).join('')}${q.trim() ? `<button class="ci" data-raw="1"><span class="em">✍️</span>«${esc(q.trim())}»</button>` : ''}</div>
         <div class="lbl">أصناف لها مرفقات (${have.length})</div>
         <div class="pchips">${have.map(a => `<button class="chip" data-a="${esc(a.id)}">${((guess(a.n) || {}).e || '🛍️')} ${esc(a.n)} 📎${a.media.length}</button>`).join('') || '<span class="note">لا شيء بعد</span>'}</div>
-        <div class="row"><button class="btn pri" id="ah_x">تم</button></div>`;
-      const inp = $('#ah_q', sh); inp.oninput = () => { q = inp.value; const p = q.length; draw(); const n = $('#ah_q', sh); n.focus(); n.setSelectionRange(p, p); };
+        <div class="row"><button class="btn pri" id="ah_x">تم</button></div>`);
+      const inp = $('#ah_q', sh); inp.oninput = () => { q = inp.value; later(); };
       $('#ah_x', sh).onclick = () => close();
       sh.querySelectorAll('.ci').forEach(b => b.onclick = async () => { const name = b.dataset.raw ? q.trim() : hits[+b.dataset.k].n; await entryMedia(name); q = ''; draw(); });
       sh.querySelectorAll('[data-a]').forEach(b => b.onclick = async () => { const a = S.attach.find(x => x.id === b.dataset.a); if (a) { await entryMedia(a.n); draw(); } });
@@ -1495,6 +1506,7 @@ async function openManage() {
   await openSheet((sh, close) => {
     let q = '', f = 'all', cat = '', more = 60, parent = '';
     const hiddenList = () => (S.ovr || []).filter(o => !o.deleted && o.hide);
+    const later = debounce(() => { if (sh.isConnected) draw(); });
     const draw = () => {
       let list;
       const hid = hiddenList();
@@ -1509,18 +1521,21 @@ async function openManage() {
       }
       const showTiles = f === 'all' && !q.trim() && !cat && !parent;
       const showSubs = f === 'all' && !q.trim() && !cat && parent === 'الصيدلية';
-      const total = allEntries().length, nMedia = allEntries().filter(withMedia).length, nMine = allEntries().filter(e => e.custom || e.ov).length;
+      const all = allEntries(), per = new Map(); let nMedia = 0, nMine = 0; const total = all.length;
+      const inS = (k, m) => { const x = per.get(k) || [0, 0]; x[0]++; if (m) x[1]++; per.set(k, x); };
+      for (const e of all) { const m = withMedia(e); if (m) nMedia++; if (e.custom || e.ov) nMine++; inS(e.s, m); if (isPharmSub(e.s)) inS('الصيدلية*', m); }
+      const cnt = k => per.get(k) || [0, 0];
       const row = e => { const md = (attachFor(e.n) || {}).media || [], im = md.find(m => m.k === 'img');
         return `<button class="mrow" data-n="${esc(e.n)}" ${e.hidden ? 'data-h="1"' : ''}><span class="em">${e.e || '🛍️'}</span><div class="mn"><b>${esc(e.n)}</b><small>${esc(secPath(e.s || ''))}${e.custom ? ' · أضفتَه' : e.ov ? ' · معدّل' : ''}</small></div>${im ? `<img class="mt" src="${esc(imgURL(im.f))}" loading="lazy" alt="">` : ''}${md.length ? `<span class="mb">📎${md.length}</span>` : ''}</button>`; };
-      sh.innerHTML = `<div class="grab"></div><div class="mh"><h2 style="margin:0">🗂️ إدارة الأصناف</h2><button class="btn pri small" id="g_add">➕ صنف</button></div>
+      paint(sh, `<div class="grab"></div><div class="mh"><h2 style="margin:0">🗂️ إدارة الأصناف</h2><button class="btn pri small" id="g_add">➕ صنف</button></div>
         <div class="srch"><input id="g_q" value="${esc(q)}" placeholder="🔍 ابحث في كل الأصناف" enterkeyhint="search"></div>
         <div class="chips scroll" style="padding:8px 0 0"><button class="chip${f === 'all' ? ' on' : ''}" data-f="all">الكل (${total})</button><button class="chip${f === 'media' ? ' on' : ''}" data-f="media">📎 لها صور أو روابط (${nMedia})</button><button class="chip${f === 'mine' ? ' on' : ''}" data-f="mine">✏️ أضفتُها أو عدّلتُها (${nMine})</button>${hid.length ? `<button class="chip${f === 'hid' ? ' on' : ''}" data-f="hid">🚫 المخفية (${hid.length})</button>` : ''}</div>
         ${cat ? `<button class="back" data-back="1">${ic('chev')} ${isPharmSub(cat) ? 'الصيدلية' : 'كل الأقسام'}</button><h3 style="margin:2px 0">${catEmoji(cat)} ${esc(secPath(cat))}</h3>` : parent ? `<button class="back" data-backp="1">${ic('chev')} كل الأقسام</button><h3 style="margin:2px 0">💊 الصيدلية</h3>` : ''}
-        ${showSubs ? `<div class="tiles3">${PHARM_SUBS.map(n => { const c = allEntries().filter(e => e.s === n); const m = c.filter(withMedia).length; return `<button class="t3" style="--h:${hue(n)}" data-cat="${esc(n)}">${m ? `<i class="badge">📎${m}</i>` : ''}<span class="em">${catEmoji(n)}</span>${esc(secLabel(n))}<small style="color:var(--mute)">${c.length}</small></button>`; }).join('')}</div>`
-        : showTiles ? `<div class="tiles3">${secChoices().filter(n => !isPharmSub(n)).map(n => { const c = allEntries().filter(e => e.s === n); const m = c.filter(withMedia).length; return `<button class="t3" style="--h:${hue(n)}" data-cat="${esc(n)}">${m ? `<i class="badge">📎${m}</i>` : ''}<span class="em">${catEmoji(n)}</span>${esc(n)}<small style="color:var(--mute)">${c.length}</small></button>`; }).join('')}${(() => { const c = allEntries().filter(e => isPharmSub(e.s)); const m = c.filter(withMedia).length; return `<button class="t3" style="--h:${hue('الصيدلية')}" data-parent="الصيدلية">${m ? `<i class="badge">📎${m}</i>` : ''}<span class="em">💊</span>الصيدلية<small style="color:var(--mute)">${c.length}</small></button>`; })()}</div>`
+        ${showSubs ? `<div class="tiles3">${PHARM_SUBS.map(n => { const [c, m] = cnt(n); return `<button class="t3" style="--h:${hue(n)}" data-cat="${esc(n)}">${m ? `<i class="badge">📎${m}</i>` : ''}<span class="em">${catEmoji(n)}</span>${esc(secLabel(n))}<small style="color:var(--mute)">${c}</small></button>`; }).join('')}</div>`
+        : showTiles ? `<div class="tiles3">${secChoices().filter(n => !isPharmSub(n)).map(n => { const [c, m] = cnt(n); return `<button class="t3" style="--h:${hue(n)}" data-cat="${esc(n)}">${m ? `<i class="badge">📎${m}</i>` : ''}<span class="em">${catEmoji(n)}</span>${esc(n)}<small style="color:var(--mute)">${c}</small></button>`; }).join('')}${(() => { const [c, m] = cnt('الصيدلية*'); return `<button class="t3" style="--h:${hue('الصيدلية')}" data-parent="الصيدلية">${m ? `<i class="badge">📎${m}</i>` : ''}<span class="em">💊</span>الصيدلية<small style="color:var(--mute)">${c}</small></button>`; })()}</div>`
           : `<div class="mlist">${list.slice(0, more).map(row).join('') || '<p class="note">لا شيء هنا</p>'}</div>${list.length > more ? '<button class="btn block" id="g_more">عرض المزيد</button>' : ''}`}
-        <div class="row"><button class="btn pri" id="g_x">تم</button></div>`;
-      const inp = $('#g_q', sh); inp.oninput = () => { q = inp.value; more = 60; const p = q.length; draw(); const n = $('#g_q', sh); n.focus(); n.setSelectionRange(p, p); };
+        <div class="row"><button class="btn pri" id="g_x">تم</button></div>`);
+      const inp = $('#g_q', sh); inp.oninput = () => { q = inp.value; more = 60; later(); };
       $('#g_x', sh).onclick = () => close();
       $('#g_add', sh).onclick = async () => { await editEntry(null, cat); draw(); };
       const mo = $('#g_more', sh); if (mo) mo.onclick = () => { more += 80; draw(); };
@@ -1708,18 +1723,19 @@ async function openSched() {
 async function openDefaults() {
   await openSheet((sh, close) => {
     let q = '';
+    const later = debounce(() => { if (sh.isConnected) draw(); });
     const draw = () => {
       const ds = liveDefs();
       const hits = q.trim() ? suggest(q, 8) : [];
-      sh.innerHTML = `<div class="grab"></div><h2>⭐ الأساسيات</h2><p>أصناف تضيفها كلها بضغطة واحدة «أضفها للقائمة الآن»، أو من زر «⭐ أضف الأساسيات» في شاشة الإضافة. ويمكنك تفعيل الإضافة التلقائية من الخيار التالي.</p>
+      paint(sh, `<div class="grab"></div><h2>⭐ الأساسيات</h2><p>أصناف تضيفها كلها بضغطة واحدة «أضفها للقائمة الآن»، أو من زر «⭐ أضف الأساسيات» في شاشة الإضافة. ويمكنك تفعيل الإضافة التلقائية من الخيار التالي.</p>
         <label class="chkl"><input type="checkbox" id="df_a" ${C.defAuto ? 'checked' : ''}> أضفها تلقائيًا (عند الإضافة من الرئيسية وبعد إنهاء الطلبية)</label>
         <div class="lbl">الأساسيات الحالية (اضغط لإزالة شيء)</div>
         <div class="pchips">${ds.length ? ds.map(d => `<button class="chip" data-rm="${d.id}">${((guess(d.n) || {}).e || '🛍️')} ${esc(d.n)} ✕</button>`).join('') : '<span class="note">لا أساسيات بعد</span>'}</div>
         <div class="lbl">أضف أساسيًّا جديدًا</div>
         <div class="srch"><input id="df_q" value="${esc(q)}" placeholder="🔍 اكتب اسم الشيء (مثل: بط)" enterkeyhint="done"></div>
         <div class="cgrid">${hits.map((e, k) => `<button class="ci" data-k="${k}"><span class="em">${e.e || '＋'}</span>${esc(e.n)}</button>`).join('')}${q.trim() ? `<button class="ci" data-raw="1"><span class="em">✍️</span>أضف «${esc(q.trim())}»</button>` : ''}</div>
-        <div class="row"><button class="btn" id="df_now">أضفها للقائمة الآن</button><button class="btn pri" id="df_x">تم</button></div>`;
-      const inp = $('#df_q', sh); inp.oninput = () => { q = inp.value; const pos = q.length; draw(); const n = $('#df_q', sh); n.focus(); n.setSelectionRange(pos, pos); };
+        <div class="row"><button class="btn" id="df_now">أضفها للقائمة الآن</button><button class="btn pri" id="df_x">تم</button></div>`);
+      const inp = $('#df_q', sh); inp.oninput = () => { q = inp.value; later(); };
       $('#df_a', sh).onchange = e => { C.defAuto = e.target.checked; saveCfg(); };
       $('#df_x', sh).onclick = () => close();
       $('#df_now', sh).onclick = () => { const n = addDefaults(); toast(n ? `أُضيف ${n} من الأساسيات` : 'كلها موجودة في القائمة'); close(); };
@@ -1841,7 +1857,8 @@ function fmtDate(d, withHijri) {
   } catch { return d.toLocaleDateString(); }
 }
 const isoToDate = iso => new Date(iso + 'T12:00:00');
-const shortDate = iso => { try { return new Intl.DateTimeFormat('ar-SA-u-ca-gregory-nu-latn', { day: 'numeric', month: 'long' }).format(isoToDate(iso)); } catch { return iso; } };
+let shortFmt = null;
+const shortDate = iso => { try { shortFmt = shortFmt || new Intl.DateTimeFormat('ar-SA-u-ca-gregory-nu-latn', { day: 'numeric', month: 'long' }); return shortFmt.format(isoToDate(iso)); } catch { return iso; } };
 
 /* ---------- الإشعارات والاحتفال والقوائم المنبثقة ---------- */
 function toast(msg, action) {
@@ -1889,6 +1906,20 @@ function celebrate() {
     s.style.animationDelay = Math.random() * .5 + 's'; fx.appendChild(s); setTimeout(() => s.remove(), 2600);
   }
 }
+/* يعيد رسم النافذة ويُبقي خانة البحث نفسها، فلا تنقطع الكتابة ولا لوحة المفاتيح */
+function paint(sh, html) {
+  const old = sh.querySelector(':scope > .srch');
+  if (!old) { sh.innerHTML = html; return; }
+  const t = document.createElement('template'); t.innerHTML = html;
+  const neu = t.content.querySelector('.srch');
+  if (!neu || neu.parentNode !== t.content) { sh.innerHTML = html; return; }
+  const oi = old.querySelector('input'), v = neu.querySelector('input').value;
+  if (oi.value !== v) oi.value = v;
+  [...sh.childNodes].forEach(n => { if (n !== old) n.remove(); });
+  let before = true;
+  [...t.content.childNodes].forEach(n => { if (n === neu) before = false; else if (before) sh.insertBefore(n, old); else sh.appendChild(n); });
+}
+const debounce = (fn, ms = 120) => { let t = 0; return () => { clearTimeout(t); t = setTimeout(fn, ms); }; };
 function openSheet(build) {
   return new Promise(res => {
     const bd = document.createElement('div'); bd.className = 'backdrop';
@@ -2304,7 +2335,8 @@ function render() {
   if (page === 'home') renderHome(); else if (page === 'stats') renderStats(); else { renderTools(); renderList(); if (selMode) renderBar(); }
 }
 function fullRender() { render(); renderBar(); }
-$('#q').addEventListener('input', e => { query = e.target.value; $('#qx').style.display = query ? '' : 'none'; if (selMode) { const v = new Set(visibleItems().map(i => i.id)); selSet = new Set([...selSet].filter(id => v.has(id))); } renderList(); if (selMode) renderBar(); });
+const laterQ = debounce(() => { if (selMode) { const v = new Set(visibleItems().map(i => i.id)); selSet = new Set([...selSet].filter(id => v.has(id))); } renderList(); if (selMode) renderBar(); });
+$('#q').addEventListener('input', e => { query = e.target.value; $('#qx').style.display = query ? '' : 'none'; laterQ(); });
 $('#q').addEventListener('keydown', e => { if (e.key === 'Enter') e.target.blur(); });
 $('#qx').addEventListener('click', () => { query = ''; const q = $('#q'); q.value = ''; q.dispatchEvent(new Event('input')); });
 function go(p) { snd('tick'); query = ''; $('#q').value = ''; page = p; C.lastPage = p; saveCfg(); selMode = false; selDel = false; selSet = new Set(); fullRender(); window.scrollTo({ top: 0 }); }
@@ -2511,7 +2543,8 @@ async function openAdd(startCat, pre) {
       body.innerHTML = `<div class="tiles3">${secs.map((n, k) => { const c = secCount(n); return `<button class="t3" style="--h:${hue(n)};animation-delay:${k * 18}ms" data-cat="${esc(n)}">${c ? `<i class="badge">${c}</i>` : ''}<span class="em">${catEmoji(n)}</span>${esc(n)}</button>`; }).join('')}</div>`;
     };
     const redraw = () => { draw(); drawBk(); drawBy(); drawDue(); drawPn(); saveCfg(); };
-    inp.addEventListener('input', () => { q = inp.value; if (mode === 'paste') mode = 'tiles'; if (mode === 'dish') dish = -1; redraw(); });
+    const later = debounce(() => { if (sh.isConnected) draw(); });
+    inp.addEventListener('input', () => { q = inp.value; if (mode === 'dish') dish = -1; if (mode === 'paste') { mode = 'tiles'; redraw(); } else later(); });
     sh.addEventListener('click', async e => {
       const t = e.target.closest('button'); if (!t || t.dataset.rv) return;
       if (t.id === 'ad_x') return close();
