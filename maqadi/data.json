@@ -2049,11 +2049,12 @@
    "tags": [],
    "status": "pending",
    "created": 1798401386102,
-   "updated": 1798401386102,
+   "updated": 1798401619443,
    "from": "",
    "by": "أبو خالد",
    "due": "",
-   "pri": ""
+   "pri": "",
+   "deleted": true
   },
   {
    "id": "mpuj1fuoffol4",
@@ -2064,11 +2065,12 @@
    "tags": [],
    "status": "pending",
    "created": 1798401386102,
-   "updated": 1798401386102,
+   "updated": 1798401621512,
    "from": "",
    "by": "أبو خالد",
    "due": "",
-   "pri": ""
+   "pri": "",
+   "deleted": true
   },
   {
    "id": "m8w0vitybmpmw",
@@ -2079,11 +2081,12 @@
    "tags": [],
    "status": "pending",
    "created": 1798401386102,
-   "updated": 1798401386102,
+   "updated": 1798401620611,
    "from": "",
    "by": "أبو خالد",
    "due": "",
-   "pri": ""
+   "pri": "",
+   "deleted": true
   }
  ],
  "trips": [
