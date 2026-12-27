@@ -2009,6 +2009,36 @@
    "by": "",
    "due": "",
    "pri": ""
+  },
+  {
+   "id": "mgq8tccro6otl",
+   "text": "بطاطس",
+   "qty": "",
+   "note": "",
+   "sec": "sec:خضار_وفواكه",
+   "tags": [],
+   "status": "pending",
+   "created": 1798401212093,
+   "updated": 1798401212093,
+   "from": "",
+   "by": "أبو خالد",
+   "due": "",
+   "pri": ""
+  },
+  {
+   "id": "ml40z5hinerns",
+   "text": "ثوم",
+   "qty": "",
+   "note": "",
+   "sec": "sec:خضار_وفواكه",
+   "tags": [],
+   "status": "pending",
+   "created": 1798401212093,
+   "updated": 1798401212093,
+   "from": "",
+   "by": "أبو خالد",
+   "due": "",
+   "pri": ""
   }
  ],
  "trips": [
