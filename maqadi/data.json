@@ -2002,9 +2002,9 @@
    "note": "",
    "sec": "sec:شاي_وقهوه",
    "tags": [],
-   "status": "pending",
+   "status": "done",
    "created": 1798346436902,
-   "updated": 1798346436902,
+   "updated": 1798488077290,
    "from": "",
    "by": "",
    "due": "",
@@ -3151,7 +3151,7 @@
    "n": "قهوة",
    "st": "ok",
    "qt": "",
-   "updated": 1
+   "updated": 1798488077291
   },
   {
    "id": "pn:زيت",
