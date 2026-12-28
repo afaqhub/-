@@ -2087,6 +2087,21 @@
    "due": "",
    "pri": "",
    "deleted": true
+  },
+  {
+   "id": "mfoux0zinosob",
+   "text": "خبز",
+   "qty": "",
+   "note": "",
+   "sec": "sec:مخبوزات_وخبز",
+   "tags": [],
+   "status": "pending",
+   "created": 1798474448335,
+   "updated": 1798474448335,
+   "from": "",
+   "by": "أبو خالد",
+   "due": "",
+   "pri": ""
   }
  ],
  "trips": [
