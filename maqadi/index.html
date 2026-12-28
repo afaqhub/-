@@ -292,6 +292,12 @@ body[data-page=exe] .t{font-size:19px}
 .dc:active{transform:scale(.96)}
 .dc .em{font-size:34px;line-height:1.2}.dc b{font-size:15px;line-height:1.35}.dc small{font-size:12px;color:var(--mute)}
 .dc i{position:absolute;top:7px;left:9px;font-style:normal;font-size:14px}
+.dc u{position:absolute;top:7px;right:9px;text-decoration:none;font-size:14px}
+.dc.sel{outline:3px solid var(--pri);outline-offset:-3px}
+.dc.sel::after{content:'✓';position:absolute;bottom:6px;left:8px;width:22px;height:22px;border-radius:50%;background:var(--pri);color:var(--onpri);display:grid;place-items:center;font-weight:900;font-size:13px}
+.dsel{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+.dsel.on{position:sticky;top:0;z-index:3;background:var(--card);padding:10px 0}
+.dsel .btn{flex:1 1 45%}.dsel .btn:disabled{opacity:.4}
 .dh{display:flex;align-items:center;gap:8px;margin:4px 0}.dh>div{flex:1;min-width:0}.dh h2{margin:0}.dh .em{font-size:34px}.dh small{color:var(--mute)}
 .ppl{display:flex;flex-wrap:wrap;align-items:center;gap:8px;background:var(--soft);border-radius:18px;padding:10px 12px;margin:8px 0}
 .ppl>button{width:38px;height:38px;border-radius:50%;background:var(--card);font-size:20px;font-weight:900;color:var(--priink)}
@@ -1404,13 +1410,15 @@ const DISH_T = { 'سريعة': '⚡', 'أطفال': '🧒', 'عزائم': '🎉'
 const dgEmoji = g => (DISH_G[g] || ['🍽️'])[0];
 /* كل الأطباق: الجاهزة بعد تعديلاتكم، ثم ما أضفتموه */
 let AD = { sig: null };
+/* «أطباقنا» بعلامة صريحة h. طبقان من اقتراحات ميوز يبقيان فيها ليُجرَّب نقلهما باليد */
+const TRIAL_OURS = new Set(['d:دجاج_بالثوم_والليمون', 'd:سمك_بالفرن_بالكزبره']);
 function dishData() {
   const recs = S.dishes || [], sig = recs.map(r => r.id + ':' + r.updated + (r.deleted ? 'x' : '')).join(',');
   if (AD.sig === sig) return AD;
   const live = recs.filter(r => !r.deleted), om = new Map(live.filter(r => r.o).map(r => [r.o, r])), list = [], hidden = [];
   const shape = r => ({ n: String(r.n || ''), e: r.e || '🍽️', g: [].concat(r.g || []).map(String).filter(Boolean), t: [].concat(r.t || []).map(String), ing: (r.ing || []).filter(x => x && x.n), by: r.by || '', p: +r.p || 4, m: String(r.m || ''), u: String(r.u || ''), st: [].concat(r.st || []).map(String).filter(Boolean) });
-  for (const d of RECIPES) { const o = om.get(d.id); if (!o) list.push(d); else if (o.hide) hidden.push(d); else list.push(Object.assign(shape({ ...d, ...o }), { id: d.id, ov: true, own: !!o.ing })); }
-  live.filter(r => !r.o && r.k !== 'fav').forEach(r => list.push(Object.assign(shape(r), { id: r.id, mine: true })));
+  for (const d of RECIPES) { const o = om.get(d.id); if (!o) list.push(d); else if (o.hide) hidden.push(d); else list.push(Object.assign(shape({ ...d, ...o }), { id: d.id, ov: true, ours: !!o.h })); }
+  live.filter(r => !r.o && r.k !== 'fav').forEach(r => list.push(Object.assign(shape(r), { id: r.id, mine: true, ours: r.h !== undefined ? !!r.h : TRIAL_OURS.has(r.id) })));
   AD = { sig, list, hidden, map: new Map(list.map(d => [d.id, d])), fav: new Set(live.filter(r => r.k === 'fav').map(r => r.d)) };
   return AD;
 }
@@ -1421,7 +1429,15 @@ const dishByName = n => allDishes().find(d => wordKey(d.n) === wordKey(n));
 function putDish(id, patch) {
   let r = (S.dishes = S.dishes || []).find(x => x.id === id);
   if (!r) { r = { id }; S.dishes.push(r); }
+  if (r.deleted) Object.keys(r).forEach(k => { if (k !== 'id') delete r[k]; });
   Object.assign(r, patch, { deleted: false }); touch(r); return r;
+}
+/* نقل أطباق إلى «أطباقنا» أو منها، ويُرجع عدد ما تغيّر */
+function setOurs(ids, on) {
+  const ds = ids.map(dishById).filter(d => d && !!d.ours !== on);
+  ds.forEach(d => d.mine ? putDish(d.id, { h: on ? 1 : 0 }) : putDish('o:' + d.id, { o: d.id, h: on ? 1 : 0 }));
+  if (ds.length) commit();
+  return ds.length;
 }
 function saveDish(d, v) {
   if (d && !d.mine) return putDish('o:' + d.id, { o: d.id, hide: false, ...v });
@@ -2843,7 +2859,7 @@ async function editDish(d, pre) {
         if (!n) return toast('اكتب اسم الطبق'); if (!g.size) return toast('اختر تصنيفًا للطبق'); if (!p.ing.length) return toast('اكتب المقادير');
         const same = dishByName(n); if (same && (!d || same.id !== d.id)) return toast('يوجد طبق بهذا الاسم');
         const ing = p.ing.map(x => { const o = prev.get(wordKey(x.n)); return o ? { ...o, ...x } : x; });
-        const r = saveDish(d, { n, e: $('#k_e', sh).value.trim() || dgEmoji([...g][0]), g: [...g], t: [...t], ing, p: Math.min(200, Math.max(1, parseInt(fixDig($('#k_p', sh).value), 10) || 4)), m: $('#k_m', sh).value.trim(), u: normURL($('#k_u', sh).value), st: $('#k_s', sh).value.split(/\r?\n/).map(stepClean).filter(Boolean) });
+        const r = saveDish(d, { ...(d ? {} : { h: 1 }), n, e: $('#k_e', sh).value.trim() || dgEmoji([...g][0]), g: [...g], t: [...t], ing, p: Math.min(200, Math.max(1, parseInt(fixDig($('#k_p', sh).value), 10) || 4)), m: $('#k_m', sh).value.trim(), u: normURL($('#k_u', sh).value), st: $('#k_s', sh).value.split(/\r?\n/).map(stepClean).filter(Boolean) });
         res = d ? d.id : r.id; commit(); snd('add'); toast('حُفظ الطبق'); close(null);
       }
     });
@@ -2853,7 +2869,7 @@ async function editDish(d, pre) {
 async function openAdd(startCat, pre) {
   addDue = ''; addPri = '';
   await openSheet((sh, close) => {
-    let dtag = '', picks = [], ppl = {}, mode = pre && pre.dish != null ? 'dish' : pre && pre.paste != null ? 'paste' : startCat ? 'cat' : 'tiles', cat = startCat || '', q = '', cur = [], pasteTxt = pre && pre.paste != null ? pre.paste : '', dish = (pre && pre.dish) || '', dgrp = '', recog = null, pvT = 0;
+    let dtag = '', dsel = null, shown = [], picks = [], ppl = {}, mode = pre && pre.dish != null ? 'dish' : pre && pre.paste != null ? 'paste' : startCat ? 'cat' : 'tiles', cat = startCat || '', q = '', cur = [], pasteTxt = pre && pre.paste != null ? pre.paste : '', dish = (pre && pre.dish) || '', dgrp = '', recog = null, pvT = 0;
     const pending = () => liveItems().filter(i => i.status !== 'done');
     const inList = e => pending().some(i => wordKey(i.text) === wordKey(e.n));
     const inBasket = e => (C.basket || []).some(b => b.k === 'e' && b.n === e.n && !b.size);
@@ -2908,13 +2924,23 @@ async function openAdd(startCat, pre) {
         recog.start(); btn.textContent = '⏹ إيقاف'; const iv = setInterval(() => { if (!sh.isConnected) { if (recog) recog.stop(); clearInterval(iv); } else if (!recog) clearInterval(iv); }, 700);
       } catch { recog = null; toast('الإملاء الصوتي غير متاح هنا. جرّب زر الميكروفون في لوحة المفاتيح'); }
     };
-    const dcard = d => `<button class="dc" data-dish="${esc(d.id)}" style="--h:${(DISH_G[d.g[0]] || [0, hue(d.g[0] || d.n)])[1]}"><span class="em">${esc(d.e)}</span><b>${esc(d.n)}</b><small>${d.t.map(x => DISH_T[x] || '').join('')} المقادير: ${d.ing.length}</small>${dishData().fav.has(d.id) ? '<i>⭐</i>' : ''}</button>`;
-    const dfilter = () => { const D = dishData(); return D.list.filter(d => (!dgrp || (dgrp === '*' ? true : dgrp === '*fav' ? D.fav.has(d.id) : dgrp === '*mine' ? d.mine || d.own : d.g.includes(dgrp))) && (!dtag || d.t.includes(dtag))); };
+    const dcard = d => `<button class="dc${dsel && dsel.has(d.id) ? ' sel' : ''}" ${dsel ? 'data-pick' : 'data-dish'}="${esc(d.id)}" ${dsel ? `aria-pressed="${dsel.has(d.id)}"` : ''} style="--h:${(DISH_G[d.g[0]] || [0, hue(d.g[0] || d.n)])[1]}"><span class="em">${esc(d.e)}</span><b>${esc(d.n)}</b><small>${d.t.map(x => DISH_T[x] || '').join('')} المقادير: ${d.ing.length}</small>${dishData().fav.has(d.id) ? '<i>⭐</i>' : ''}${d.ours ? '<u>🏠</u>' : ''}</button>`;
+    /* شريط النقل بين «أطباقنا» والأطباق العامة */
+    const selBar = () => {
+      if (!shown.length) return '';
+      if (!dsel) return '<div class="dsel"><button class="chip" data-selon="1">☑️ تحديد للنقل</button></div>';
+      const L = [...dsel].map(dishById).filter(Boolean), inn = L.filter(d => d.ours).length, out = L.length - inn;
+      return `<div class="dsel on"><b>المحدد: ${L.length}</b><button class="chip" data-selall="1">${L.length === shown.length ? 'إلغاء التحديد' : 'تحديد الكل'}</button><button class="chip" data-selon="0">إنهاء</button>
+        ${dgrp === '*mine' ? '' : `<button class="btn pri" data-mv="1" ${out ? '' : 'disabled'}>🏠 إلى أطباقنا (${out})</button>`}<button class="btn" data-mv="0" ${inn ? '' : 'disabled'}>↩︎ إلى الأطباق العامة (${inn})</button></div>`;
+    };
+    const keepSel = l => { shown = l; if (dsel) { const v = new Set(l.map(d => d.id)); dsel = new Set([...dsel].filter(id => v.has(id))); } };
+    const dfilter = () => { const D = dishData(); return D.list.filter(d => (!dgrp || (dgrp === '*' ? true : dgrp === '*fav' ? D.fav.has(d.id) : dgrp === '*mine' ? d.ours : d.g.includes(dgrp))) && (!dtag || d.t.includes(dtag))); };
     let setPpl = null;
     const drawDish = () => {
       const D = dishData(), d = dish && D.map.get(dish);
       if (d) {
-        body.innerHTML = `<button class="back" data-back="dish">${ic('chev')} الأطباق</button><div class="dh"><span class="em">${esc(d.e)}</span><div><h2>${esc(d.n)}</h2><small>${[...d.g, ...d.t.map(x => (DISH_T[x] || '') + ' ' + x)].map(esc).join(' · ')}${d.m ? ' · ⏱️ ' + esc(d.m) : ''}${d.by ? ' · أضافه ' + esc(d.by) : ''}</small>${/^https?:/.test(d.u) ? `<a class="mlk" href="${esc(d.u)}" target="_blank" rel="noopener">🔗 الرابط</a>` : ''}</div><button class="chip" data-dfav="1" aria-label="المفضلة">${D.fav.has(d.id) ? '⭐' : '☆'}</button><button class="chip" data-dedit="1" aria-label="تعديل الطبق">✏️</button></div><div class="note" style="margin:2px 2px 4px">اختر ما تحتاج شراءه. الأساسيات المعتادة وما هو موجود في البيت غير محدّد.</div>
+        dsel = null;
+        body.innerHTML = `<button class="back" data-back="dish">${ic('chev')} الأطباق</button><div class="dh"><span class="em">${esc(d.e)}</span><div><h2>${esc(d.n)}</h2><small>${[...d.g, ...d.t.map(x => (DISH_T[x] || '') + ' ' + x)].map(esc).join(' · ')}${d.m ? ' · ⏱️ ' + esc(d.m) : ''}${d.by ? ' · أضافه ' + esc(d.by) : ''}</small>${/^https?:/.test(d.u) ? `<a class="mlk" href="${esc(d.u)}" target="_blank" rel="noopener">🔗 الرابط</a>` : ''}</div><button class="chip" data-dfav="1" aria-label="المفضلة">${D.fav.has(d.id) ? '⭐' : '☆'}</button><button class="chip" data-dedit="1" aria-label="تعديل الطبق">✏️</button></div><button class="chip${d.ours ? ' on' : ''}" data-ours="${d.ours ? 0 : 1}" style="margin:2px 0 6px">${d.ours ? '🏠 من أطباقنا ✓ (اضغط لإزالته)' : '🏠 أضفه إلى أطباقنا'}</button><div class="note" style="margin:2px 2px 4px">اختر ما تحتاج شراءه. الأساسيات المعتادة وما هو موجود في البيت غير محدّد.</div>
           <div class="ppl"><b>👥 لكم شخص؟</b><button data-pp="-1" aria-label="أنقص">−</button><input id="ad_pp" inputmode="numeric" value="${ppl[d.id] || d.p}" aria-label="عدد الأشخاص"><button data-pp="1" aria-label="زد">＋</button><span class="pq">${[2, 4, 6, 10, 15, 20].map(x => `<button class="chip" data-ps="${x}">${x}</button>`).join('')}</span></div>
           <div id="ad_rv"></div>
           ${d.st.length ? `<div class="stp"><h3>👩‍🍳 الخطوات</h3><ol>${d.st.map(x => `<li>${esc(x)}</li>`).join('')}</ol></div>` : `<button class="chip" data-dedit="1" style="margin-top:12px">✍️ أضف خطوات الطبخ</button>`}`;
@@ -2930,20 +2956,21 @@ async function openAdd(startCat, pre) {
       const tags = `<div class="chips scroll" style="padding:10px 0 2px">${Object.keys(DISH_T).map(x => `<button class="chip${dtag === x ? ' on' : ''}" data-dtag="${x}">${DISH_T[x]} ${x}</button>`).join('')}</div>`;
       const grid = l => `<div class="dcs">${l.map(dcard).join('')}</div>`;
       if (q.trim()) {
-        const l = searchDishes(q, 60, true);
-        body.innerHTML = l.length ? grid(l) : `<div class="empty"><div class="big">🍽️</div><b>لا يوجد طبق بهذا الاسم</b><button class="btn pri" data-dnew="1" style="margin-top:10px">➕ أضف «${esc(q.trim())}»</button></div>`;
+        const l = searchDishes(q, 60, true); keepSel(l);
+        body.innerHTML = l.length ? selBar() + grid(l) : `<div class="empty"><div class="big">🍽️</div><b>لا يوجد طبق بهذا الاسم</b><button class="btn pri" data-dnew="1" style="margin-top:10px">➕ أضف «${esc(q.trim())}»</button></div>`;
         return;
       }
       if (dgrp || dtag) {
-        const l = dfilter(), nm = { '': 'كل الأطباق', '*': 'كل الأطباق', '*fav': '⭐ المفضلة', '*mine': '✍️ أطباقنا' }[dgrp] || dgEmoji(dgrp) + ' ' + dgrp;
-        body.innerHTML = `<button class="back" data-back="dgrp">${ic('chev')} التصنيفات</button><h2 style="margin:2px 0 0">${esc(nm)} <small style="color:var(--mute);font-size:14px">${l.length}</small></h2>${tags}${grid(l) }${l.length ? '' : '<p class="note">لا شيء هنا. جرّب تصنيفًا آخر.</p>'}`;
+        const l = dfilter(); keepSel(l); const nm = { '': 'كل الأطباق', '*': 'كل الأطباق', '*fav': '⭐ المفضلة', '*mine': '🏠 أطباقنا' }[dgrp] || dgEmoji(dgrp) + ' ' + dgrp;
+        body.innerHTML = `<button class="back" data-back="dgrp">${ic('chev')} التصنيفات</button><h2 style="margin:2px 0 0">${esc(nm)} <small style="color:var(--mute);font-size:14px">${l.length}</small></h2>${tags}${selBar()}${grid(l)}${l.length ? '' : `<p class="note">${dgrp === '*mine' && !dtag ? 'لا أطباق هنا بعد. افتح أي طبق واضغط «أضفه إلى أطباقنا»، أو حدّد عدة أطباق من أي تصنيف.' : 'لا شيء هنا. جرّب تصنيفًا آخر.'}</p>`}`;
         return;
       }
-      const cnt = f => D.list.filter(f).length, mine = cnt(x => x.mine || x.own), fav = cnt(x => D.fav.has(x.id));
+      dsel = null;
+      const cnt = f => D.list.filter(f).length, mine = cnt(x => x.ours), fav = cnt(x => D.fav.has(x.id));
       const tile = (k, e, l, c, h) => `<button class="t3" style="--h:${h}" data-dgrp="${esc(k)}"><span class="em">${e}</span>${esc(l)}<small style="color:var(--mute)">${c}</small></button>`;
-      body.innerHTML = `<div class="dtop"><button class="btn pri" data-dpick="1">🎲 اقترح لي</button><button class="btn" data-dnew="1">➕ طبق جديد</button></div>
+      body.innerHTML = `<div class="dtop"><button class="btn pri" data-dpick="1">💡 اقترح لي</button><button class="btn" data-dnew="1">➕ طبق جديد</button></div>
         ${picks.length ? grid(picks.map(dishById).filter(Boolean)) : ''}${tags}
-        <div class="tiles3">${fav ? tile('*fav', '⭐', 'المفضلة', fav, 48) : ''}${mine ? tile('*mine', '✍️', 'أطباقنا', mine, 280) : ''}${dishGroups().map(g => [g, cnt(x => x.g.includes(g))]).filter(x => x[1]).map(([g, c]) => tile(g, dgEmoji(g), g, c, (DISH_G[g] || [0, hue(g)])[1])).join('')}${tile('*', '🍽️', 'كل الأطباق', D.list.length, 170)}</div>
+        <div class="tiles3">${fav ? tile('*fav', '⭐', 'المفضلة', fav, 48) : ''}${tile('*mine', '🏠', 'أطباقنا', mine, 280)}${dishGroups().map(g => [g, cnt(x => x.g.includes(g))]).filter(x => x[1]).map(([g, c]) => tile(g, dgEmoji(g), g, c, (DISH_G[g] || [0, hue(g)])[1])).join('')}${tile('*', '🍽️', 'كل الأطباق', D.list.length, 170)}</div>
         ${D.hidden.length ? `<div class="lbl">أطباق أخفيتها (اضغط لإرجاعها)</div><div class="pchips">${D.hidden.map(h => `<button class="chip" data-dshow="${esc(h.id)}">${h.e} ${esc(h.n)}</button>`).join('')}</div>` : ''}`;
     };
     const draw = () => {
@@ -2993,6 +3020,11 @@ async function openAdd(startCat, pre) {
       if (t.dataset.dnew) { const id = await editDish(null, { n: q.trim(), g: dgrp && dgrp[0] !== '*' ? [dgrp] : [] }); if (id) { dish = id; q = ''; inp.value = ''; } redraw(); return; }
       if (t.dataset.dedit) { const id = await editDish(dishById(dish)); if (id) dish = id; redraw(); return; }
       if (t.dataset.pp || t.dataset.ps) { if (setPpl) setPpl(t.dataset.ps ? +t.dataset.ps : (ppl[dish] || 4) + +t.dataset.pp); snd('tick'); return; }
+      if (t.dataset.selon) { dsel = t.dataset.selon === '1' ? new Set() : null; redraw(); return; }
+      if (t.dataset.pick) { const id = t.dataset.pick; dsel.has(id) ? dsel.delete(id) : dsel.add(id); snd('tick'); const y = sh.scrollTop; redraw(); sh.scrollTop = y; return; }
+      if (t.dataset.selall) { dsel = dsel.size === shown.length ? new Set() : new Set(shown.map(d => d.id)); const y = sh.scrollTop; redraw(); sh.scrollTop = y; return; }
+      if (t.dataset.mv) { const on = t.dataset.mv === '1', n = setOurs([...dsel], on); dsel = null; snd('add'); toast(n ? `نُقل ${n} إلى ${on ? 'أطباقنا' : 'الأطباق العامة'}` : 'لا تغيير'); redraw(); return; }
+      if (t.dataset.ours) { const on = t.dataset.ours === '1'; setOurs([dish], on); snd('tick'); toast(on ? '🏠 أُضيف إلى أطباقنا' : 'صار في الأطباق العامة'); redraw(); return; }
       if (t.dataset.dfav) { toast(toggleFav(dish) ? '⭐ أُضيف إلى المفضلة' : 'أُزيل من المفضلة'); redraw(); return; }
       if (t.dataset.dshow) { const r = S.dishes.find(x => x.id === 'o:' + t.dataset.dshow); if (r) { r.deleted = true; touch(r); commit(); toast('أُرجع الطبق'); } redraw(); return; }
       if (t.dataset.back === 'dgrp') { dgrp = ''; dtag = ''; redraw(); return; }
@@ -3299,7 +3331,7 @@ async function openSettings() {
         <li>على جوال زوجتك: انسخ «رابط إعداد لجهاز آخر» بعد إنشاء القناة (يحملها معه)، أو ألصق اسم القناة في خانتها هنا.</li></ol></details>
       <label>اسم القناة</label><input class="ltr" id="s_nt" value="${esc(C.ntfy || '')}" placeholder="مثل: maqadi-x7k2…" autocapitalize="off" autocomplete="off">
       <label class="chkl"><input type="checkbox" id="s_non" ${C.ntfyOn === false ? '' : 'checked'}> أرسل تنبيهًا عند إضافة أصناف أو إنهاء الطلبية</label>
-      <div class="row" style="margin-top:8px"><button class="btn small" id="s_ngen">🎲 إنشاء قناة سرية</button><button class="btn small" id="s_ntest">🔔 تنبيه تجريبي</button></div>
+      <div class="row" style="margin-top:8px"><button class="btn small" id="s_ngen">🔑 إنشاء قناة سرية</button><button class="btn small" id="s_ntest">🔔 تنبيه تجريبي</button></div>
       <div class="lbl" style="margin-top:18px">المزامنة مع جيت هاب</div>
       <p>اربط التطبيق بمستودع على جيت هاب لتتشارك القائمة مع من تريد. دون ربط تبقى القائمة محفوظة على هذا الجهاز.</p>
       <details class="howto"><summary>كيف أجهّز الرمز (Token)؟</summary><ol>
