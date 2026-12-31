@@ -220,13 +220,23 @@
 .ab-btn.pressed { transform: translateY(5px); box-shadow: 0 1px 0 #B9CDE8; } .ab-btn:disabled { opacity: .35; }
 .ab-btn.again { background: #19B394; box-shadow: 0 6px 0 #0E7A66, 0 10px 16px rgba(31, 42, 90, .16); }
 .ab-btn.ok { background: none; box-shadow: none; padding: 0; } .ab-btn.house { padding: 6px; }
-.ab-bar { flex: none; width: 100%; max-width: 760px; display: flex; align-items: center; justify-content: space-between; gap: 6px; min-height: var(--tap); padding-bottom: 6px; }
+.ab-bar { flex: none; flex-wrap: wrap; width: 100%; max-width: 760px; display: flex; align-items: center; justify-content: space-between; gap: 6px; min-height: var(--tap); padding-bottom: 6px; }
 /* اختيار المرحلة */
 .ab-cards { flex: 1 1 0; min-height: 0; width: 100%; max-width: 760px; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 14px; }
 .ab-btn.card { width: auto; height: auto; min-height: 0; border-radius: 30px; padding: 10px 10px 14px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; }
 .ab-btn.card svg { flex: 1 1 0; min-height: 0; max-height: 240px; } .ab-btn.card span { flex: none; font-size: clamp(18px, 3.4vmin, 28px); font-weight: 800; color: #2B2F6B; }
 .ab-btn.m-trace { background: #EDF4FF; } .ab-btn.m-solo { background: #F3ECFF; } .ab-btn.m-count { background: #FFEFF4; } .ab-btn.m-big { background: #FFF6E3; }
 .ab-hello { height: calc(var(--tap) * 1.15); } .ab-hello svg { height: 100%; width: auto; overflow: visible; }
+.ab-btn.card small { flex: none; font-size: clamp(14px, 2.3vmin, 20px); font-weight: 700; color: #5A6296; line-height: 1.35; }
+.ab-btn.menu { width: auto; display: flex; align-items: center; gap: 8px; padding: 12px 14px; } .ab-btn.menu svg { width: 34px; height: 34px; flex: none; } .ab-btn.menu span { font-size: 19px; font-weight: 800; color: #2B2F6B; }
+/* لوحة المطلوب: الرقم واسمه */
+.ab-top { flex: none; width: 100%; max-width: 760px; display: flex; align-items: stretch; justify-content: center; gap: 10px; }
+.ab-goal { position: relative; flex: none; display: flex; align-items: center; justify-content: center; gap: 12px; min-height: var(--tap); padding: 4px 18px; border-radius: 26px; background: #fff; box-shadow: 0 5px 0 #CFE0F2; font-weight: 800; color: #2B2F6B; }
+.ab-goal small { font-size: clamp(18px, 3vmin, 26px); font-weight: 700; color: #5A6296; } .ab-num { font-size: clamp(54px, 10vmin, 88px); line-height: 1; color: #2B2F6B; display: flex; direction: ltr; justify-content: center; min-width: .68em; height: 1em; } .ab-num svg { height: 100%; width: auto; display: block; } .ab-name { font-size: clamp(26px, 4.6vmin, 42px); }
+.ab-ear-ic { width: clamp(30px, 5vmin, 44px); display: grid; } .ab-ear-ic svg { width: 100%; height: auto; } .ab-goal.ask .ab-name { display: none; }
+.ab-top.has-p .ab-goal { flex-direction: column; gap: 0; padding: 6px 12px; min-width: 104px; } .ab-top.has-p .ab-num { font-size: clamp(46px, 8vmin, 76px); } .ab-top.has-p .ab-name { font-size: clamp(20px, 3.2vmin, 28px); } .ab-top.has-p small { display: none; } .ab-top.has-p .ab-ear-ic { width: 26px; }
+.ab-top .ab-prompt { flex: 1 1 0; width: auto; min-width: 0; }
+.ab-prompt.fruit i { position: relative; } .ab-prompt.fruit i[data-n]::after { content: attr(data-n); position: absolute; inset-inline-end: -4px; top: -6px; width: 26px; height: 26px; border-radius: 50%; background: #FFD34E; color: #2B2F6B; display: grid; place-items: center; font: 800 18px/1 inherit; font-family: inherit; }
 /* لوحة الكتابة */
 .ab-boards { flex: 1 1 0; min-height: 0; width: 100%; display: flex; direction: ltr; justify-content: center; gap: 10px; container-type: size; }
 .ab-cell { height: min(100cqh, 100cqw * 150 / 128); aspect-ratio: 128 / 150; align-self: center; border-radius: 32px; background: #fff; box-shadow: 0 8px 0 #CFE0F2, 0 14px 22px rgba(31, 42, 90, .12); transition: box-shadow .25s; }
@@ -275,7 +285,7 @@
   .ab-won { bottom: 6px; } .ab-stage { padding-top: 10px; } .ab-root { flex-direction: row; padding: 0 calc(var(--tap) + 8px); padding-top: 0; }
   .ab-root.is-pick { padding-top: calc(var(--tap) - 8px); } .ab-cards { grid-template-columns: repeat(4, 1fr); grid-template-rows: 1fr; max-width: none; height: 100%; }
   .ab-bar { width: auto; height: 100%; flex-direction: column; justify-content: flex-end; padding: 0; } .is-pick .ab-bar { justify-content: center; } .ab-hello { display: none; }
-  .ab-prompt { width: 27%; max-height: 100%; } .ab-boards, .ab-lotwrap { height: 100%; } .ab-stage .ab-root:not(.is-pick) { height: calc(100% - 46px); flex: none; margin-top: 46px; }
+  .ab-top, .ab-top.has-p { width: 27%; flex-direction: column; align-items: stretch; justify-content: center; } .ab-top .ab-goal, .ab-top.has-p .ab-goal { flex-direction: row; flex-wrap: wrap; gap: 2px 10px; padding: 6px 10px; min-width: 0; } .ab-goal small { display: none; } .ab-top .ab-prompt { flex: none; width: 100%; max-height: 62%; } .ab-top .ab-prompt.fruit i { width: 42px; height: 42px; } .ab-btn.menu span { display: none; } .ab-btn.menu { width: var(--tap); justify-content: center; } .ab-btn.card small { font-size: 13px; } .ab-boards, .ab-lotwrap { height: 100%; } .ab-stage .ab-root:not(.is-pick) { height: calc(100% - 46px); flex: none; margin-top: 46px; }
   .ab-tired { top: 38%; right: auto; left: 5%; width: 32%; } .has-again .end-plant { left: 60%; bottom: calc(var(--tap) * 1.5 + 20px); }
   .ab-tray { width: calc(var(--tap) + 16px); height: 100%; flex-direction: column; } .ab-chip:first-child { margin: auto 0 0; } .ab-chip:last-child { margin: 0 0 auto; }
 }

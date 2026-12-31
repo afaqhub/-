@@ -171,7 +171,8 @@ async function seeDemoThrough(page) {
     let bad = [];
     files.forEach((f) => {
       const s = fs.readFileSync(f, 'utf8');
-      if (/speechSynthesis|SpeechSynthesis|new Audio\(|<audio|XMLHttpRequest|serviceWorker.*postMessage/.test(s)) bad.push(f + ' (api ممنوع)');
+      // النطق مسموح في ملف واحد فقط (js/core/say.js) بطلب ولي الأمر، ولأسماء الأرقام
+      if ((!/core.say\.js$/.test(f) && /speechSynthesis|SpeechSynthesis/.test(s)) || /new Audio\(|<audio|XMLHttpRequest|serviceWorker.*postMessage/.test(s)) bad.push(f + ' (api ممنوع)');
       if (!/(sw|stats|app)\.js$/.test(f) && /\bfetch\(/.test(s)) bad.push(f + ' (fetch)');
       const urls = (s.match(/https?:\/\/[^\s"'`)]+/g) || []).filter((u) => !/w3\.org|bustan-676eb-default-rtdb\.firebaseio\.com/.test(u));
       if (urls.length) bad.push(f + ' (روابط: ' + urls.join(',') + ')');
@@ -863,6 +864,22 @@ async function seeDemoThrough(page) {
     }
   }
 
+  /* ───── سلة الفواكه: كل الثمار ظاهرة مهما كانت الجولة السابقة (عيب ٧٫٢١: عمود ضيق يخرج عن الشاشة) ───── */
+  section('سلة الفواكه: الثمار كلها ظاهرة بعد أي جولة');
+  await Promise.all(Object.keys(VIEWPORTS).map(async (vn) => {
+    const page = await newPage(browser, VIEWPORTS[vn], base, { init: () => localStorage.setItem('bustan.progress', JSON.stringify({ schemaVersion: 3, welcomed: true, games: {}, settings: { soundOn: true }, demoSeen: { fruits: 1 } })) });
+    await open(page, base, '?ts=8');
+    await page.evaluate(() => { Bustan.__force = { fruits: [{ mode: 'count', n: 1 }, { mode: 'give', n: 7 }, { mode: 'count', n: 2 }, { mode: 'give', n: 20 }, { mode: 'count', n: 18 }] }; Bustan.session.start('fruits', { x: 200, y: 200 }); });
+    const bad = [];
+    for (let i = 0; i < 5; i++) {
+      await page.waitForFunction((i) => document.querySelectorAll('.bulb.lit').length === i && document.querySelector('.fr-grid .fr-fruit:not(.taken):not(.counted)') && (document.querySelector('.fr-card').textContent || document.querySelector('.g-choice')), i, { timeout: 15000 }); await page.waitForTimeout(400);
+      const m = await page.evaluate(() => { const n = Bustan.__force.fruits[document.querySelectorAll('.bulb.lit').length].n, f = [...document.querySelectorAll('.fr-grid .fr-fruit')], t = document.querySelector('.fr-tree').getBoundingClientRect(); const vis = f.filter((e) => { const r = e.getBoundingClientRect(), o = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); return r.top >= t.top - 2 && r.bottom <= t.bottom + 2 && r.left >= 0 && r.right <= innerWidth && r.width >= 36 && o && (o === e || e.contains(o)); }).length; return { n, all: f.length, vis }; });
+      if (m.vis < m.n || m.vis !== m.all) bad.push(JSON.stringify(m));
+      for (let k = 0; k < 200 && await page.evaluate((i) => document.querySelectorAll('.bulb.lit').length === i, i); k++) { await page.evaluate(() => Bustan.games.fruits._solveStep()); await page.waitForTimeout(40); }
+    }
+    ok(!bad.length, 'سلة الفواكه / ' + vn + ': كل الثمار ظاهرة وفي متناول اللمس ' + bad.join(' ')); await page.close();
+  }));
+
   /* ───── أرنوب والأرقام: منطق التتبّع والشاشات (السحب الكامل في tests/arnoob.js) ───── */
   section('أرنوب والأرقام: اتجاه الكتابة والشاشات');
   {
@@ -890,6 +907,17 @@ async function seeDemoThrough(page) {
       await page.evaluate(() => Bustan.games.arnoob._solveStep()); await page.waitForSelector('.is-write'); await page.waitForTimeout(500); await checkScreen(page, vp, 'أرنوب / ' + m);
       await page.evaluate(() => document.querySelector('.home-btn').click()); await page.waitForSelector('.tab-btn'); await page.waitForTimeout(400);
     }
+    // النطق: صوت عربي مقلَّد يسجّل ما قيل، ثم مع إغلاق الصوت لا يُقال شيء
+    const spoken = await page.evaluate(async () => {
+      const said = [], fake = { getVoices: () => [{ lang: 'en-US', name: 'E', localService: true }, { lang: 'ar-SA', name: 'A', localService: true }], speak: (u) => { said.push([u.voice && u.voice.lang, u.text]); setTimeout(() => u.onend && u.onend(), 20); }, cancel() { } };
+      const real = { speak: speechSynthesis.speak, get: speechSynthesis.getVoices }; speechSynthesis.speak = fake.speak; speechSynthesis.getVoices = fake.getVoices;
+      const U = window.SpeechSynthesisUtterance; window.SpeechSynthesisUtterance = function (t) { this.text = t; };
+      const G = Bustan.games.arnoob; await Bustan.say(G._voiced(5)); await Bustan.say(G._voiced(25)); await Bustan.say(G._voiced(11));
+      const s = Bustan.storage.data().settings; s.soundOn = false; await Bustan.say('صامت'); s.soundOn = true;
+      speechSynthesis.getVoices = () => [{ lang: 'en-US', name: 'E' }]; await Bustan.say('أعجمي');
+      window.SpeechSynthesisUtterance = U; speechSynthesis.speak = real.speak; speechSynthesis.getVoices = real.get; return said.map((x) => x.join(':')).join('|').replace(/[\u064B-\u0652]/g, '');
+    });
+    ok(spoken === 'ar-SA:خمسة|ar-SA:خمسة وعشرون|ar-SA:أحد عشر', 'نطق الأرقام بصوت عربي فقط، والصامت صامت: ' + spoken);
     ok(page.__log.errors.length === 0, 'لا أخطاء console في أرنوب' + (page.__log.errors[0] || '')); await page.close();
   }
 

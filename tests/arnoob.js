@@ -29,9 +29,14 @@ let pass = 0, fail = 0; const ok = (c, m) => { c ? pass++ : fail++; if (!c) cons
       await page.waitForSelector('.is-pick .card'); const go = page.locator('.guide-go');
       await page.waitForTimeout(250); if (await go.count()) await go.click(); if (!li) { await page.waitForTimeout(300); await shot('0pick'); }
       await page.click('.card.m-' + mode);
+      if (!li) { // الرجوع إلى قائمة المراحل ثم الدخول ثانية
+        await page.click('.ab-btn.menu'); await page.waitForFunction(() => !document.querySelector('.is-write')); await page.waitForSelector('.is-pick .card'); await page.waitForTimeout(500); ok(await page.locator('.bulb.lit').count() === 0, vn + ' ' + mode + ': زر المراحل يعيد إلى القائمة'); await page.click('.card.m-' + mode);
+      }
       for (const [k, num] of list.entries()) {
+
         const tag = `${vn} ${mode} ${num}`;
         await page.waitForFunction((k) => document.querySelectorAll('.bulb.lit').length === k && document.querySelector('.is-write:not(.yay)') && Bustan.games.arnoob._writers()?.some((w) => !w.done), k);
+        await page.waitForFunction((n) => document.querySelector('.ab-num')?.dataset.n === n && document.querySelectorAll('.ab-num svg').length === n.length, String(num), { timeout: 9000 }).catch(() => ok(false, tag + ': الرقم المطلوب ظاهر أعلى اللوحة'));
         await page.waitForTimeout(150); if (li + k < 3 || mode === 'trace') await shot(`${mode}-${num}-a`);
         const order = mode === 'big' ? (k % 2 ? [1, 0] : [0, 1]) : [0]; // العشرات أولاً مرة والآحاد مرة
         for (const i of order) {

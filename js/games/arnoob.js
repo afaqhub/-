@@ -148,6 +148,7 @@
   function pathD(pts) { return 'M' + pts.map(function (p) { return p[0].toFixed(1) + ' ' + p[1].toFixed(1); }).join('L'); }
   function glyph(d, col, w, dash) { var p = sample(DIGITS[d]); return p.length < 2 ? '<circle cx="50" cy="70" r="' + w * .6 + '" fill="' + col + '"/>' : '<path d="' + pathD(p) + '" stroke="' + col + '" stroke-width="' + w + '" fill="none" stroke-linecap="round" stroke-linejoin="round"' + (dash ? ' stroke-dasharray="' + dash + '"' : '') + '/>'; }
   var IC = {
+    menu: function () { return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48"><rect x="5" y="5" width="17" height="17" rx="5" fill="#8E5CF0"/><rect x="26" y="5" width="17" height="17" rx="5" fill="#3D8BFD"/><rect x="5" y="26" width="17" height="17" rx="5" fill="#F5812A"/><rect x="26" y="26" width="17" height="17" rx="5" fill="#F2658E"/></svg>'; },
     trace: function () { return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="-20 -10 150 150" fill="none">' + glyph(2, '#CFE0FF', 24) + glyph(2, '#3D8BFD', 7, '1 13') + '<circle cx="76" cy="22" r="10" fill="#2DBE7E"/><g transform="translate(94 122) scale(.72)">' + rabbit() + '</g></svg>'; },
     solo: function () { return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="-20 -10 150 150" fill="none"><circle cx="70" cy="21" r="11" fill="#2DBE7E"/><path d="M58 24L48 27Q35 34 35 42T62 62" stroke="#8E5CF0" stroke-width="14" stroke-linecap="round"/><g transform="translate(66 68) rotate(28)"><path d="M0 0L12 14V62H-12V14Z" fill="#FFD34E" stroke="#C99700" stroke-width="3" stroke-linejoin="round"/><path d="M0 0L6 7H-6Z" fill="#4A3B52"/><rect x="-12" y="54" width="24" height="12" rx="4" fill="#F2658E"/></g></svg>'; },
     count: function () { return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 150 150" fill="none"><g transform="translate(2 34)"><svg width="56" height="56" viewBox="0 0 100 100">' + art('apple') + '</svg></g><g transform="translate(34 70)"><svg width="56" height="56" viewBox="0 0 100 100">' + art('apple') + '</svg></g><g transform="translate(84 14) scale(.6)">' + glyph(2, '#F2658E', 17) + '</g></svg>'; },
@@ -187,6 +188,14 @@
     if (t === 1) return [u === 1 ? 'أحد' : u === 2 ? 'اثنا' : ONES[u], 'عشر'];
     return [ONES[u], 'و' + TENS[t]];
   }
+
+  /* الأسماء مشكولة لينطقها صوت الجهاز صحيحة */
+  var V1 = ['صِفْر', 'وَاحِد', 'اِثْنَان', 'ثَلَاثَة', 'أَرْبَعَة', 'خَمْسَة', 'سِتَّة', 'سَبْعَة', 'ثَمَانِيَة', 'تِسْعَة'],
+    VU = ['', 'وَاحِدٌ', 'اِثْنَانِ', 'ثَلَاثَةٌ', 'أَرْبَعَةٌ', 'خَمْسَةٌ', 'سِتَّةٌ', 'سَبْعَةٌ', 'ثَمَانِيَةٌ', 'تِسْعَةٌ'],
+    VT = ['', 'عَشَرَة', 'عِشْرُون', 'ثَلَاثُون', 'أَرْبَعُون', 'خَمْسُون', 'سِتُّون', 'سَبْعُون', 'ثَمَانُون', 'تِسْعُون'],
+    VX = ['', 'أَحَدَ', 'اِثْنَا', 'ثَلَاثَةَ', 'أَرْبَعَةَ', 'خَمْسَةَ', 'سِتَّةَ', 'سَبْعَةَ', 'ثَمَانِيَةَ', 'تِسْعَةَ'];
+  function voiced(n) { var u = n % 10, t = Math.floor(n / 10); return !t ? V1[u] : !u ? VT[t] : t === 1 ? VX[u] + ' عَشَرَ' : VU[u] + ' وَ' + VT[t]; }
+  function say(t) { return B.say ? B.say(t) : Promise.resolve(false); }
 
   function snd(n) { if (B.audio) B.audio.play(n); }
 
@@ -323,14 +332,15 @@
   function soundBtn() {
     var s = B.storage.data().settings, b = btn('snd', IC.snd(s.soundOn), B.S.parent.sound, function () { s.soundOn = !s.soundOn; B.storage.save(); b.innerHTML = IC.snd(s.soundOn); if (s.soundOn) { B.audio.unlock(); snd('pop'); } }); return b;
   }
+  function menuBtn(fn) { var b = btn('menu', IC.menu(), B.S.arnoob.menu, fn, B.S.arnoob.menu); return b; }
   function clear() { st.root.innerHTML = ''; st.root.className = 'ab-root'; st.solve = null; }
 
   /* ───── اختيار المرحلة ───── */
   function picker(ctx) {
     clear(); st.root.classList.add('is-pick'); var T = B.S.arnoob;
     return new Promise(function (res) {
-      function go(m) { if (st.solve) { st.solve = null; res(m); } }
-      var cards = h('div', { class: 'ab-cards' }, MODES.map(function (m) { return btn('card m-' + m, IC[m](), T.modes[m], function () { go(m); }, T.modes[m]); }));
+      function go(m) { if (st.solve) { st.solve = null; if (T.say[m]) st.intro = say(T.say[m]); res(m); } }
+      var cards = h('div', { class: 'ab-cards' }, MODES.map(function (m) { var c = btn('card m-' + m, IC[m](), T.modes[m], function () { go(m); }, T.modes[m]); c.appendChild(h('small', { text: T.subs[m] })); return c; }));
       var bar = h('div', { class: 'ab-bar' }, soundBtn(), h('div', { class: 'ab-hello', html: rabbitSvg() }), btn('house', IC.house(), T.house, function () { go('house'); }));
       st.root.appendChild(cards); st.root.appendChild(bar);
       UI.anim(cards, [{ opacity: 0, transform: 'scale(.9)' }, { opacity: 1, transform: 'none' }], { dur: 350, easing: UI.SPRING, fill: 'none' });
@@ -350,10 +360,26 @@
         var c = h('div', { class: 'ab-cell' + (key ? ' ' + key : '') }, w.el); cells[key || 'u'] = c; ws.push(w); boards.appendChild(c);
       }
       if (mode === 'big') { add(Math.floor(n / 10), 't'); add(n % 10, 'u'); } else add(n);
-      if (mode === 'count') prompt = fruitPanel(); if (mode === 'big') prompt = bundlePanel();
-      if (prompt) st.root.appendChild(prompt);
+      var T = B.S.arnoob, target = h('b', { class: 'ab-num' }), name = h('span', { class: 'ab-name', text: ONES[n] || 'صفر' });
+      prompt = mode === 'count' ? fruitPanel() : mode === 'big' ? bundlePanel() : null;
+      /* لوحة المطلوب: «نكتب ٥ خمسة»، وبلمسها يُنطق الرقم */
+      var goal = h('button', { class: 'ab-goal', type: 'button', 'aria-label': T.hear }, h('small', { text: T.write }), target, mode === 'big' ? null : name, h('i', { class: 'ab-ear-ic', html: IC.snd(true) }));
+      UI.bindPress(goal, function () { touch(); tell(); });
+      var top = h('div', { class: 'ab-top' + (prompt ? ' has-p' : '') }, goal, prompt); st.root.appendChild(top);
+      function known(on) { goal.classList.toggle('ask', !on); target.setAttribute('data-n', on ? n : ''); target.innerHTML = on ? drawn : '؟'; }
+      // الرقم مرسوم بشكل الخط الذي يُكتب نفسه، لا بخط المنصة
+      var drawn = String(n).split('').map(function (d, i, a) { return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="8 8 84 124" fill="none">' + glyph(+d, a.length === 1 ? INK[+d] : i ? '#F5812A' : '#3D8BFD', 17) + '</svg>'; }).join('');
+      known(mode !== 'count');
+      function pulse() { UI.anim(target, [{ transform: 'scale(1)' }, { transform: 'scale(1.35)' }, { transform: 'scale(1)' }], { dur: 600, easing: UI.SPRING, fill: 'none' }); }
+      function tell(bare) { known(true); pulse(); return say((bare ? '' : T.say.write + ' ') + voiced(n)); }
+      /* يدٌ تُري الحركة: من النقطة الخضراء على طول الخط */
+      async function show(w) {
+        var hd = null, r = ctx.stage.getBoundingClientRect();
+        await w.demo(function (p) { if (!hd) { hd = kit.hand(ctx.stage, 0, 0); hd.w = hd.el.offsetWidth; } hd.el.style.left = p.x - r.left - hd.w / 2 + 'px'; hd.el.style.top = p.y - r.top + 'px'; });
+        if (hd) hd.el.remove();
+      }
       st.root.appendChild(boards);
-      var bar = h('div', { class: 'ab-bar' }, soundBtn(), btn('again', IC.again(), B.S.buttons.replay, function () { touch(); if (mode === 'count' || mode === 'big') recount(); else ws[0].demo(); }));
+      var bar = h('div', { class: 'ab-bar' }, soundBtn(), demo ? null : menuBtn(function () { if (over) return; over = true; counting++; st.solve = null; res({ menu: true }); }), btn('again', IC.again(), B.S.buttons.replay, function () { touch(); if (over) return; if (prompt) recount(); else { tell(); show(ws[0]); } }));
       st.root.appendChild(bar); ctx.stage.classList.toggle('ab-two', mode === 'big');
 
       function fruitPanel() {
@@ -378,9 +404,14 @@
         Object.keys(cells).forEach(function (k) { cells[k].classList.remove('lit'); if (wordEls[k]) wordEls[k].classList.remove('lit'); });
         for (var a = 0; a < ks.length; a++) {
           var k = ks[a], g = groups[k]; if (mode === 'big') { cells[k].classList.add('lit'); if (wordEls[k]) wordEls[k].classList.add('lit'); }
-          for (var i = 0; i < g.length; i++) { if (my !== counting || over) return; bounce(g[i]); await ctx.sleep(mode === 'big' ? 260 : 420); }
-          await ctx.sleep(450); if (my !== counting) return; cells[k].classList.remove('lit'); if (wordEls[k]) wordEls[k].classList.remove('lit');
+          if (mode === 'count') { known(false); g.forEach(function (x) { x.removeAttribute('data-n'); }); }
+          for (var i = 0; i < g.length; i++) {
+            if (my !== counting || over) return; bounce(g[i]);
+            if (mode === 'count') { g[i].setAttribute('data-n', UI.num(i + 1)); await Promise.all([ctx.sleep(520), say(voiced(i + 1))]); } else await ctx.sleep(260);
+          }
+          await ctx.sleep(450); if (my !== counting || over) return; cells[k].classList.remove('lit'); if (wordEls[k]) wordEls[k].classList.remove('lit');
         }
+        if (!ctx.paused) await tell();
       }
 
       function one() { if (over || ws.some(function (w) { return !w.done; })) return; over = true; counting++; complete(); }
@@ -391,14 +422,14 @@
           if (mode === 'big') { var b = D.big[n] || (D.big[n] = { n: 0, slip: 0 }); b.n++; b.slip += slips; }
           var won = [0, 1, 2].map(function (i) { return { t: i === 0 ? 0 : kit.rand(3), c: kit.rand(6), k: 0 }; }); D.bank = D.bank.concat(won).slice(-60); save();
         }
-        st.solve = null; st.root.classList.add('yay'); snd('cheer');
+        st.solve = null; st.root.classList.add('yay'); snd('cheer'); var said = tell(true);
         var c = kit.center(boards, ctx.stage); UI.burst(ctx.stage, c.x, c.y, { n: 20, spread: 150, dur: 1300 });
         if (won) {
           var row = h('div', { class: 'ab-won' }, won.map(function (p) { return h('i', { html: tileSvg(p) }); })); st.root.appendChild(row);
           Array.prototype.forEach.call(row.children, function (t, i) { UI.anim(t, [{ opacity: 0, transform: 'translateY(60px) scale(.2) rotate(-40deg)' }, { opacity: 1, transform: 'none' }], { dur: 480, delay: 500 + i * 220, easing: UI.SPRING, fill: 'backwards' }); });
           for (var i = 0; i < 3; i++) { await ctx.sleep(i ? 220 : 750); snd('snap'); }
         }
-        await ctx.sleep(1500); res({ errors: demo ? 0 : Math.min(slips, 5) });
+        await Promise.all([ctx.sleep(1500), said]); res({ errors: demo ? 0 : Math.min(slips, 5) });
       }
       st.solve = function () { ws.forEach(function (w) { if (!w.done) w.finish(); }); };
       st.ws = ws;
@@ -407,16 +438,16 @@
         UI.anim(boards, [{ opacity: 0, transform: 'scale(.92)' }, { opacity: 1, transform: 'none' }], { dur: 350, easing: UI.SPRING, fill: 'none' });
         await ctx.sleep(450);
         if (demo) {
-          var hd = null; await ws[0].demo(function (p) { var r = ctx.stage.getBoundingClientRect(); if (!hd) { hd = kit.hand(ctx.stage, 0, 0); hd.w = hd.el.offsetWidth; } hd.el.style.left = p.x - r.left - hd.w / 2 + 'px'; hd.el.style.top = p.y - r.top + 'px'; });
-          if (hd) hd.el.remove(); if (!over) ws[0].finish(); return;
+          tell(); await show(ws[0]); if (!over) ws[0].finish(); return;
         }
-        if (mode === 'trace') await ws[0].demo(); else if (prompt) await recount();
+        if (st.intro) { var it = st.intro; st.intro = null; await it; if (!ctx.alive || over) return; }
+        if (prompt) await recount(); else { await tell(); if (!ctx.alive || over) return; if (mode === 'trace' && !ws[0].busy() && !ws[0]._tr.prog()) await show(ws[0]); }
         while (!over) {
           await ctx.sleep(1000); if (ctx.paused || over || ws.some(function (w) { return w.busy(); })) continue; idle++;
           var w = ws.filter(function (x) { return !x.done; })[0]; if (!w) break;
-          if (idle === 6) w.hint();                       // يلتفت أرنوب ويلوّح، وتنبض النقطة الخضراء
+          if (idle === 6) { w.hint(); if (!prompt) tell(); }                       // يلتفت أرنوب ويلوّح، وتنبض النقطة الخضراء
           if (idle === 13) { if (prompt) recount(); else w.hint(); }
-          if (idle >= 20) { idle = 0; w.reveal(); w.demo(); }
+          if (idle >= 20) { idle = 0; w.reveal(); show(w); }
         }
       })();
     });
@@ -432,7 +463,7 @@
       var ok = btn('ok', B.art.check(), T.done, function () { if (!st.solve) return; st.solve = null; drop(null); res(); });
       var prev = btn('nav', IC.arrow(false), T.prev, function () { D.cur--; snd('page'); draw(); save(); }), next = btn('nav', IC.arrow(true), T.next, function () { D.cur++; snd('page'); draw(); save(); });
       var fresh = btn('new', IC.lot(), T.fresh, function () { keep(); D.houses.push([]); D.cur = D.houses.length - 1; snd('open'); draw(); save(); });
-      st.root.appendChild(wrap); st.root.appendChild(tray); st.root.appendChild(h('div', { class: 'ab-bar' }, undo, prev, fresh, next, ok));
+      st.root.appendChild(wrap); st.root.appendChild(tray); st.root.appendChild(h('div', { class: 'ab-bar' }, menuBtn(function () { if (!st.solve) return; st.solve = null; drop(null); res('menu'); }), undo, prev, fresh, next, visit ? null : ok));
       function house() { return D.houses[D.cur]; }
       function keep() { hist.push(JSON.stringify({ bank: D.bank, houses: D.houses, cur: D.cur })); if (hist.length > 40) hist.shift(); }
       function at(x, y) { return house().filter(function (p) { return p.x === x && p.y === y; })[0]; }
@@ -488,7 +519,7 @@
       st.unbuild = function () { if (drag) drag.g.remove(); st.root.removeEventListener('pointermove', follow); st.root.removeEventListener('pointerup', drop); st.root.removeEventListener('pointercancel', drop); };
       st.solve = function () { st.solve = null; res(); };
       draw();
-    }).then(function () { if (st.unbuild) st.unbuild(); st.unbuild = null; });
+    }).then(function (r) { if (st.unbuild) st.unbuild(); st.unbuild = null; return r; });
   }
 
   B.games.arnoob = {
@@ -499,13 +530,14 @@
       while (!st.mode) { var m = await picker(ctx); if (m === 'house') await build(ctx, true); else { st.mode = m; st.list = (B.__force && B.__force.arnoobList) || plan(m); } }
       return writeRound(ctx, st.mode, st.list[i]);
     },
-    outro: async function (ctx) { await build(ctx); return kit.dusk(ctx); },
+    outro: async function (ctx) { if (await build(ctx) === 'menu') return { menu: true }; return kit.dusk(ctx); },
+    pause: function () { if (B.say) B.say.stop(); },
     endArt: function () {
       var e = kit.endScene('bear'), s = e.querySelector('.end-sleeper > div'); if (s) s.innerHTML = rabbitSvg(true);
       e.appendChild(h('div', { class: 'ab-tired', text: B.S.arnoob.tired })); return e;
     },
-    destroy: function () { if (st && st.unbuild) st.unbuild(); save(); st = null; },
-    _digits: DIGITS, _sample: sample, _tracker: Tracker, _tol: TOL, _words: words, _plan: plan,
+    destroy: function () { if (B.say) B.say.stop(); if (st && st.unbuild) st.unbuild(); save(); st = null; },
+    _digits: DIGITS, _sample: sample, _tracker: Tracker, _tol: TOL, _words: words, _voiced: voiced, _plan: plan,
     _writers: function () { return st && st.ws; },
     _solveStep: function () { var f = st && st.solve; if (!f) return false; f(); return true; }
   };

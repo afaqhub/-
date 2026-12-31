@@ -108,7 +108,7 @@
     if (!game || !it || active) return;
     var color = it.zone === 'solo' ? '#19B394' : '#F2658E';
     if (B.audio) B.audio.play('whoosh');
-    B.stats.play(id);
+    if (!origin.back) B.stats.play(id);
     var cur = UI.curtain(color, origin.x, origin.y);
     cur.cover.then(function () {
       var ctx = build(it, game);
@@ -185,6 +185,7 @@
         ctx.roundIndex = i;
         var level = B.adaptive.level(id);
         var res = await game.playRound(ctx, level, i);
+        if (res && res.menu) { toMenu(ctx, game); return; }
         if (res && res.cancelled) { ctx.pendingDemo = true; continue; } // نكرر الجولة نفسها بعد العرض
         B.adaptive.report(id, (res && res.errors) | 0);
         B.storage.recordRound(id);
@@ -196,12 +197,16 @@
       B.stats.done(id);
       ctx.ending = true;
       await ctx.sleep(500);
-      await game.outro(ctx);
+      var out = await game.outro(ctx);
+      if (out && out.menu) { toMenu(ctx, game); return; }
       showEnd(ctx, game);
     } catch (e) {
       console.error(e);
     }
   }
+
+  /* العودة إلى قائمة المراحل داخل اللعبة: تُفتح اللعبة من أولها */
+  function toMenu(ctx, game) { var r = ctx.stage.getBoundingClientRect(); exit(ctx, game, true); start(ctx.gameId, { x: r.left + r.width / 2, y: r.bottom - 60, back: true }); }
 
   /* بطاقة شرح لوليّ الأمر (ألعاب «معك»): خطوات قصيرة وزر بدء */
   function showGuide(ctx, g) {

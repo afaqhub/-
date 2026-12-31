@@ -23,20 +23,22 @@
     return odd ? { mode: 'count', n: between(8, 20) } : { mode: 'give', n: between(10, 20) };
   }
 
-  /* أبعاد شبكة الشجرة: أكبر حجم يتسع لـ total ثمرة، دون النزول عن حدّ اللمس */
-  function fitGrid(total, W, H, min) {
-    var best = null;
-    for (var c = 1; c <= total; c++) {
-      var r = Math.ceil(total / c), s = Math.min(W / c, H / r);
-      if (!best || s > best.s) best = { c: c, r: r, s: s };
-    }
-    if (best.s < min) { // نقلّل الثمار الزائدة ونحافظ على حجم اللمس
-      var c2 = Math.max(1, Math.floor(W / min)), r2 = Math.max(1, Math.floor(H / min));
-      best = { c: c2, r: r2, s: min, cap: c2 * r2 };
-    }
-    best.s = Math.min(best.s, UI.vp().tablet ? 130 : 104);
-    return best;
+  /* مساحة الثمار: تُقاس من الشجرة نفسها لا من الشبكة، فالشبكة ينكمش عرضها على ثمار الجولة السابقة */
+  function area() { return { W: (st.tree.clientWidth || 300) * 0.86, H: (st.tree.clientHeight || 260) * 0.78 }; }
+  function best(total, W, H) {
+    var b = null;
+    for (var c = 1; c <= total; c++) { var r = Math.ceil(total / c), s = Math.min(W / c, H / r); if (!b || s > b.s) b = { c: c, s: s, n: total }; }
+    return b;
   }
+  /* نزيد ثماراً على المطلوب ما دام حجم اللمس محفوظاً، ولا ننقص عن المطلوب أبداً، والكل داخل الشجرة */
+  function fitGrid(n, want, W, H, min) {
+    var g = best(want, W, H);
+    while (want > n && g.s < min) g = best(--want, W, H);
+    g.s = Math.floor(Math.min(g.s, UI.vp().tablet ? 130 : 104));
+    return g;
+  }
+  /* الظهور من حجم صغير لا من الصفر: سفاري قد لا يعيد رسم رسمة بدأت بحجم صفر فتبقى مخفية */
+  function grow(el, delay) { UI.anim(el, [{ transform: 'scale(.3)' }, { transform: 'scale(1)' }], { dur: 380, delay: delay, easing: UI.SPRING, fill: 'none' }); }
 
   function basketSvg() {
     return art.svg('0 0 120 80',
@@ -95,10 +97,8 @@
     st.count.textContent = ''; st.count.classList.remove('on');
     st.basket.querySelectorAll('.fr-in').forEach(function (x) { x.remove(); });
     showCard(UI.num(n));
-    var vp = UI.vp(), want = Math.min(24, n + 2 + kit.rand(3));
-    var g = fitGrid(want, st.grid.clientWidth || st.tree.clientWidth * 0.86, st.tree.clientHeight * 0.8, vp.tap);
-    var total = Math.max(n, Math.min(want, g.cap || want));
     st.grid.innerHTML = '';
+    var ar = area(), g = fitGrid(n, Math.min(24, n + 2 + kit.rand(3)), ar.W, ar.H, UI.vp().tap), total = g.n;
     st.grid.style.gridTemplateColumns = 'repeat(' + g.c + ',' + g.s + 'px)';
     st.grid.style.gridAutoRows = g.s + 'px';
     var btns = [];
@@ -106,7 +106,7 @@
       var b = h('button', { class: 'fr-fruit', type: 'button', html: B.pics.draw(fruit) });
       (function (bb) { UI.bindPress(bb, function () { pickFruit(bb); }); })(b);
       st.grid.appendChild(b);
-      UI.anim(b, [{ transform: 'scale(0)' }, { transform: 'scale(1)' }], { dur: 380, delay: 150 + i * 40, easing: UI.SPRING, fill: 'backwards' });
+      grow(b, 150 + i * 40);
       btns.push(b);
     }
     function pickFruit(b) {
@@ -158,15 +158,16 @@
     showCard('', true);
     // الفواكه في صفوف من خمس (مثل إطار العشرة) فيسهل العدّ
     st.grid.innerHTML = '';
-    var cols = n > 5 ? 5 : n, rows = Math.ceil(n / 5);
-    var s = Math.min((st.tree.clientWidth * 0.86) / cols, (st.tree.clientHeight * 0.78) / rows, UI.vp().tablet ? 120 : 92);
+    var ar = area(), top = UI.vp().tablet ? 120 : 92, cols = Math.min(n, 5), fit = function (c) { return Math.floor(Math.min(ar.W / c, ar.H / Math.ceil(n / c), top)); };
+    if (n > 5 && fit(Math.min(n, 10)) > fit(5) * 1.02) cols = Math.min(n, 10); // عشرة في الصف (خمستان) إن كانت أوضح
+    var s = fit(cols);
     st.grid.style.gridTemplateColumns = 'repeat(' + cols + ',' + s + 'px)';
     st.grid.style.gridAutoRows = s + 'px';
     var items = [];
     for (var i = 0; i < n; i++) {
       var it = h('span', { class: 'fr-fruit show', html: B.pics.draw(fruit) });
       st.grid.appendChild(it); items.push(it);
-      UI.anim(it, [{ transform: 'scale(0)' }, { transform: 'scale(1)' }], { dur: 380, delay: 120 + i * 45, easing: UI.SPRING, fill: 'backwards' });
+      grow(it, 120 + i * 45);
     }
     await ctx.sleep(500 + n * 45);
     if (!alive()) return;
@@ -209,7 +210,7 @@
     mount: function (ctx) { st = { ctx: ctx }; build(ctx); },
     demo: function (ctx) { return runner.run(function (alive) { return giveRound(ctx, 3, true, alive); }); },
     playRound: function (ctx, level, i) {
-      var c = config(level, i);
+      var c = (B.__force && B.__force.fruits && B.__force.fruits[i]) || config(level, i);
       return runner.run(function (alive, setCur) { return c.mode === 'give' ? giveRound(ctx, c.n, false, alive) : countRound(ctx, c.n, false, alive, setCur); });
     },
     cancelRound: function () {
