@@ -24,6 +24,7 @@
     { id: 'hide', zone: 'solo', rounds: 10, cat: 'watch' },
     { id: 'vanish', zone: 'solo', rounds: 10, cat: 'watch' },
     { id: 'missing', zone: 'solo', rounds: 10, cat: 'watch' },
+    { id: 'arnoob', zone: 'solo', rounds: 3, cat: 'num', nomate: true },
     { id: 'fruits', zone: 'solo', rounds: 10, cat: 'num' },
     { id: 'more', zone: 'solo', rounds: 10, cat: 'num' },
     { id: 'order', zone: 'solo', rounds: 10, cat: 'num' },
@@ -240,7 +241,12 @@
       UI.bindPress(nb, function () { var r = nb.getBoundingClientRect(); exit(ctx, game, true); B.session.start(nx.id, { x: r.left + r.width / 2, y: r.top + r.height / 2 }); });
       actions.appendChild(nb);
     }
-    var end = h('div', { class: 'end-screen' }, h('div', { class: 'end-art' }, art), actions);
+    if (game.again) { // «جولة أخرى» لمن طلبها من الألعاب فقط
+      var ag = h('button', { class: 'end-next end-again', type: 'button', 'data-again': ctx.gameId }, h('span', { class: 'en-ic', html: B.art.replayIcon() }), h('span', { class: 'en-tx' }, h('b', { text: S.buttons.again })));
+      UI.bindPress(ag, function () { var r = ag.getBoundingClientRect(); exit(ctx, game, true); B.session.start(ctx.gameId, { x: r.left + r.width / 2, y: r.top + r.height / 2 }); });
+      actions.insertBefore(ag, btn);
+    }
+    var end = h('div', { class: 'end-screen' + (game.again ? ' has-again' : '') }, h('div', { class: 'end-art' }, art), actions);
     ctx.hud.classList.add('is-hidden');
     var plant = B.garden.plant();
     end.appendChild(h('div', { class: 'end-plant', html: B.pics.draw(plant) }));

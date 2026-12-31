@@ -6,7 +6,7 @@
 
   var KEY = 'bustan.progress';
   var SCHEMA = 3;
-  var GAME_IDS = ['train', 'mirror', 'pattern', 'fruits', 'letters', 'memory', 'shadows', 'more', 'odd', 'tracing', 'feed', 'hide', 'vanish', 'order', 'habitat', 'missing', 'water', 'maze', 'treasure', 'mimic', 'firstsound', 'bridge', 'kitchen', 'pizza', 'cake', 'carwash', 'juice', 'clean', 'dig', 'room', 'dress', 'blocks', 'belt', 'steps', 'words', 'paint', 'bus', 'lab', 'clock'];
+  var GAME_IDS = ['train', 'mirror', 'pattern', 'fruits', 'letters', 'memory', 'shadows', 'more', 'odd', 'tracing', 'feed', 'hide', 'vanish', 'order', 'habitat', 'missing', 'water', 'maze', 'treasure', 'mimic', 'firstsound', 'bridge', 'kitchen', 'pizza', 'cake', 'carwash', 'juice', 'clean', 'dig', 'room', 'dress', 'blocks', 'belt', 'steps', 'words', 'paint', 'bus', 'lab', 'clock', 'arnoob'];
   var MAX_DAYS = 60;
 
   var data = null;
@@ -215,7 +215,11 @@
       save();
     },
 
-    exportJSON: function () { return JSON.stringify(data); },
+    exportJSON: function () {
+      var o = JSON.parse(JSON.stringify(data));
+      if (B.arnoob) o.arnoob = B.arnoob.data();   // «أرنوب والأرقام» له مفتاح مستقل، ويدخل النسخة الاحتياطية
+      return JSON.stringify(o);
+    },
 
     /* استعادة: تُرجع true عند النجاح. لا تمسّ البيانات الحالية إن فشلت. */
     importJSON: function (text) {
@@ -223,8 +227,10 @@
         var parsed = JSON.parse(text);
         if (!isObj(parsed) || !isObj(parsed.games)) return false;
         if (typeof parsed.schemaVersion === 'number' && parsed.schemaVersion > SCHEMA) return false;
+        var extra = parsed.arnoob; delete parsed.arnoob;
         data = migrate(parsed);
         save();
+        if (isObj(extra) && B.arnoob) B.arnoob.importData(extra);
         return true;
       } catch (e) { return false; }
     }

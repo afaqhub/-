@@ -170,11 +170,36 @@
       return b;
     });
 
+    /* كتابة الأرقام («أرنوب والأرقام») */
+    var arBox = h('section', { class: 'p-sec', 'data-sec': 'arnoob' });
+    function drawAr() {
+      var A = S.arnoob, D = B.arnoob.data(), d, need = [], big, any = false;
+      arBox.innerHTML = ''; arBox.appendChild(h('h3', { text: A.title }));
+      var list = [];
+      for (d = 0; d < 10; d++) {
+        var x = D.digits[d]; if (x.n) any = true; if (B.arnoob.trouble(x) >= 1) need.push(d);
+        list.push(h('div', { class: 'p-row' + (B.arnoob.trouble(x) >= 1 ? ' need' : '') }, h('b', { text: UI.num(d) }), h('span', { text: UI.num(x.n) }), h('span', { text: UI.num(x.start) }), h('span', { text: UI.num(x.off) })));
+      }
+      if (!any) { arBox.appendChild(h('div', { class: 'p-line muted', text: A.empty })); if (!D.houses.some(function (q) { return q.length; })) return; }
+      need.sort(function (a, b) { return B.arnoob.trouble(D.digits[b]) - B.arnoob.trouble(D.digits[a]); });
+      big = Object.keys(D.big).filter(function (n) { return D.big[n].slip >= D.big[n].n; }).sort(function (a, b) { return D.big[b].slip / D.big[b].n - D.big[a].slip / D.big[a].n; }).slice(0, 8);
+      arBox.appendChild(h('div', { class: 'p-line', text: A.need + ': ' + (need.length ? need.map(UI.num).join('، ') : A.none) }));
+      if (big.length) arBox.appendChild(h('div', { class: 'p-line', text: A.needBig + ': ' + big.map(UI.num).join('، ') }));
+      arBox.appendChild(h('div', { class: 'ab-table' }, h('div', { class: 'ab-th' }, h('span', { text: A.digit }), h('span', { text: A.tries }), h('span', { text: A.start }), h('span', { text: A.off })), list));
+      var armed = false, b = h('button', { class: 'p-btn warn', type: 'button', text: A.clear, 'data-act': 'clear-arnoob' });
+      b.addEventListener('click', function () {
+        if (!armed) { armed = true; b.textContent = P.resetConfirm; setTimeout(function () { armed = false; b.textContent = A.clear; }, 4000); return; }
+        B.arnoob.clear(); say(P.resetDone); drawAr();
+      });
+      arBox.appendChild(b);
+    }
+    drawAr();
+
     var galBtn = h('button', { class: 'p-btn warn', type: 'button', text: S.parent.clearGallery, 'data-act': 'clear-gallery' });
     var wipeBtn = h('button', { class: 'p-btn warn', type: 'button', text: S.parent.wipeAll, 'data-act': 'wipe-all' }), wipeArmed = false;
     wipeBtn.addEventListener('click', function () {
       if (!wipeArmed) { wipeArmed = true; wipeBtn.textContent = S.parent.wipeConfirm; return; }
-      try { localStorage.removeItem('bustan.progress'); } catch (e) { }
+      try { localStorage.removeItem('bustan.progress'); localStorage.removeItem('bustan.arnoob'); } catch (e) { }
       location.reload();
     });
     var galArmed = false;
@@ -222,6 +247,7 @@
       h('section', { class: 'p-sec' }, h('h3', { text: P.sound }), soundBtn, h('div', { class: 'p-line muted', text: P.soundNote })),
       h('section', { class: 'p-sec' }, updBtn, h('div', { class: 'p-line muted', text: S.update.version + ': ' + (window.__BUSTAN_VERSION__ ? UI.num(window.__BUSTAN_VERSION__.replace(/\./g, '٫')) : '') })),
       h('section', { class: 'p-sec' }, tourBtn),
+      arBox,
       more,
       msg
     );

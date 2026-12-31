@@ -174,6 +174,10 @@
     tick: [function (c, t) { click(c, t, 980, 0.04); }, function (c, t) { click(c, t, 840, 0.04); }],
     thud: [function (c, t) { tone(c, jit(150), t, 0.12, 0.09, 'sine', 70); noise(c, t, 0.05, 0.04, 600, 300, 1); }, function (c, t) { tone(c, jit(180), t, 0.11, 0.09, 'sine', 80); }],
     bump: function (c, t) { tone(c, jit(170), t, 0.14, 0.07, 'sine', 95); noise(c, t, 0.05, 0.025, 800, 400, 1); },
+    /* أرنوب: قفزة وقضمة جزرة وطقطقة مغناطيس (طبقة ثابتة لا تتصاعد) */
+    hop: function (c, t) { tone(c, 210, t, 0.08, 0.05, 'sine', 320); noise(c, t + 0.07, 0.04, 0.015, 500, 300, 1); },
+    crunch: function (c, t) { noise(c, t, 0.06, 0.07, 2600, 1300, 1.2); noise(c, t + 0.1, 0.07, 0.055, 2100, 1000, 1.2); },
+    snap: function (c, t) { click(c, t, 1100, 0.09); noise(c, t, 0.025, 0.06, 3600, 2600, 1.4); click(c, t + 0.035, 760, 0.07); },
     scoop: [function (c, t) { noise(c, t, 0.5, 0.05, 1800, 500, 0.6); }, function (c, t) { noise(c, t, 0.45, 0.05, 1400, 420, 0.6); noise(c, t + 0.1, 0.3, 0.03, 2600, 900, 0.8); }],
     dump: [function (c, t) { noise(c, t, 0.7, 0.055, 1300, 600, 0.5); noise(c, t + 0.1, 0.5, 0.03, 2400, 1000, 0.7); }, function (c, t) { noise(c, t, 0.6, 0.055, 1700, 700, 0.5); }],
     ratchet: function (c, t) { for (var i = 0; i < 5; i++) click(c, t + i * 0.05, 1500 + i * 60, 0.03); },

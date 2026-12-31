@@ -329,7 +329,7 @@ async function seeDemoThrough(page) {
       dir: document.documentElement.dir, lang: document.documentElement.lang,
       digits: !/[0-9]/.test(document.body.innerText)
     }));
-    ok(info.zones === 3 && info.tiles === 44 && !!(await page.$('.gd-banner')), `${name}: ثلاث مناطق و٤٤ نشاطاً وبطاقة «بستاني» مستقلة`);
+    ok(info.zones === 3 && info.tiles === 45 && !!(await page.$('.gd-banner')), `${name}: ثلاث مناطق و٤٥ نشاطاً وبطاقة «بستاني» مستقلة`);
     ok(info.sleeping === 0, `${name}: كل الألعاب متاحة (لا أيقونات نائمة)`);
     const fontOk = await page.evaluate(async () => {
       const r = await Promise.all(['400', '700', '800'].map((w) => document.fonts.load(w + ' 20px Tajawal', 'بستان')));
@@ -521,8 +521,8 @@ async function seeDemoThrough(page) {
 
   /* ───── الألعاب الأربع الجديدة: جلسة كاملة آلياً ───── */
   if (!QUICK) {
-    const NAMES = { feed: 'أطعم الحيوان', hide: 'أين يختبئ؟', vanish: 'من اختفى؟', order: 'رتّب الأحجام', habitat: 'من يعيش هنا؟', tracing: 'ارسم الطريق', shadows: 'لعبة الظلال', more: 'أين الأكثر؟', odd: 'أين المختلف؟', memory: 'بطاقات الذاكرة', fruits: 'سلة الفواكه', letters: 'صيد الحروف', mirror: 'مرآة الأشكال', pattern: 'صانعة الأنماط', firstsound: 'أول صوت', bridge: 'جسر الروابط', missing: 'ماذا ينقص الصورة؟', water: 'اسقِ الزهرة', maze: 'ساعد الأرنب', treasure: 'الكنز الدافئ', mimic: 'قلّد حركتي', kitchen: 'مطبخ الصغار', pizza: 'صانع البيتزا', cake: 'مخبز الكعك', juice: 'محل العصير', carwash: 'مغسلة السيارات', clean: 'نظيف ولامع', dig: 'الحفّارة والشاحنة', room: 'رتّب غرفتي', dress: 'ألبس حسب الطقس', blocks: 'برج المكعبات', belt: 'مصنع الألوان', steps: 'خطوة خطوة', words: 'مصنع الكلمات', paint: 'مزج الألوان', bus: 'حافلة الأعداد', lab: 'يطفو أم يغوص؟', clock: 'ساعة اليوم' };
-    const EXPECT_ROUNDS = { firstsound: 8, bridge: 8, mimic: 8, kitchen: 3, pizza: 3, cake: 3, juice: 3, carwash: 3, clean: 3, dig: 3, room: 3, dress: 5, blocks: 3, belt: 4, steps: 6, words: 6, paint: 4, bus: 6, lab: 6, clock: 6 };
+    const NAMES = { feed: 'أطعم الحيوان', hide: 'أين يختبئ؟', vanish: 'من اختفى؟', order: 'رتّب الأحجام', habitat: 'من يعيش هنا؟', tracing: 'ارسم الطريق', shadows: 'لعبة الظلال', more: 'أين الأكثر؟', odd: 'أين المختلف؟', memory: 'بطاقات الذاكرة', fruits: 'سلة الفواكه', letters: 'صيد الحروف', mirror: 'مرآة الأشكال', pattern: 'صانعة الأنماط', firstsound: 'أول صوت', bridge: 'جسر الروابط', missing: 'ماذا ينقص الصورة؟', water: 'اسقِ الزهرة', maze: 'ساعد الأرنب', treasure: 'الكنز الدافئ', mimic: 'قلّد حركتي', kitchen: 'مطبخ الصغار', pizza: 'صانع البيتزا', cake: 'مخبز الكعك', juice: 'محل العصير', carwash: 'مغسلة السيارات', clean: 'نظيف ولامع', dig: 'الحفّارة والشاحنة', room: 'رتّب غرفتي', dress: 'ألبس حسب الطقس', blocks: 'برج المكعبات', belt: 'مصنع الألوان', steps: 'خطوة خطوة', words: 'مصنع الكلمات', paint: 'مزج الألوان', bus: 'حافلة الأعداد', lab: 'يطفو أم يغوص؟', clock: 'ساعة اليوم', arnoob: 'أرنوب والأرقام' };
+    const EXPECT_ROUNDS = { firstsound: 8, bridge: 8, mimic: 8, kitchen: 3, pizza: 3, cake: 3, juice: 3, carwash: 3, clean: 3, dig: 3, room: 3, dress: 5, blocks: 3, belt: 4, steps: 6, words: 6, paint: 4, bus: 6, lab: 6, clock: 6, arnoob: 3 };
     for (const vpName of (process.env.FAST ? ['جوال-عمودي', 'آيباد-أفقي'] : ['جوال-عمودي', 'آيباد-أفقي', 'جوال-أفقي', 'آيباد-عمودي'])) {
       for (const g of Object.keys(NAMES).filter((k) => !process.env.GAMES || process.env.GAMES.split(',').includes(k))) {
         section(`جلسة كاملة آلياً — ${NAMES[g]} — ${vpName}`);
@@ -861,6 +861,36 @@ async function seeDemoThrough(page) {
       ok(page.__log.errors.length === 0, `لا أخطاء console في الألعاب الجديدة (${vpName})` + (page.__log.errors.length ? ' — ' + page.__log.errors[0] : ''));
       await page.close();
     }
+  }
+
+  /* ───── أرنوب والأرقام: منطق التتبّع والشاشات (السحب الكامل في tests/arnoob.js) ───── */
+  section('أرنوب والأرقام: اتجاه الكتابة والشاشات');
+  {
+    const vp = VIEWPORTS['جوال-عمودي'], page = await newPage(browser, vp, base, { init: () => localStorage.setItem('bustan.progress', JSON.stringify({ schemaVersion: 3, welcomed: true, games: {}, settings: { soundOn: true }, demoSeen: { arnoob: 1 } })) });
+    await open(page, base, '?ts=4');
+    const r = await page.evaluate(() => {
+      const G = Bustan.games.arnoob, bad = [];
+      const run = (pts, f, from) => { const t = G._tracker(pts, G._tol); if (from != null && !t.canStart(from)) return 'رُفض البدء'; t.down(from || pts[0]); f(t); return t; };
+      for (let d = 1; d < 10; d++) {
+        const p = G._sample(G._digits[d]), N = p.length, wob = p.map((q, i) => [q[0] + Math.sin(i / 9) * 6, q[1] + Math.cos(i / 7) * 6]);
+        if (!run(p, (t) => p.forEach((q) => t.move(q))).done()) bad.push(d + ' مباشر');
+        if (!run(p, (t) => wob.forEach((q) => t.move(q))).done()) bad.push(d + ' مرتجف');
+        const rev = run(p, (t) => p.slice().reverse().forEach((q) => t.move(q)), p[N - 1]); if (d !== 5 && rev !== 'رُفض البدء') bad.push(d + ' بدأ من آخره');
+        const jump = run(p, (t) => t.move(p[N - 1])); if (d !== 1 && jump.prog() > N * .35) bad.push(d + ' قفز');  // الواحد خط مستقيم، فالسحبة السريعة فيه كتابة صحيحة
+        const five = d === 5 && run(p, (t) => p.slice().reverse().forEach((q) => t.move(q)), p[0]); if (five && five.done()) bad.push('٥ بالعكس');
+      }
+      return bad;
+    });
+    ok(r.length === 0, 'كل رقم يُقبل في اتجاهه (ولو بيد مرتجفة) ويُرفض معكوساً أو بالقفز' + (r.length ? ' — ' + r.join('، ') : ''));
+    const w = await page.evaluate(() => [25, 11, 12, 13, 30, 10].map((n) => Bustan.games.arnoob._words(n).filter(Boolean).join(' ')).join('|'));
+    ok(w === 'خمسة وعشرون|أحد عشر|اثنا عشر|ثلاثة عشر|ثلاثون|عشرة', 'أسماء الأعداد المركبة');
+    for (const m of ['trace', 'solo', 'count', 'big']) {
+      await page.evaluate((m) => { Bustan.__force = { arnoob: m }; Bustan.session.start('arnoob', { x: 200, y: 200 }); }, m);
+      await page.waitForSelector('.is-pick .card'); await page.waitForTimeout(500); if (m === 'trace') { const g = await page.$('.guide-go'); if (g) await g.click(); await page.waitForTimeout(400); await checkScreen(page, vp, 'أرنوب / المراحل'); }
+      await page.evaluate(() => Bustan.games.arnoob._solveStep()); await page.waitForSelector('.is-write'); await page.waitForTimeout(500); await checkScreen(page, vp, 'أرنوب / ' + m);
+      await page.evaluate(() => document.querySelector('.home-btn').click()); await page.waitForSelector('.tab-btn'); await page.waitForTimeout(400);
+    }
+    ok(page.__log.errors.length === 0, 'لا أخطاء console في أرنوب' + (page.__log.errors[0] || '')); await page.close();
   }
 
   /* ───── ١٦) PWA دون إنترنت ───── */

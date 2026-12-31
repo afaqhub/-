@@ -3,7 +3,7 @@
    لا يعيد تحميل الصفحة تلقائياً (كي لا تُفاجأ الطفلة)؛ يظهر التحديث عند الفتح التالي. */
 'use strict';
 
-const VERSION = '7.20.0';
+const VERSION = '7.21.0';
 const CACHE = 'bustan-v' + VERSION;
 
 const FILES = [
@@ -62,6 +62,7 @@ const FILES = [
   './js/games/bus.js',
   './js/games/lab.js',
   './js/games/clock.js',
+  './js/games/arnoob.js',
   './js/games/creative.js',
   './js/games/stories.js',
   './js/app.js',
